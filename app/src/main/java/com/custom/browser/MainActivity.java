@@ -110,9 +110,6 @@ public class MainActivity extends AppCompatActivity {
             }
         );
 
-        // Check critical permissions
-        requestAllPermissions();
-
         // Create and configure WebView
         createWebView();
         configureWebViewSettings();
@@ -160,8 +157,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setDisplayZoomControls(false);
         settings.setSupportZoom(true);
         settings.setSaveFormData(true);
-        settings.setGeolocationEnabled(true);
-        settings.setGeolocationDatabasePath(getFilesDir().getPath() + "/geolocation");
+        settings.setGeolocationEnabled(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
@@ -253,24 +249,14 @@ public class MainActivity extends AppCompatActivity {
             @Override
             @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
             public void onPermissionRequest(final PermissionRequest request) {
-                Log.d(TAG, "onPermissionRequest: " + request.getResources());
-                // Auto-grant ALL requested permissions
-                String[] resources = request.getResources();
-                for (String resource : resources) {
-                    Log.d(TAG, "Auto-granting permission: " + resource);
-                }
-                // Grant all requested permissions immediately
-                request.grant(request.getResources());
-            }
-
+                 Log.d(TAG, "Web permission denied: " + request.getResources());
+                 request.deny();
+                  }
+            
             @Override
             public void onPermissionRequestCanceled(PermissionRequest request) {
-                Log.d(TAG, "Permission request canceled");
-                // Retry granting — keep the app functional
-                String[] resources = request.getResources();
-                if (resources.length > 0) {
-                    request.grant(resources);
-                }
+                  Log.d(TAG, "Permission request canceled");
+                 }
             }
 
             // ── File Chooser (Android 5.0+) ──
