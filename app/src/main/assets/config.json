@@ -1,7 +1,6 @@
 {
   "launch_url": "http://sg-sgp06.altare.global:26413",
   "app_name": "Manz4Panel REMOTE",
-  "version": "1.9",
   "description": "MANZ4VPS Android Application",
   "landing_enabled": false,
   "landing_delay_ms": 0,
