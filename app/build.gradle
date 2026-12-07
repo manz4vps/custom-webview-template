@@ -1,5 +1,5 @@
 plugins {
-    id 'com.manz4panel.remote'
+    id 'com.android.application'
 }
 
 android {
@@ -7,7 +7,7 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.custom.browser"
+        applicationId "com.manz4panel.remote"
         minSdk 21
         targetSdk 34
         versionCode 9
