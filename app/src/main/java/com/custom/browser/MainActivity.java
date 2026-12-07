@@ -235,7 +235,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // ── WebChromeClient ──
+                // ── WebChromeClient ──
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
@@ -245,21 +245,20 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
 
-            // ── Auto-grant hardware permissions (Camera, Microphone, Geolocation) ──
+            // Tolak permintaan kamera, mikrofon, dan lokasi dari halaman web
             @Override
             @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
             public void onPermissionRequest(final PermissionRequest request) {
-                 Log.d(TAG, "Web permission denied: " + request.getResources());
-                 request.deny();
-                  }
-            
-            @Override
-            public void onPermissionRequestCanceled(PermissionRequest request) {
-                  Log.d(TAG, "Permission request canceled");
-                 }
+                Log.d(TAG, "Web permission denied: " + request.getResources());
+                request.deny();
             }
 
-            // ── File Chooser (Android 5.0+) ──
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                Log.d(TAG, "Permission request canceled");
+            }
+
+            // File upload
             @Override
             @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
             public boolean onShowFileChooser(
@@ -270,9 +269,9 @@ public class MainActivity extends AppCompatActivity {
                 if (MainActivity.this.filePathCallback != null) {
                     MainActivity.this.filePathCallback.onReceiveValue(null);
                 }
+
                 MainActivity.this.filePathCallback = filePathCallback;
 
-                // Build intent for picking files
                 Intent intent = fileChooserParams.createIntent();
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
 
@@ -280,18 +279,25 @@ public class MainActivity extends AppCompatActivity {
                     fileChooserLauncher.launch(intent);
                 } catch (ActivityNotFoundException e) {
                     MainActivity.this.filePathCallback = null;
-                    Toast.makeText(MainActivity.this, "No file chooser available", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this,
+                        "No file chooser available", Toast.LENGTH_SHORT).show();
                     return false;
                 }
+
                 return true;
             }
 
-            // ── Legacy File Chooser (Android 4.1 – 4.4) ──
+            // Legacy File Chooser
             @SuppressWarnings("unused")
-            public void openFileChooser(ValueCallback<Uri> uploadMsg, String acceptType, String capture) {
+            public void openFileChooser(
+                ValueCallback<Uri> uploadMsg,
+                String acceptType,
+                String capture
+            ) {
                 if (filePathCallbackLegacy != null) {
                     filePathCallbackLegacy.onReceiveValue(null);
                 }
+
                 filePathCallbackLegacy = uploadMsg;
 
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
@@ -299,26 +305,34 @@ public class MainActivity extends AppCompatActivity {
                 intent.setType("*/*");
 
                 try {
-                    startActivityForResult(Intent.createChooser(intent, "Select File"), PERMISSION_REQUEST_CODE);
+                    startActivityForResult(
+                        Intent.createChooser(intent, "Select File"),
+                        PERMISSION_REQUEST_CODE
+                    );
                 } catch (ActivityNotFoundException e) {
                     filePathCallbackLegacy = null;
-                    Toast.makeText(MainActivity.this, "No file chooser available", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this,
+                        "No file chooser available", Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
-            public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+            public boolean onJsAlert(
+                WebView view, String url, String message, JsResult result
+            ) {
                 result.confirm();
                 return true;
             }
 
             @Override
-            public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+            public boolean onJsConfirm(
+                WebView view, String url, String message, JsResult result
+            ) {
                 result.confirm();
                 return true;
             }
         });
-
+        
         // ── Download Listener ──
         webView.setDownloadListener(new DownloadListener() {
             @Override
