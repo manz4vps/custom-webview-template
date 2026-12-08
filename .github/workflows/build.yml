@@ -3,16 +3,31 @@ name: Build Android APK
 on:
   # Build hanya jalan kalau dijalankan manual: tab Actions -> Build Android APK -> Run workflow
   workflow_dispatch:
+    inputs:
+      catatan:
+        description: 'Catatan update (tampil di popup update aplikasi)'
+        required: false
+        default: 'Perbaikan dan peningkatan'
 
 jobs:
   build:
     name: Build Release APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      VER_BASE: "1.0"      # versi dasar, ubah kalau mau naik versi besar (misal 1.1 atau 2.0)
+      BUILD_OFFSET: 36     # nomor run dikurangi angka ini supaya penomoran mulai dari 1
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Hitung nomor versi
+        run: |
+          BUILD=$(( ${{ github.run_number }} - ${{ env.BUILD_OFFSET }} ))
+          if [ "$BUILD" -lt 1 ]; then BUILD=1; fi
+          echo "APP_BUILD=$BUILD" >> "$GITHUB_ENV"
+          echo "Versi: ${{ env.VER_BASE }}.$BUILD"
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -60,7 +75,7 @@ jobs:
       - name: Upload APK Artifact (Release)
         uses: actions/upload-artifact@v4
         with:
-          name: Manz4Panel-v2.1.${{ github.run_number }}
+          name: Manz4Panel-v${{ env.VER_BASE }}.${{ env.APP_BUILD }}
           path: app/build/outputs/apk/release/*.apk
           retention-days: 7
           compression-level: 6
@@ -77,11 +92,11 @@ jobs:
         with:
           repository: manz4vps/manz-panel-releases
           token: ${{ secrets.PUBLISH_TOKEN }}
-          tag_name: v2.1.${{ github.run_number }}
-          name: Manz4Panel v2.1.${{ github.run_number }}
-          body: ${{ github.event.head_commit.message }}
+          tag_name: v${{ env.VER_BASE }}.${{ env.APP_BUILD }}
+          name: Manz4Panel v${{ env.VER_BASE }}.${{ env.APP_BUILD }}
+          body: ${{ github.event.inputs.catatan }}
           files: |
-            app/build/outputs/apk/release/Manz4Panel-v2.1.${{ github.run_number }}.apk
+            app/build/outputs/apk/release/Manz4Panel-v${{ env.VER_BASE }}.${{ env.APP_BUILD }}.apk
             app/build/outputs/apk/release/Manz4Panel.apk
 
       - name: Build Summary
