@@ -7,14 +7,15 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.manz4panel.remote"
-        minSdk 21
-        targetSdk 34
-        versionCode 11
-        versionName "2.1"
-        multiDexEnabled true
+    applicationId "com.manz4panel.remote"
+    minSdk 21
+    targetSdk 34
+    def runNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger()
+    versionCode 100 + runNo
+    versionName "2.1.${runNo}"
+    multiDexEnabled true
     }
-
+    
     buildTypes {
         debug {
             applicationIdSuffix ".debug"
