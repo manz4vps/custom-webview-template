@@ -7,15 +7,26 @@ android {
     compileSdk 34
 
     defaultConfig {
-    applicationId "com.manz4panel.remote"
-    minSdk 21
-    targetSdk 34
-    def runNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger()
-    versionCode 100 + runNo
-    versionName "2.1.${runNo}"
-    multiDexEnabled true
+        applicationId "com.manz4panel.remote"
+        minSdk 21
+        targetSdk 34
+        // Versi naik otomatis tiap build di GitHub Actions
+        def runNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger()
+        versionCode 100 + runNo
+        versionName "2.1.${runNo}"
+        multiDexEnabled true
     }
-    
+
+    // Kunci tanda tangan tetap (file manz-release.jks harus ada di folder app/)
+    signingConfigs {
+        release {
+            storeFile file("manz-release.jks")
+            storePassword "manz4panel"
+            keyAlias "manz"
+            keyPassword "manz4panel"
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix ".debug"
@@ -23,10 +34,10 @@ android {
             debuggable true
         }
         release {
-    minifyEnabled false
-    shrinkResources false
-    signingConfig signingConfigs.debug
-}
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
     }
 
     compileOptions {
