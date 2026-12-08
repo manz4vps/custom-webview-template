@@ -8,6 +8,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
@@ -120,7 +121,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // ──────────────────────────────────────────────
-    //  WebView Creation &amp; Configuration
+    //  WebView Creation & Configuration
     // ──────────────────────────────────────────────
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -130,49 +131,58 @@ public class MainActivity extends AppCompatActivity {
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
-        webView.addJavascriptInterface(new Object() {
-    @android.webkit.JavascriptInterface
-    public void exit() {
-        MainActivity.this.getSharedPreferences("app", MODE_PRIVATE)
-            .edit().putBoolean("cold", true).commit();
-        MainActivity.this.runOnUiThread(() -> {
-            if (Build.VERSION.SDK_INT >= 21) MainActivity.this.finishAndRemoveTask();
-            else MainActivity.this.finish();
-            new Handler(Looper.getMainLooper()).postDelayed(
-                () -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
-        });
-    }
 
-    @android.webkit.JavascriptInterface
-    public boolean consumeCold() {
-        android.content.SharedPreferences sp =
-            MainActivity.this.getSharedPreferences("app", MODE_PRIVATE);
-        boolean c = sp.getBoolean("cold", false);
-        if (c) sp.edit().putBoolean("cold", false).commit();
-        return c;
-    }
-}, "AndroidApp");
+        // Jembatan JavaScript -> Android (dipanggil dari manz_panel-apk.html)
+        webView.addJavascriptInterface(new Object() {
+            // Tutup aplikasi sampai benar-benar mati (seperti di-kill)
+            @android.webkit.JavascriptInterface
+            public void exit() {
+                MainActivity.this.getSharedPreferences("app", MODE_PRIVATE)
+                    .edit().putBoolean("cold", true).commit();
+                MainActivity.this.runOnUiThread(() -> {
+                    if (Build.VERSION.SDK_INT >= 21) MainActivity.this.finishAndRemoveTask();
+                    else MainActivity.this.finish();
+                    new Handler(Looper.getMainLooper()).postDelayed(
+                        () -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
+                });
+            }
+
+            // Kembali 1x di halaman awal: sembunyikan aplikasi (tidak dimatikan)
+            @android.webkit.JavascriptInterface
+            public void minimize() {
+                MainActivity.this.runOnUiThread(() -> MainActivity.this.moveTaskToBack(true));
+            }
+
+            // Apakah aplikasi sebelumnya ditutup lewat exit() -> mulai dari awal di dashboard
+            @android.webkit.JavascriptInterface
+            public boolean consumeCold() {
+                SharedPreferences sp = MainActivity.this.getSharedPreferences("app", MODE_PRIVATE);
+                boolean c = sp.getBoolean("cold", false);
+                if (c) sp.edit().putBoolean("cold", false).commit();
+                return c;
+            }
+        }, "AndroidApp");
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     private void configureWebViewSettings() {
         WebSettings settings = webView.getSettings();
 
-        // ── JavaScript &amp; DOM ──
+        // ── JavaScript & DOM ──
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
 
-        // ── Full CORS Bypass &amp; File Access ──
+        // ── Full CORS Bypass & File Access ──
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setAllowFileAccessFromFileURLs(true);
         settings.setAllowUniversalAccessFromFileURLs(true);
 
-        // ── Cache Strategy: Load from cache first, fallback to network ──
+        // ── Cache Strategy: selalu ambil data terbaru dari server ──
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
-        // ── Performance &amp; Compatibility ──
+        // ── Performance & Compatibility ──
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setBuiltInZoomControls(true);
@@ -211,7 +221,7 @@ public class MainActivity extends AppCompatActivity {
                 String scheme = url.getScheme();
 
                 // Handle non-http schemes (tel:, mailto:, intent:, etc.)
-                if (scheme != null && !scheme.equals("http") && !scheme.equals("https") 
+                if (scheme != null && !scheme.equals("http") && !scheme.equals("https")
                     && !scheme.equals("file") && !scheme.equals("javascript")) {
                     try {
                         Intent intent = new Intent(Intent.ACTION_VIEW, url);
@@ -257,7 +267,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-                // ── WebChromeClient ──
+        // ── WebChromeClient ──
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
@@ -354,7 +364,7 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
         });
-        
+
         // ── Download Listener ──
         webView.setDownloadListener(new DownloadListener() {
             @Override
@@ -487,7 +497,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // ──────────────────────────────────────────────
-    //  Network &amp; Cache Detection
+    //  Network & Cache Detection
     // ──────────────────────────────────────────────
 
     private boolean isNetworkAvailable() {
@@ -678,10 +688,32 @@ public class MainActivity extends AppCompatActivity {
     //  Back Button Handling
     // ──────────────────────────────────────────────
 
+    // Semua tombol kembali diteruskan ke halaman (HTML) yang menghitung ketukan 1x/2x/3x.
+    // Android tidak lagi menutup/menyembunyikan aplikasi sendiri, supaya ketukan cepat tidak "bocor".
+    private void handleBack() {
+        if (webView == null) {
+            super.onBackPressed();
+            return;
+        }
+        if (webView.canGoBack()) {
+            webView.goBack();
+            return;
+        }
+        webView.evaluateJavascript(
+            "(function(){try{if(window.__nativeBack){window.__nativeBack();return true;}}catch(e){}return false;})()",
+            value -> {
+                // Kalau halaman tidak punya penangan (misalnya halaman error), pakai perilaku bawaan
+                if (!"true".equals(value)) {
+                    super.onBackPressed();
+                }
+            }
+        );
+    }
+
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK && webView.canGoBack()) {
-            webView.goBack();
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            handleBack();
             return true;
         }
         return super.onKeyDown(keyCode, event);
@@ -689,11 +721,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        if (webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
+        handleBack();
     }
 
     // ──────────────────────────────────────────────
@@ -740,6 +768,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onRestoreInstanceState(@NonNull Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
+        // Setelah ditutup lewat kembali 3x, jangan pulihkan halaman lama
+        if (getSharedPreferences("app", MODE_PRIVATE).getBoolean("cold", false)) return;
         if (webView != null) {
             webView.restoreState(savedInstanceState);
         }
