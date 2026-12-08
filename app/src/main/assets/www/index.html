@@ -297,20 +297,26 @@ function backPress(){
 }
 // Dasar riwayat: satu entri penjaga di paling bawah, supaya kembali di halaman pertama tetap bisa ditangkap.
 try{history.replaceState({guard:1},'');history.pushState({pg:0,path:'/',s:null},'');}catch(e){}
-window.addEventListener('popstate',function(ev){
-  var st=ev.state,n=backPress();
+var BK_MIN=600;// di halaman awal: kembali 1x menyembunyikan aplikasi setelah jeda ini, kecuali ada ketukan lanjutan
+function minimizeApp(){try{if(window.AndroidApp&&AndroidApp.minimize)AndroidApp.minimize();}catch(e){}}
+// Dipakai oleh popstate (riwayat browser) dan oleh Android (MainActivity) saat tidak ada riwayat lagi
+function onBack(st){
+  clearTimeout(bk.mt);
+  var n=backPress();
   if(n>=3){bkReset();bk.t=0;LS('cold','1');SS('last',null);rearm();
     // Tutup aplikasi lewat jembatan native (jeda singkat supaya penanda "mulai dari awal" sempat tersimpan).
     setTimeout(function(){exitApp();},500);
     return;}
   if(n===2){bkToast(true);rearm();return;}
-  // n===1: kembali biasa
-  if(!st||!st.path){rearm();return;}
+  // n===1
+  if(!st||!st.path){rearm();bk.mt=setTimeout(function(){if(bk.n===1)minimizeApp();},BK_MIN);return;}
   if(st.pg===M.pg){
     M.loc=parse(st.path);M.hstate=st.s;
     try{var w=$('v').contentWindow;w.dispatchEvent(new w.PopStateEvent('popstate',{state:st.s}));}catch(e){}
   }else route(st.path,true);
-});
+}
+window.__nativeBack=function(){onBack(null);};
+window.addEventListener('popstate',function(ev){onBack(ev.state);});
 function cacheIO(){try{fetch(M.base+'/socket.io/socket.io.js',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(tx){if(tx&&tx.length>1000&&tx.length<900000&&/socket\.io/i.test(tx)){LS('iosrc',tx);LS('iobase',M.base);}}).catch(function(){});}catch(e){}}
 function loadIO(){return new Promise(function(res,rej){
   if(window.io)return res();
