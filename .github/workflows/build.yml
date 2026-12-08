@@ -74,6 +74,24 @@ jobs:
           compression-level: 6
           if-no-files-found: error
 
+      - name: Siapkan file APK dengan nama tetap (untuk link download)
+        if: github.event_name != 'pull_request'
+        run: |
+          cp "${{ steps.apk.outputs.apk_path }}" app/build/outputs/apk/release/Manz4Panel.apk
+
+      - name: Publish Release (dipakai fitur auto update di aplikasi)
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: manz4vps/manz-panel-releases
+          token: ${{ secrets.PUBLISH_TOKEN }}
+          tag_name: v2.1.${{ github.run_number }}
+          name: Manz4Panel v2.1.${{ github.run_number }}
+          body: ${{ github.event.head_commit.message }}
+          files: |
+            app/build/outputs/apk/release/Manz4Panel-v2.1.${{ github.run_number }}.apk
+            app/build/outputs/apk/release/Manz4Panel.apk
+
       - name: Build Summary
         run: |
           echo "## Build Complete :rocket:" >> $GITHUB_STEP_SUMMARY
