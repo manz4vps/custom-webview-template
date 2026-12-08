@@ -130,6 +130,28 @@ public class MainActivity extends AppCompatActivity {
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
+        webView.addJavascriptInterface(new Object() {
+    @android.webkit.JavascriptInterface
+    public void exit() {
+        MainActivity.this.getSharedPreferences("app", MODE_PRIVATE)
+            .edit().putBoolean("cold", true).commit();
+        MainActivity.this.runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT >= 21) MainActivity.this.finishAndRemoveTask();
+            else MainActivity.this.finish();
+            new Handler(Looper.getMainLooper()).postDelayed(
+                () -> android.os.Process.killProcess(android.os.Process.myPid()), 300);
+        });
+    }
+
+    @android.webkit.JavascriptInterface
+    public boolean consumeCold() {
+        android.content.SharedPreferences sp =
+            MainActivity.this.getSharedPreferences("app", MODE_PRIVATE);
+        boolean c = sp.getBoolean("cold", false);
+        if (c) sp.edit().putBoolean("cold", false).commit();
+        return c;
+    }
+}, "AndroidApp");
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -148,7 +170,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowUniversalAccessFromFileURLs(true);
 
         // ── Cache Strategy: Load from cache first, fallback to network ──
-        settings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
         // ── Performance &amp; Compatibility ──
         settings.setLoadWithOverviewMode(true);
