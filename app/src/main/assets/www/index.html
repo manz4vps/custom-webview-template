@@ -248,7 +248,7 @@ function checkUpdate(){
     fetch('https://api.github.com/repos/'+UPD_REPO+'/releases/latest',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
       if(!j||!j.tag_name)return;
       var mm=/(\d+)\s*$/.exec(j.tag_name);if(!mm)return;
-      var latest=100+parseInt(mm[1],10);if(latest<=cur)return;
+      var latest=1000+parseInt(mm[1],10);if(latest<=cur)return;
       var as=(j.assets||[]).filter(function(a){return /\.apk$/i.test(a.name);}),pick=null,i;
       for(i=0;i<as.length;i++){if(as[i].name.indexOf('.'+mm[1]+'.apk')>=0){pick=as[i];break;}}
       if(!pick)pick=as[0];if(!pick)return;
