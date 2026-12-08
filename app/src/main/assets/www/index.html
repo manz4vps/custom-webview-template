@@ -76,8 +76,8 @@ var CONFIG_URL='https://raw.githubusercontent.com/manz4vps/Panel-By-Manz4Vps/ref
 // Alamat cadangan, dipakai kalau file config ga bisa dibuka & belum ada alamat tersimpan.
 var PANEL_URL='http://sg-sgp06.altare.global:26413';
 // =========================================================
-// Skala tampilan panel (0.8 = 80% dari ukuran sebelumnya). Ubah angka ini kalau mau lebih besar/kecil.
-var UI_SCALE=0.8;
+// Skala tampilan panel. 1 = ukuran asli (100%). Contoh: 0.9 = 90%.
+var UI_SCALE=1;
 var FAKE='https://panel.local',MEM={};
 function LS(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){if(v===undefined)return MEM[k]||null;if(v===null)delete MEM[k];else MEM[k]=v;}}
 var MEM2={};
@@ -153,6 +153,7 @@ function frameFocused(){try{var f=$('v');return !!f&&isTextEl(f.contentDocument.
 // Perbesar area layout iframe sebesar 1/UI_SCALE lalu kecilkan lagi dengan transform, supaya hasilnya tetap memenuhi layar.
 function applyScale(f,w,hh){
   var s=UI_SCALE,st=f.style,P='important';
+  if(s===1){['position','left','top','right','bottom','max-width','max-height','width','transform','transform-origin'].forEach(function(k){st.removeProperty(k);});st.setProperty('height',hh+'px');return;}
   st.setProperty('position','fixed',P);st.setProperty('left','0',P);st.setProperty('top','0',P);
   st.setProperty('right','auto',P);st.setProperty('bottom','auto',P);
   st.setProperty('max-width','none',P);st.setProperty('max-height','none',P);
@@ -179,8 +180,11 @@ function ptrReset(){var e=$('ptr');if(!e)return;e.style.transition='transform .2
 M.refresh=function(){
   if(M.pairMode||ptrBusy)return;ptrBusy=true;
   var e=$('ptr');if(e){var sv=e.querySelector('svg');if(sv)sv.style.transform='';e.style.transition='transform .2s ease';e.style.transform='translate(-50%,28px)';e.style.opacity='1';e.classList.add('spin');}
-  try{route(M.loc.path+M.loc.search+M.loc.hash,true);}catch(x){}
-  setTimeout(function(){ptrReset();ptrBusy=false;},900);
+  // Muat ulang seluruh aplikasi dari awal (seperti refresh di browser). Halaman yang sedang dibuka tetap dibuka lagi.
+  try{stopSockets();}catch(x){}
+  LS('cold','1');
+  var t=setTimeout(function(){ptrReset();ptrBusy=false;try{start();}catch(x){}},1800);// cadangan kalau muat ulang diblokir
+  try{location.reload();}catch(x){clearTimeout(t);ptrReset();ptrBusy=false;try{start();}catch(y){}}
 };
 M.ptr=function(ph,dy){
   var e=$('ptr');if(!e||ptrBusy||M.pairMode)return;
@@ -201,17 +205,21 @@ function findBridges(){
   });}catch(e){}
   return out;
 }
-function exitApp(){
+function exitApp(quiet){
+  // Jembatan native resmi dari MainActivity (addJavascriptInterface bernama AndroidApp)
+  try{if(window.AndroidApp&&AndroidApp.exit){AndroidApp.exit();return true;}}catch(e){}
   var re=[/^exit$/i,/^exitapp(lication)?$/i,/^closeapp(lication)?$/i,/^finish(app|activity)?$/i,/^quit(app)?$/i,/^close$/i],br=findBridges();
   for(var i=0;i<re.length;i++)for(var j=0;j<br.length;j++)for(var k=0;k<br[j].ms.length;k++){
-    if(re[i].test(br[j].ms[k])){try{br[j].o[br[j].ms[k]]();return;}catch(e){}}
+    if(re[i].test(br[j].ms[k])){try{br[j].o[br[j].ms[k]]();return true;}catch(e){}}
   }
   try{window.close();}catch(e){}
+  if(quiet)return false;
   setTimeout(function(){
     dlg('Keluar dari aplikasi?','',true);
     var info=br.length?br.map(function(b){return b.n+'('+b.ms.slice(0,10).join(', ')+')';}).join(' / '):'tidak ada jembatan terdeteksi';
     $('xm').textContent='Aplikasi ini tidak bisa menutup dirinya sendiri. Gunakan tombol Home atau geser aplikasi dari daftar aplikasi terbuka. Info untuk developer: '+info;
   },500);
+  return false;
 }
 function dlg(title,msg,exit){var d=$('xd');d.querySelector('h2').textContent=title;$('xm').textContent=msg;$('xy').style.display=exit?'':'none';$('xn').textContent=exit?'Batal':'Tutup';d.style.display='flex';}
 // Dipanggil saat panel membuka jendela pilih file. Kalau tidak ada tanda jendela terbuka, tampilkan petunjuk.
@@ -291,7 +299,10 @@ function backPress(){
 try{history.replaceState({guard:1},'');history.pushState({pg:0,path:'/',s:null},'');}catch(e){}
 window.addEventListener('popstate',function(ev){
   var st=ev.state,n=backPress();
-  if(n>=3){bkReset();bk.t=0;LS('cold','1');rearm();exitApp();return;}
+  if(n>=3){bkReset();bk.t=0;LS('cold','1');SS('last',null);rearm();
+    // Tutup aplikasi lewat jembatan native (jeda singkat supaya penanda "mulai dari awal" sempat tersimpan).
+    setTimeout(function(){exitApp();},500);
+    return;}
   if(n===2){bkToast(true);rearm();return;}
   // n===1: kembali biasa
   if(!st||!st.path){rearm();return;}
@@ -333,6 +344,8 @@ function getBase(){
 function start(){
   clearTimeout(offT);M.pairMode=false;fails=0;
   // Lanjut langsung tanpa layar memuat, kecuali sebelumnya keluar lewat kembali 3x (atau belum pernah dimuat).
+  // Native memberi tahu kalau aplikasi sebelumnya ditutup lewat kembali 3x (tersimpan di SharedPreferences, tidak ikut hilang saat proses dimatikan)
+  try{if(window.AndroidApp&&AndroidApp.consumeCold&&AndroidApp.consumeCold()){LS('cold','1');SS('last',null);}}catch(e){}
   var cb=cleanUrl(LS('base')),warm=!!cb&&LS('cold')!=='1'&&!!LS('iosrc')&&LS('iobase')===cb;
   M.warm=warm;if(!warm)toSplash();
   (warm?Promise.resolve(cb):getBase()).then(function(b){
