@@ -2,6 +2,9 @@ plugins {
     id 'com.android.application'
 }
 
+// Nomor build dari GitHub Actions (naik sendiri tiap build)
+def runNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger()
+
 android {
     namespace 'com.custom.browser'
     compileSdk 34
@@ -10,8 +13,6 @@ android {
         applicationId "com.manz4panel.remote"
         minSdk 21
         targetSdk 34
-        // Versi naik otomatis tiap build di GitHub Actions
-        def runNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInteger()
         versionCode 100 + runNo
         versionName "2.1.${runNo}"
         multiDexEnabled true
@@ -37,6 +38,13 @@ android {
             minifyEnabled false
             shrinkResources false
             signingConfig signingConfigs.release
+        }
+    }
+
+    // Nama file APK: Manz4Panel-v2.1.<nomor build>.apk
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "Manz4Panel-v2.1.${runNo}.apk"
         }
     }
 
