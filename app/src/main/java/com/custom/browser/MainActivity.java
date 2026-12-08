@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
@@ -84,6 +85,10 @@ public class MainActivity extends AppCompatActivity {
     private Handler handler;
     private boolean isFirstLaunchWithoutInternet = false;
 
+    // Auto update
+    private long updDownloadId = -1;
+    private String pendingUpdateUrl = null;
+
     // ActivityResultLauncher for file chooser (Android 5.0+)
     private ActivityResultLauncher<Intent> fileChooserLauncher;
 
@@ -153,6 +158,37 @@ public class MainActivity extends AppCompatActivity {
                 MainActivity.this.runOnUiThread(() -> MainActivity.this.moveTaskToBack(true));
             }
 
+            // ── Auto update ──
+            @android.webkit.JavascriptInterface
+            public int getVersionCode() {
+                try {
+                    return MainActivity.this.getPackageManager()
+                        .getPackageInfo(MainActivity.this.getPackageName(), 0).versionCode;
+                } catch (Exception e) { return 0; }
+            }
+
+            @android.webkit.JavascriptInterface
+            public String getVersionName() {
+                try {
+                    String v = MainActivity.this.getPackageManager()
+                        .getPackageInfo(MainActivity.this.getPackageName(), 0).versionName;
+                    return v == null ? "" : v;
+                } catch (Exception e) { return ""; }
+            }
+
+            @android.webkit.JavascriptInterface
+            public void installUpdate(String url) {
+                MainActivity.this.runOnUiThread(() -> MainActivity.this.startUpdate(url));
+            }
+
+            // Autofill (saran sandi/email/nama dari Google) hanya dinyalakan di halaman login
+            @android.webkit.JavascriptInterface
+            public void setAutofill(boolean on) {
+                MainActivity.this.runOnUiThread(() -> {
+                    if (Build.VERSION.SDK_INT >= 26) MainActivity.this.applyAutofill(on);
+                });
+            }
+
             // Apakah aplikasi sebelumnya ditutup lewat exit() -> mulai dari awal di dashboard
             @android.webkit.JavascriptInterface
             public boolean consumeCold() {
@@ -162,6 +198,130 @@ public class MainActivity extends AppCompatActivity {
                 return c;
             }
         }, "AndroidApp");
+
+        // Awalnya autofill mati; dinyalakan lewat setAutofill(true) hanya di halaman login
+        if (Build.VERSION.SDK_INT >= 26) applyAutofill(false);
+    }
+
+    // ──────────────────────────────────────────────
+    //  Auto Update (unduh APK lalu buka pemasang)
+    // ──────────────────────────────────────────────
+
+    private void jsCall(String js) {
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript("try{window." + js + "}catch(e){}", null);
+            }
+        });
+    }
+
+    private void startUpdate(String url) {
+        if (url == null || !url.startsWith("https://")) {
+            jsCall("__updFail('Link update tidak valid')");
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            // Butuh izin "Pasang aplikasi tidak dikenal" untuk aplikasi ini
+            pendingUpdateUrl = url;
+            jsCall("__updNeedPerm()");
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + getPackageName())));
+            } catch (Exception e) {
+                pendingUpdateUrl = null;
+                jsCall("__updFail('Buka Pengaturan lalu izinkan pasang aplikasi dari sumber ini')");
+            }
+            return;
+        }
+        downloadAndInstall(url);
+    }
+
+    private void downloadAndInstall(String url) {
+        try {
+            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm == null) {
+                jsCall("__updFail('Pengunduh tidak tersedia di HP ini')");
+                return;
+            }
+            if (updDownloadId != -1) {
+                try { dm.remove(updDownloadId); } catch (Exception ignored) { }
+            }
+            File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            File old = new File(dir, "Manz4Panel-update.apk");
+            if (old.exists()) old.delete();
+
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
+            req.setMimeType("application/vnd.android.package-archive");
+            req.setTitle("Update Manz4Panel");
+            req.setDescription("Mengunduh pembaruan...");
+            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
+            req.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "Manz4Panel-update.apk");
+            updDownloadId = dm.enqueue(req);
+            watchDownload(dm, updDownloadId);
+        } catch (Exception e) {
+            Log.e(TAG, "Update download error: " + e.getMessage());
+            jsCall("__updFail('Gagal memulai unduhan')");
+        }
+    }
+
+    private void watchDownload(final DownloadManager dm, final long id) {
+        final Runnable[] task = new Runnable[1];
+        task[0] = () -> {
+            Cursor c = null;
+            try {
+                c = dm.query(new DownloadManager.Query().setFilterById(id));
+                if (c != null && c.moveToFirst()) {
+                    int status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                    long done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                    long total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                    if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                        jsCall("__updDone()");
+                        openInstaller(dm, id);
+                        return;
+                    }
+                    if (status == DownloadManager.STATUS_FAILED) {
+                        jsCall("__updFail('Unduhan gagal. Periksa koneksi lalu coba lagi')");
+                        return;
+                    }
+                    int pct = total > 0 ? (int) (done * 100 / total) : 0;
+                    jsCall("__updProgress(" + pct + ")");
+                } else {
+                    jsCall("__updFail('Unduhan dibatalkan')");
+                    return;
+                }
+            } catch (Exception e) {
+                jsCall("__updFail('Gagal memantau unduhan')");
+                return;
+            } finally {
+                if (c != null) c.close();
+            }
+            handler.postDelayed(task[0], 500);
+        };
+        handler.post(task[0]);
+    }
+
+    private void openInstaller(DownloadManager dm, long id) {
+        Uri uri = dm.getUriForDownloadedFile(id);
+        if (uri == null) {
+            jsCall("__updFail('File update tidak ditemukan')");
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setDataAndType(uri, "application/vnd.android.package-archive");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            jsCall("__updFail('Gagal membuka pemasang. Coba lagi')");
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.O)
+    private void applyAutofill(boolean on) {
+        if (webView == null) return;
+        webView.setImportantForAutofill(on
+            ? View.IMPORTANT_FOR_AUTOFILL_YES
+            : View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -732,6 +892,16 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         webView.onResume();
+        // Kembali dari halaman izin "Pasang aplikasi tidak dikenal": lanjutkan update
+        if (pendingUpdateUrl != null) {
+            String u = pendingUpdateUrl;
+            pendingUpdateUrl = null;
+            if (Build.VERSION.SDK_INT >= 26 && getPackageManager().canRequestPackageInstalls()) {
+                downloadAndInstall(u);
+            } else {
+                jsCall("__updFail('Izin belum diberikan. Ketuk Coba lagi, lalu aktifkan izinnya')");
+            }
+        }
     }
 
     @Override
