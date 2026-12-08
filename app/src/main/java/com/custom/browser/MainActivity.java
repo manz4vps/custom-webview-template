@@ -322,7 +322,7 @@ public class MainActivity extends AppCompatActivity {
                         return;
                     }
                     int pct = total > 0 ? (int) (done * 100 / total) : 0;
-                    jsCall("__updProgress(" + pct + ")");
+                    jsCall("__updProgress(" + pct + "," + done + "," + total + ")");
                 } else {
                     jsCall("__updFail('Unduhan dibatalkan')");
                     return;
