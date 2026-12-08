@@ -1,15 +1,7 @@
 name: Build Android APK
 
 on:
-  push:
-    branches: [ main, master ]
-    paths-ignore:
-      - 'README.md'
-      - 'LICENSE'
-      - '.gitignore'
-      - 'docs/**'
-  pull_request:
-    branches: [ main, master ]
+  # Build hanya jalan kalau dijalankan manual: tab Actions -> Build Android APK -> Run workflow
   workflow_dispatch:
 
 jobs:
