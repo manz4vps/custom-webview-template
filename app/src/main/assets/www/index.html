@@ -65,6 +65,7 @@ iframe#v{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0f17
 #ubi{display:block;height:100%;width:0;background:#3b82f6;transition:width .25s}
 #up .ur{display:flex;gap:10px;margin-top:20px}
 #up button{flex:1;padding:12px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-weight:700;font-size:14px}
+#ubi.ind{width:40% !important;animation:ubm 1.1s ease-in-out infinite}@keyframes ubm{0%{margin-left:-40%}100%{margin-left:100%}}
 #up #uy{background:#2563eb;border-color:#2563eb;color:#fff}
 #up button:disabled{opacity:.5}
 #ptr{position:fixed;left:50%;top:0;width:40px;height:40px;margin-top:8px;border-radius:50%;background:#1e293b;border:1px solid #334155;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:31;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transform:translate(-50%,-70px)}
@@ -95,7 +96,7 @@ var MEM2={};
 // Halaman terakhir disimpan di sessionStorage: tetap ada saat refresh, tapi hilang saat aplikasi ditutup & dibuka lagi (langsung ke dashboard).
 function SS(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}catch(e){if(v===undefined)return MEM2[k]||null;if(v===null)delete MEM2[k];else MEM2[k]=v;}}
 var $=function(i){return document.getElementById(i)};
-var M=window.__M={sc:UI_SCALE,base:null,sid:null,loc:{path:'/',search:'',hash:''},pg:0,page:'',hstate:null,sockets:[],cur:'/',pairMode:false};
+var M=window.__M={sc:UI_SCALE,base:null,sid:null,loc:{path:'/',search:'',hash:''},pg:(Date.now()%1000000000),page:'',hstate:null,sockets:[],cur:'/',pairMode:false};
 M.abs=function(u,withSid){
   if(typeof u!=='string')u=String(u);
   if(u.indexOf(FAKE)===0)u=u.slice(FAKE.length)||'/';
@@ -110,7 +111,7 @@ M.fetch=function(input,init){
     return fetch(req&&!init.method?req:u,req?init:init);
   }
   var h=new Headers(init.headers||(req&&req.headers)||{});if(M.sid)h.set('X-Manz-Sid',M.sid);
-  var o={};for(var k in init)o[k]=init[k];o.headers=h;o.credentials='omit';if(!o.method&&req)o.method=req.method;
+  var o={};for(var k in init)o[k]=init[k];o.headers=h;o.credentials='omit';if(!o.cache)o.cache='no-cache';if(!o.method&&req)o.method=req.method;
   return fetch(u,o).then(function(r){var s=r.headers.get('X-Manz-Sid');if(s){M.sid=s;LS('sid',s);}return r;});
 };
 M.io=function(a,b){
@@ -150,9 +151,36 @@ M.go=function(v,replace){
 };
 var NAMES={'/dashboard':'dashboard','/admin/resourcevps':'admin-resourcevps','/admin/ringkasan':'admin-ringkasan','/admin/manajemenuser':'admin-manajemenuser','/admin/pengaturan':'admin-pengaturan','/admin/serverport':'serverport','/admin/manageuser':'manageuser'};
 function pageFor(p){if(p.indexOf('/server/')===0)return'panel';return NAMES[p]||'dashboard';}
+// Pustaka dari CDN disimpan di perangkat. Setelah tersimpan, dipasang langsung di halaman (tanpa jaringan).
+function libInline(h){
+  h=h.replace(/<script\s+src="(https:\/\/[^"]+)"[^>]*><\/script>/gi,function(m,u){var t=LS('lib:'+u);return t?'<script>'+t.replace(/<\/script/gi,'<\\/script')+'<\/script>':m;});
+  h=h.replace(/<link\s+rel="stylesheet"\s+href="(https:\/\/[^"]+)"[^>]*>/gi,function(m,u){var t=LS('lib:'+u);return t?'<style>'+t.replace(/<\/style/gi,'<\\/style')+'</style>':m;});
+  return h;
+}
+var libQ=null,libBusy=false;
+function libNext(){
+  if(libBusy||!libQ||!libQ.length)return;
+  var u=libQ.shift();libBusy=true;
+  var ac=new AbortController(),t=setTimeout(function(){ac.abort()},25000);
+  fetch(u,{mode:'cors',credentials:'omit',signal:ac.signal}).then(function(r){return r.ok?r.text():''}).then(function(tx){
+    clearTimeout(t);
+    if(tx&&tx.length>150&&tx.length<1500000&&!/^\s*<(!doctype|html)/i.test(tx)){LS('lib:'+u,tx);LS('libt:'+u,String(Date.now()));}
+  }).catch(function(){clearTimeout(t);}).then(function(){libBusy=false;setTimeout(libNext,300);});
+}
+function prewarmLibs(){
+  if(libQ)return;libQ=[];var seen={};
+  Object.keys(D.pages).forEach(function(k){
+    var re=/(?:<script\s+src|<link\s+rel="stylesheet"\s+href)="(https:\/\/[^"]+)"/gi,m;
+    while((m=re.exec(D.pages[k]))){var u=m[1];if(seen[u])continue;seen[u]=1;
+      var age=Date.now()-(+LS('libt:'+u)||0);
+      if(!LS('lib:'+u)||age>1209600000)libQ.push(u);}
+  });
+  libNext();
+}
 function build(name,path){
   var h=D.pages[name];
   h=h.replace(/\/\*@A:([\w.\-]+)\*\//g,function(m,a){return D.assets[a]});
+  h=libInline(h);
   var pre='<script>'+D.pre+'<\/script>';
   return h.replace(/<head[^>]*>/i,function(m){return m+pre});
 }
@@ -193,7 +221,6 @@ M.refresh=function(){
   var e=$('ptr');if(e){var sv=e.querySelector('svg');if(sv)sv.style.transform='';e.style.transition='transform .2s ease';e.style.transform='translate(-50%,28px)';e.style.opacity='1';e.classList.add('spin');}
   // Muat ulang seluruh aplikasi dari awal (seperti refresh di browser). Halaman yang sedang dibuka tetap dibuka lagi.
   try{stopSockets();}catch(x){}
-  LS('cold','1');
   var t=setTimeout(function(){ptrReset();ptrBusy=false;try{start();}catch(x){}},1800);// cadangan kalau muat ulang diblokir
   try{location.reload();}catch(x){clearTimeout(t);ptrReset();ptrBusy=false;try{start();}catch(y){}}
 };
@@ -235,10 +262,13 @@ function exitApp(quiet){
 // ====== AUTO UPDATE: cek rilis terbaru di GitHub, unduh dan pasang dari dalam aplikasi ======
 var UPD_REPO='manz4vps/manz-panel-releases',UPD={url:'',busy:false,t:0};
 function upOpen(t,m){$('ut').textContent=t;$('um').textContent=m;$('up').style.display='flex';}
-function upBar(p){var b=$('ub');b.style.display=p<0?'none':'block';$('ubi').style.width=Math.max(0,p)+'%';}
+function upBar(p){var b=$('ub');b.style.display=p<0?'none':'block';$('ubi').classList.remove('ind');$('ubi').style.width=Math.max(0,p)+'%';}
 window.__updProgress=function(p){$('um').textContent='Mengunduh pembaruan... '+p+'%';upBar(p);};
+window.__updInstalling=function(){UPD.busy=true;$('ut').textContent='Memasang versi baru';$('um').textContent='Sedang memasang di latar belakang... Aplikasi akan menutup sendiri saat selesai, lalu buka lagi.';var b=$('ub');b.style.display='block';$('ubi').classList.add('ind');$('uy').style.display='none';$('un').style.display='none';};
+window.__updConfirm=function(){$('um').textContent='Android meminta konfirmasi satu kali. Ketuk Perbarui / Install pada jendela yang muncul.';upBar(100);$('un').style.display='';$('un').textContent='Tutup';$('un').disabled=false;};
+window.__updOk=function(){UPD.busy=false;$('um').textContent='Berhasil dipasang. Buka kembali aplikasi.';upBar(100);$('un').style.display='';$('un').textContent='Tutup';$('un').disabled=false;};
 window.__updDone=function(){UPD.busy=false;$('um').textContent='Unduhan selesai. Ketuk Pasang / Install pada jendela yang muncul.';upBar(100);$('uy').style.display='none';$('un').textContent='Tutup';$('un').disabled=false;};
-window.__updFail=function(m){UPD.busy=false;$('um').textContent=m;upBar(-1);$('uy').style.display='';$('uy').disabled=false;$('uy').textContent='Coba lagi';$('un').disabled=false;};
+window.__updFail=function(m){UPD.busy=false;$('ut').textContent='Update tersedia';$('un').style.display='';$('um').textContent=m;upBar(-1);$('uy').style.display='';$('uy').disabled=false;$('uy').textContent='Coba lagi';$('un').disabled=false;};
 window.__updNeedPerm=function(){$('um').textContent='Aktifkan izin Pasang aplikasi tidak dikenal untuk aplikasi ini di halaman pengaturan yang terbuka, lalu kembali ke sini. Unduhan mulai otomatis.';};
 function checkUpdate(){
   try{
@@ -315,6 +345,19 @@ async function route(path,replace){
   var pp=pq.split('?')[0];
   if(pp==='/logout'){try{await M.fetch('/logout')}catch(e){}M.sid=null;LS('sid',null);SS('last',null);return show('login','/',replace);}
   if(pp==='/'||pp==='/login')return show('login','/',replace);
+  // Halaman dikenal + sudah login: langsung tampil, pengecekan sesi/alihan dilakukan di belakang layar (tidak menunggu jaringan)
+  if(M.sid&&(pp.indexOf('/server/')===0||NAMES[pp])){
+    show(pageFor(pp),p,replace);
+    var my=M.pg;
+    M.fetch(pq,{method:'HEAD',redirect:'follow'}).then(function(r){
+      if(M.pg!==my||M.pairMode)return;
+      var f2=new URL(r.url);
+      if(r.status===403){alert('Akses ditolak.');route('/dashboard',true);return;}
+      if(r.status===401||f2.pathname==='/'||f2.pathname==='/login'){M.sid=null;LS('sid',null);show('login','/',true);return;}
+      if(f2.pathname.replace(/\/$/,'')!==pp.replace(/\/$/,''))show(pageFor(f2.pathname),f2.pathname+f2.search+hash,true);
+    }).catch(function(){});
+    return;
+  }
   var fu;
   try{
     var r=await M.fetch(pq,{method:'HEAD',redirect:'follow'});
@@ -341,7 +384,7 @@ function backPress(){
   return bk.n;
 }
 // Dasar riwayat: satu entri penjaga di paling bawah, supaya kembali di halaman pertama tetap bisa ditangkap.
-try{history.replaceState({guard:1},'');history.pushState({pg:0,path:'/',s:null},'');}catch(e){}
+try{var hs0=history.state;if(!(hs0&&(hs0.guard||hs0.path))){history.replaceState({guard:1},'');history.pushState({pg:0,path:'/',s:null},'');}}catch(e){}
 var BK_MIN=600;// di halaman awal: kembali 1x menyembunyikan aplikasi setelah jeda ini, kecuali ada ketukan lanjutan
 function minimizeApp(){try{if(window.AndroidApp&&AndroidApp.minimize)AndroidApp.minimize();}catch(e){}}
 // Dipakai oleh popstate (riwayat browser) dan oleh Android (MainActivity) saat tidak ada riwayat lagi
@@ -362,7 +405,7 @@ function onBack(st){
 }
 window.__nativeBack=function(){onBack(null);};
 window.addEventListener('popstate',function(ev){onBack(ev.state);});
-function cacheIO(){try{fetch(M.base+'/socket.io/socket.io.js',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(tx){if(tx&&tx.length>1000&&tx.length<900000&&/socket\.io/i.test(tx)){LS('iosrc',tx);LS('iobase',M.base);}}).catch(function(){});}catch(e){}}
+function cacheIO(){if(Date.now()-(+LS('ioat')||0)<172800000)return;try{fetch(M.base+'/socket.io/socket.io.js',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(tx){if(tx&&tx.length>1000&&tx.length<900000&&/socket\.io/i.test(tx)){LS('iosrc',tx);LS('iobase',M.base);LS('ioat',String(Date.now()));}}).catch(function(){});}catch(e){}}
 function loadIO(){return new Promise(function(res,rej){
   if(window.io)return res();
   var c=LS('iosrc');
@@ -372,7 +415,7 @@ function loadIO(){return new Promise(function(res,rej){
 function norm(u){u=(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='http://'+u;return u.replace(/\/+$/,'');}
 function ping(){
   var ac=new AbortController(),t=setTimeout(function(){ac.abort()},6000);
-  fetch(M.base+'/api/can-register',{mode:'cors',credentials:'omit',cache:'no-store',signal:ac.signal}).then(function(r){clearTimeout(t);fails=0;$('offb').style.display='none';}).catch(function(){clearTimeout(t);if(++fails>=2){getBase().then(function(b){if(b!==M.base){LS('cold','1');start();}});}});
+  fetch(M.base+'/api/can-register',{mode:'cors',credentials:'omit',cache:'no-store',signal:ac.signal}).then(function(r){clearTimeout(t);fails=0;$('offb').style.display='none';}).catch(function(){clearTimeout(t);if(++fails>=2){getBase().then(function(b){if(b!==M.base){forceCold=true;start();}});}});
 }
 function cleanUrl(u){u=String(u||'').trim().replace(/\/+$/,'');return /^https?:\/\/[A-Za-z0-9._\-\[\]:]+$/.test(u)?u:'';}
 function parseCfg(tx){
@@ -392,12 +435,15 @@ function getBase(){
       .catch(function(){clearTimeout(t);res(fb);});
   });
 }
+var forceCold=false;
 function start(){
   clearTimeout(offT);M.pairMode=false;fails=0;
-  // Lanjut langsung tanpa layar memuat, kecuali sebelumnya keluar lewat kembali 3x (atau belum pernah dimuat).
-  // Native memberi tahu kalau aplikasi sebelumnya ditutup lewat kembali 3x (tersimpan di SharedPreferences, tidak ikut hilang saat proses dimatikan)
-  try{if(window.AndroidApp&&AndroidApp.consumeCold&&AndroidApp.consumeCold()){LS('cold','1');SS('last',null);}}catch(e){}
-  var cb=cleanUrl(LS('base')),warm=!!cb&&LS('cold')!=='1'&&!!LS('iosrc')&&LS('iobase')===cb;
+  // Aplikasi sebelumnya ditutup lewat kembali 3x (info dari native): mulai dari dashboard
+  try{if(window.AndroidApp&&AndroidApp.consumeCold&&AndroidApp.consumeCold())SS('last',null);}catch(e){}
+  LS('cold',null);
+  // Kalau alamat panel dan socket.io sudah tersimpan, langsung tampil tanpa menunggu jaringan (cek ulang di belakang layar).
+  var fc=forceCold;forceCold=false;
+  var cb=cleanUrl(LS('base')),warm=!fc&&!!cb&&!!LS('iosrc')&&LS('iobase')===cb;
   M.warm=warm;if(!warm)toSplash();
   (warm?Promise.resolve(cb):getBase()).then(function(b){
     if(LS('base')!==b){LS('sid',null);SS('last',null);LS('base',b);}
@@ -410,11 +456,11 @@ function start(){
       var wp=M.sid?last:'/';
       if(wp==='/')show('login','/',true);else show(pageFor(wp.split('#')[0].split('?')[0]),wp,true);
       M.warm=false;
-      // cek alamat panel terbaru di belakang layar
-      getBase().then(function(b){if(b&&b!==M.base){LS('cold','1');start();}});
+      setTimeout(function(){getBase().then(function(b){if(b&&b!==M.base){forceCold=true;start();}});},5000);
     }else route(M.sid?last:'/',true);
-    setTimeout(checkUpdate,3000);
-  }).catch(function(){M.warm=false;LS('cold','1');toOffline('Pastikan internet aktif dan server panel sedang online. Mencoba lagi otomatis...');});
+    setTimeout(prewarmLibs,4000);
+    setTimeout(checkUpdate,6000);
+  }).catch(function(){M.warm=false;forceCold=true;toOffline('Pastikan internet aktif dan server panel sedang online. Mencoba lagi otomatis...');});
 }
 $('go').addEventListener('click',start);
 start();
