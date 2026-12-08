@@ -4,11 +4,15 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.DownloadManager;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.database.Cursor;
@@ -54,8 +58,10 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -74,6 +80,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String ERROR_PAGE = "file:///android_asset/error.html";
     private static final String CONFIG_FILE = "config.json";
     private static final long LANDING_DELAY_MS = 3000;
+    private static final String ACTION_INSTALL_RESULT = "com.manz4panel.remote.INSTALL_RESULT";
+    private static final String UPDATE_FILE_NAME = "Manz4Panel-update.apk";
 
     private WebView webView;
     private FrameLayout webViewContainer;
@@ -89,6 +97,32 @@ public class MainActivity extends AppCompatActivity {
     private long updDownloadId = -1;
     private String pendingUpdateUrl = null;
 
+    // Hasil pemasangan dari PackageInstaller (dikirim sistem Android)
+    private final BroadcastReceiver installReceiver = new BroadcastReceiver() {
+        @Override
+        @SuppressWarnings("deprecation")
+        public void onReceive(Context context, Intent intent) {
+            int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+            if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                // Android meminta konfirmasi (biasanya hanya pada update pertama lewat aplikasi ini)
+                Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
+                if (confirm != null) {
+                    jsCall("__updConfirm()");
+                    confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    try {
+                        startActivity(confirm);
+                    } catch (Exception e) {
+                        jsCall("__updFail('Gagal membuka konfirmasi pemasangan')");
+                    }
+                }
+            } else if (status == PackageInstaller.STATUS_SUCCESS) {
+                jsCall("__updOk()");
+            } else {
+                jsCall("__updFail('Pemasangan gagal (kode " + status + "). Coba lagi')");
+            }
+        }
+    };
+
     // ActivityResultLauncher for file chooser (Android 5.0+)
     private ActivityResultLauncher<Intent> fileChooserLauncher;
 
@@ -98,6 +132,11 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         handler = new Handler(Looper.getMainLooper());
+
+        // Hapus sisa file update yang pernah diunduh, dan siap menerima hasil pemasangan
+        cleanupUpdateFile();
+        ContextCompat.registerReceiver(this, installReceiver,
+            new IntentFilter(ACTION_INSTALL_RESULT), ContextCompat.RECEIVER_NOT_EXPORTED);
 
         // Initialize views
         webViewContainer = findViewById(R.id.webview_container);
@@ -247,7 +286,7 @@ public class MainActivity extends AppCompatActivity {
                 try { dm.remove(updDownloadId); } catch (Exception ignored) { }
             }
             File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
-            File old = new File(dir, "Manz4Panel-update.apk");
+            File old = new File(dir, UPDATE_FILE_NAME);
             if (old.exists()) old.delete();
 
             DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
@@ -255,7 +294,7 @@ public class MainActivity extends AppCompatActivity {
             req.setTitle("Update Manz4Panel");
             req.setDescription("Mengunduh pembaruan...");
             req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
-            req.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, "Manz4Panel-update.apk");
+            req.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, UPDATE_FILE_NAME);
             updDownloadId = dm.enqueue(req);
             watchDownload(dm, updDownloadId);
         } catch (Exception e) {
@@ -275,8 +314,7 @@ public class MainActivity extends AppCompatActivity {
                     long done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
                     long total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
                     if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                        jsCall("__updDone()");
-                        openInstaller(dm, id);
+                        installDownloaded(dm, id);
                         return;
                     }
                     if (status == DownloadManager.STATUS_FAILED) {
@@ -298,6 +336,76 @@ public class MainActivity extends AppCompatActivity {
             handler.postDelayed(task[0], 500);
         };
         handler.post(task[0]);
+    }
+
+    private void cleanupUpdateFile() {
+        try {
+            File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if (dir == null) return;
+            File f = new File(dir, UPDATE_FILE_NAME);
+            if (f.exists()) f.delete();
+        } catch (Exception ignored) { }
+    }
+
+    // File sudah diunduh: pasang lewat PackageInstaller (di latar belakang), lalu hapus file-nya
+    private void installDownloaded(DownloadManager dm, long id) {
+        File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        File apk = dir == null ? null : new File(dir, UPDATE_FILE_NAME);
+        if (apk != null && apk.exists() && apk.length() > 0) {
+            installApkInBackground(apk);
+        } else {
+            // Cadangan: pemasang bawaan Android
+            jsCall("__updDone()");
+            openInstaller(dm, id);
+        }
+    }
+
+    private void installApkInBackground(final File apk) {
+        jsCall("__updInstalling()");
+        new Thread(() -> {
+            PackageInstaller.Session session = null;
+            try {
+                PackageInstaller installer = getPackageManager().getPackageInstaller();
+                PackageInstaller.SessionParams params =
+                    new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+                params.setAppPackageName(getPackageName());
+                if (Build.VERSION.SDK_INT >= 31) {
+                    // Android 12+: update tanpa konfirmasi bila syarat sistem terpenuhi
+                    params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+                }
+                int sessionId = installer.createSession(params);
+                session = installer.openSession(sessionId);
+
+                try (InputStream in = new FileInputStream(apk);
+                     OutputStream out = session.openWrite("update.apk", 0, apk.length())) {
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                    }
+                    session.fsync(out);
+                }
+
+                Intent cb = new Intent(ACTION_INSTALL_RESULT).setPackage(getPackageName());
+                int flags = PendingIntent.FLAG_UPDATE_CURRENT
+                    | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+                PendingIntent pi = PendingIntent.getBroadcast(this, sessionId, cb, flags);
+                session.commit(pi.getIntentSender());
+                // Isi APK sudah disalin ke sesi pemasangan: file unduhan tidak diperlukan lagi
+                apk.delete();
+            } catch (Exception e) {
+                Log.e(TAG, "Install session error: " + e);
+                if (session != null) {
+                    try { session.abandon(); } catch (Exception ignored) { }
+                }
+                apk.delete();
+                jsCall("__updFail('Gagal memasang di latar belakang. Coba lagi')");
+            } finally {
+                if (session != null) {
+                    try { session.close(); } catch (Exception ignored) { }
+                }
+            }
+        }).start();
     }
 
     private void openInstaller(DownloadManager dm, long id) {
@@ -339,8 +447,8 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowFileAccessFromFileURLs(true);
         settings.setAllowUniversalAccessFromFileURLs(true);
 
-        // ── Cache Strategy: selalu ambil data terbaru dari server ──
-        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        // ── Cache Strategy: aturan HTTP normal (file pustaka tersimpan, data panel selalu divalidasi ke server) ──
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
         // ── Performance & Compatibility ──
         settings.setLoadWithOverviewMode(true);
@@ -912,6 +1020,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        try { unregisterReceiver(installReceiver); } catch (Exception ignored) { }
         if (webView != null) {
             webViewContainer.removeView(webView);
             webView.loadUrl("about:blank");
