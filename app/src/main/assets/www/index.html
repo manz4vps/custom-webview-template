@@ -309,10 +309,15 @@ window.__updProgress=function(p,d,t){
   upBar(pc);
 };
 window.__updInstalling=function(){UPD.busy=true;upMode('');$('ut').textContent='Memasang versi baru';$('um').textContent='Sedang memasang di latar belakang... Aplikasi akan menutup sendiri saat selesai, lalu buka lagi.';var b=$('ub');b.style.display='block';$('ubi').classList.add('ind');$('uy').style.display='none';$('un').style.display='none';};
-window.__updConfirm=function(){upMode('');$('um').textContent='Android meminta konfirmasi satu kali. Ketuk Perbarui / Install pada jendela yang muncul.';upBar(100);$('un').style.display='';$('un').textContent='Tutup';$('un').disabled=false;};
-window.__updOk=function(){UPD.busy=false;upMode('');$('ut').textContent='Update selesai';$('um').textContent='Berhasil dipasang. Buka kembali aplikasi.';upBar(100);$('un').style.display='';$('un').textContent='Tutup';$('un').disabled=false;};
+window.__updConfirm=function(){UPD.busy=true;clearTimeout(UPD.wt);$('up').style.display='flex';upMode('');$('ut').textContent='Konfirmasi pemasangan';$('um').textContent='Ketuk Update pada jendela Android yang muncul.';var b=$('ub');b.style.display='block';$('ubi').classList.add('ind');$('uy').style.display='none';$('un').style.display='';$('un').textContent='Tutup';$('un').disabled=false;};
+// Jendela konfirmasi Android sudah ditutup (Update ditekan): pemasangan sedang berjalan
+window.__updWorking=function(){UPD.busy=true;$('up').style.display='flex';upMode('');$('ut').textContent='Memasang versi baru';$('um').textContent='Sedang memasang... Aplikasi akan menutup sendiri saat selesai, lalu buka lagi.';var b=$('ub');b.style.display='block';$('ubi').classList.add('ind');$('uy').style.display='none';$('un').style.display='none';
+  clearTimeout(UPD.wt);UPD.wt=setTimeout(function(){window.__updFail('Pemasangan belum selesai. Coba lagi');},60000);};
+// Batal ditekan pada jendela konfirmasi Android
+window.__updCancelled=function(){UPD.busy=false;clearTimeout(UPD.wt);$('up').style.display='flex';upMode(UPD.url?'av':'');$('ut').textContent='Update dibatalkan';$('um').textContent='Update belum dipasang. Ketuk Update kapan saja kalau sudah siap.';upBar(-1);$('uy').style.display='';$('uy').disabled=false;$('uy').textContent='Update';$('un').style.display='';$('un').textContent='Nanti';$('un').disabled=false;};
+window.__updOk=function(){UPD.busy=false;clearTimeout(UPD.wt);upMode('');$('ut').textContent='Update selesai';$('um').textContent='Berhasil dipasang. Buka kembali aplikasi.';upBar(100);$('un').style.display='';$('un').textContent='Tutup';$('un').disabled=false;};
 window.__updDone=function(){UPD.busy=false;upMode('');$('um').textContent='Unduhan selesai. Ketuk Pasang / Install pada jendela yang muncul.';upBar(100);$('uy').style.display='none';$('un').textContent='Tutup';$('un').disabled=false;};
-window.__updFail=function(m){UPD.busy=false;upMode(UPD.url?'av':'');$('ut').textContent='Update tersedia';$('un').style.display='';$('um').textContent=m;upBar(-1);$('uy').style.display='';$('uy').disabled=false;$('uy').textContent='Coba lagi';$('un').disabled=false;};
+window.__updFail=function(m){UPD.busy=false;clearTimeout(UPD.wt);$('up').style.display='flex';upMode(UPD.url?'av':'');$('ut').textContent='Update tersedia';$('un').style.display='';$('um').textContent=m;upBar(-1);$('uy').style.display='';$('uy').disabled=false;$('uy').textContent='Coba lagi';$('un').disabled=false;};
 window.__updNeedPerm=function(){upMode('');$('um').textContent='Aktifkan izin Pasang aplikasi tidak dikenal untuk aplikasi ini di halaman pengaturan yang terbuka, lalu kembali ke sini. Unduhan mulai otomatis.';};
 function checkUpdate(){
   try{
@@ -336,7 +341,7 @@ function checkUpdate(){
     }).catch(function(){});
   }catch(e){}
 }
-$('un').addEventListener('click',function(){$('up').style.display='none';});
+$('un').addEventListener('click',function(){$('up').style.display='none';if(!$('up').classList.contains('dl')){UPD.busy=false;clearTimeout(UPD.wt);}});
 $('uy').addEventListener('click',function(){
   if(UPD.busy)return;UPD.busy=true;$('uy').disabled=true;$('un').disabled=true;
   upStart();$('um').textContent='Menyiapkan unduhan...';upBar(0);
