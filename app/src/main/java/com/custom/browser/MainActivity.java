@@ -13,6 +13,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.database.Cursor;
@@ -95,7 +96,12 @@ public class MainActivity extends AppCompatActivity {
 
     // Auto update
     private long updDownloadId = -1;
+    private String updDownloadUrl = null;
+    // APK update yang sudah diunduh disimpan sampai terpasang; dihapus otomatis jika lebih dari 24 jam
+    private static final long UPDATE_FILE_MAX_AGE_MS = 24L * 60 * 60 * 1000;
     private String pendingUpdateUrl = null;
+    // true selama jendela konfirmasi Android (Batal / Update) sedang tampil
+    private boolean awaitingInstallConfirm = false;
 
     // Hasil pemasangan dari PackageInstaller (dikirim sistem Android)
     private final BroadcastReceiver installReceiver = new BroadcastReceiver() {
@@ -110,15 +116,43 @@ public class MainActivity extends AppCompatActivity {
                     jsCall("__updConfirm()");
                     confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     try {
+                        awaitingInstallConfirm = true;
                         startActivity(confirm);
                     } catch (Exception e) {
+                        awaitingInstallConfirm = false;
                         jsCall("__updFail('Gagal membuka konfirmasi pemasangan')");
                     }
                 }
             } else if (status == PackageInstaller.STATUS_SUCCESS) {
+                awaitingInstallConfirm = false;
+                cleanupUpdateFile();
                 jsCall("__updOk()");
+            } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
+                // Pengguna menekan Batal pada jendela konfirmasi Android
+                awaitingInstallConfirm = false;
+                jsCall("__updCancelled()");
             } else {
-                jsCall("__updFail('Pemasangan gagal (kode " + status + "). Coba lagi')");
+                awaitingInstallConfirm = false;
+                String msg;
+                switch (status) {
+                    case PackageInstaller.STATUS_FAILURE_BLOCKED:
+                        msg = "Pemasangan diblokir oleh HP. Periksa pengaturan keamanan lalu coba lagi"; break;
+                    case PackageInstaller.STATUS_FAILURE_INVALID:
+                        cleanupUpdateFile();
+                        msg = "File update rusak. Coba lagi untuk mengunduh ulang"; break;
+                    case PackageInstaller.STATUS_FAILURE_CONFLICT:
+                        cleanupUpdateFile();
+                        msg = "Update bentrok dengan aplikasi yang terpasang. Coba lagi"; break;
+                    case PackageInstaller.STATUS_FAILURE_STORAGE:
+                        msg = "Penyimpanan HP penuh. Kosongkan ruang lalu coba lagi"; break;
+                    case PackageInstaller.STATUS_FAILURE_INCOMPATIBLE:
+                        cleanupUpdateFile();
+                        msg = "Update tidak cocok dengan HP ini"; break;
+                    default:
+                        cleanupUpdateFile();
+                        msg = "Pemasangan gagal (kode " + status + "). Coba lagi";
+                }
+                jsCall("__updFail('" + msg + "')");
             }
         }
     };
@@ -134,7 +168,7 @@ public class MainActivity extends AppCompatActivity {
         handler = new Handler(Looper.getMainLooper());
 
         // Hapus sisa file update yang pernah diunduh, dan siap menerima hasil pemasangan
-        cleanupUpdateFile();
+        cleanupStaleUpdateFile();
         ContextCompat.registerReceiver(this, installReceiver,
             new IntentFilter(ACTION_INSTALL_RESULT), ContextCompat.RECEIVER_NOT_EXPORTED);
 
@@ -282,6 +316,13 @@ public class MainActivity extends AppCompatActivity {
                 jsCall("__updFail('Pengunduh tidak tersedia di HP ini')");
                 return;
             }
+            // Sudah pernah diunduh (misalnya tadi menekan Batal)? Langsung pasang, tidak perlu unduh lagi.
+            File cached = cachedUpdateFile(url);
+            if (cached != null) {
+                installApkInBackground(cached);
+                return;
+            }
+            updDownloadUrl = url;
             if (updDownloadId != -1) {
                 try { dm.remove(updDownloadId); } catch (Exception ignored) { }
             }
@@ -338,20 +379,85 @@ public class MainActivity extends AppCompatActivity {
         handler.post(task[0]);
     }
 
+    private File updateFile() {
+        File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        return dir == null ? null : new File(dir, UPDATE_FILE_NAME);
+    }
+
     private void cleanupUpdateFile() {
         try {
-            File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
-            if (dir == null) return;
-            File f = new File(dir, UPDATE_FILE_NAME);
-            if (f.exists()) f.delete();
+            File f = updateFile();
+            if (f != null && f.exists()) f.delete();
+            getSharedPreferences("app", MODE_PRIVATE).edit()
+                .remove("upd_url").remove("upd_size").remove("upd_time").apply();
         } catch (Exception ignored) { }
     }
 
-    // File sudah diunduh: pasang lewat PackageInstaller (di latar belakang), lalu hapus file-nya
+    // versionCode dari file APK (0 jika file bukan APK yang valid)
+    @SuppressWarnings("deprecation")
+    private long apkVersionCode(File apk) {
+        try {
+            PackageInfo info = getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+            if (info == null) return 0;
+            return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private long installedVersionCode() {
+        try {
+            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+        } catch (Exception e) {
+            return Long.MAX_VALUE;
+        }
+    }
+
+    // Dipanggil saat aplikasi dibuka: hapus APK update yang sudah terpasang atau lebih dari 24 jam
+    private void cleanupStaleUpdateFile() {
+        new Thread(() -> {
+            try {
+                File f = updateFile();
+                if (f == null || !f.exists()) return;
+                SharedPreferences sp = getSharedPreferences("app", MODE_PRIVATE);
+                long t = sp.getLong("upd_time", f.lastModified());
+                boolean tooOld = System.currentTimeMillis() - t > UPDATE_FILE_MAX_AGE_MS;
+                long fileVer = apkVersionCode(f);
+                boolean alreadyInstalled = fileVer == 0 || fileVer <= installedVersionCode();
+                if (tooOld || alreadyInstalled) cleanupUpdateFile();
+            } catch (Exception ignored) { }
+        }).start();
+    }
+
+    // APK yang sudah diunduh sebelumnya untuk URL yang sama, masih utuh, masih baru, dan lebih baru dari aplikasi ini
+    private File cachedUpdateFile(String url) {
+        try {
+            File f = updateFile();
+            if (f == null || !f.exists() || f.length() <= 0) return null;
+            SharedPreferences sp = getSharedPreferences("app", MODE_PRIVATE);
+            boolean same = url != null && url.equals(sp.getString("upd_url", null))
+                && f.length() == sp.getLong("upd_size", -1);
+            boolean fresh = System.currentTimeMillis() - sp.getLong("upd_time", 0) <= UPDATE_FILE_MAX_AGE_MS;
+            long ver = apkVersionCode(f);
+            if (same && fresh && ver > installedVersionCode()) return f;
+            cleanupUpdateFile();
+        } catch (Exception ignored) { }
+        return null;
+    }
+
+    // File sudah diunduh: pasang lewat PackageInstaller (di latar belakang). File TIDAK dihapus di sini,
+    // supaya kalau pemasangan dibatalkan, "Update" berikutnya tidak perlu mengunduh ulang.
     private void installDownloaded(DownloadManager dm, long id) {
         File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
         File apk = dir == null ? null : new File(dir, UPDATE_FILE_NAME);
         if (apk != null && apk.exists() && apk.length() > 0) {
+            getSharedPreferences("app", MODE_PRIVATE).edit()
+                .putString("upd_url", updDownloadUrl)
+                .putLong("upd_size", apk.length())
+                .putLong("upd_time", System.currentTimeMillis())
+                .apply();
             installApkInBackground(apk);
         } else {
             // Cadangan: pemasang bawaan Android
@@ -391,8 +497,7 @@ public class MainActivity extends AppCompatActivity {
                     | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
                 PendingIntent pi = PendingIntent.getBroadcast(this, sessionId, cb, flags);
                 session.commit(pi.getIntentSender());
-                // Isi APK sudah disalin ke sesi pemasangan: file unduhan tidak diperlukan lagi
-                apk.delete();
+                // File dibiarkan: dihapus setelah update terpasang, atau otomatis setelah 24 jam
             } catch (Exception e) {
                 Log.e(TAG, "Install session error: " + e);
                 if (session != null) {
@@ -1000,6 +1105,12 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         webView.onResume();
+        // Jendela konfirmasi Android ditutup: kalau tadi menekan Update, pemasangan sedang berjalan.
+        // (Kalau tadi menekan Batal, hasilnya datang lewat receiver dan menimpa tampilan ini.)
+        if (awaitingInstallConfirm) {
+            awaitingInstallConfirm = false;
+            jsCall("__updWorking()");
+        }
         // Kembali dari halaman izin "Pasang aplikasi tidak dikenal": lanjutkan update
         if (pendingUpdateUrl != null) {
             String u = pendingUpdateUrl;
