@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="id" style="background-color:#0f172a">
+<head>
+ <meta charset="UTF-8">
+ <style>html,body{background-color:#0f172a !important;}</style>
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Enterprise Panel V29</title>
+ 
+ <!-- KODE PWA DIMULAI DARI SINI -->
+ <link rel="manifest" href="/manifest.json">
+ <meta name="theme-color" content="#0f172a">
+ <meta name="color-scheme" content="dark">
+ <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1154/1154868.png">
+ <!-- BATAS KODE PWA -->
+
+ <script src="https://cdn.tailwindcss.com"></script>
+ <script src="https://cdn.jsdelivr.net/npm/ansi_up@5.1.0/ansi_up.min.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+ 
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/ayu-mirage.min.css">
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/yaml/yaml.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/properties/properties.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/toml/toml.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/shell/shell.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/markdown/markdown.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/nginx/nginx.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/go/go.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/ruby/ruby.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/rust/rust.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/php/php.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/dockerfile/dockerfile.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/diff/diff.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/lua/lua.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/http/http.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/searchcursor.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.css">
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldcode.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/brace-fold.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/indent-fold.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/xml-fold.min.js"></script>
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/scroll/simplescrollbars.min.css">
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/scroll/simplescrollbars.min.js"></script>
+ 
+ <script>
+ const cssLink = document.createElement('link');
+ cssLink.rel = 'stylesheet';
+ cssLink.href = '/panel.css?v=' + new Date().getTime();
+ document.head.appendChild(cssLink);
+ </script>
+
+ <style>
+ body { background-color: #0f172a; color: #cbd5e1; font-family: 'Inter', sans-serif; }
+ .select-none, [oncontextmenu] { -webkit-user-select: none; -webkit-touch-callout: none; user-select: none; }
+  .CodeMirror, .CodeMirror * { -webkit-user-select: text !important; -webkit-touch-callout: default !important; user-select: text !important; }
+ 
+ .cm-search-match { background-color: rgba(234, 179, 8, 0.35) !important; color: #ffffff !important; }
+ .cm-search-active { background-color: rgba(234, 179, 8, 0.9) !important; color: #000000 !important; font-weight: 900 !important; }
+ 
+ #terminal::-webkit-scrollbar { width: 6px; }
+ #terminal::-webkit-scrollbar-track { background: #0f172a; }
+ #terminal::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+ 
+ .ptero-scrollbar::-webkit-scrollbar { width: 4px; }
+ .ptero-scrollbar::-webkit-scrollbar-track { background: transparent; }
+ .ptero-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+ 
+ #custom-startup-input::-webkit-scrollbar { display: none; }
+ .tab-fade-in { animation: fadeIn 0.3s ease-in-out; }
+ @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+ 
+ #mobile-sidebar.active { transform: translateX(0); }
+ .sidebar-bg { background-color: #111827; }
+ @keyframes toastIn { from { opacity: 0; transform: translateX(100%) scale(0.9); } to { opacity: 1; transform: translateX(0) scale(1); } }
+ @keyframes toastOut { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(100%) scale(0.9); } }
+
+ /* Perbaikan mode landscape (HP diputar miring) biar konten melebar penuh */
+ @media (orientation: landscape) and (max-width: 1366px) {
+   #main-tab-container { max-width: 96vw !important; }
+   #console-view .max-w-md, #console-view .max-w-2xl { max-width: 100% !important; }
+ }
+
+ /* Perbaikan "pembatas" di HP: pastikan halaman bisa discroll penuh sampai bawah
+    dan konten tidak tertutup tombol navigasi mengambang di mobile */
+ html, body { height: auto; min-height: 100%; -webkit-overflow-scrolling: touch; overscroll-behavior-y: auto; }
+ @media (max-width: 1023px) {
+   main { padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0px)) !important; }
+ }
+ </style>
+</head>
+<body class="flex flex-col lg:flex-row min-h-screen relative bg-[#0f172a] overflow-x-hidden" onclick="if(typeof closeAllDropdowns === 'function') closeAllDropdowns()">
+ 
+ <div id="page-loader" class="fixed inset-0 bg-[#0f172a] z-[9999] flex items-center justify-center transition-opacity duration-300" style="background-color:#0f172a">
+ <div class="w-14 h-14 border-4 border-slate-600 border-t-blue-500 rounded-full animate-spin"></div>
+ </div>
+
+ <!-- ===== RUNNING INSTALLER OVERLAY ===== -->
+ <div id="running-installer-overlay" class="hidden fixed inset-0 z-[850] bg-[#0f172a] flex items-center justify-center">
+  <div class="flex flex-col items-center text-center max-w-xs w-full mx-6 px-2">
+   <div class="relative mb-8 flex items-center justify-center" style="width:160px;height:160px;">
+    <svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:140px;height:140px;position:relative;z-index:1;">
+     <ellipse cx="90" cy="155" rx="65" ry="14" fill="#1e293b"/>
+     <ellipse cx="90" cy="120" rx="28" ry="22" fill="#334155"/>
+     <circle cx="90" cy="90" r="18" fill="#475569"/>
+     <rect x="62" y="118" width="56" height="8" rx="4" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+     <rect x="66" y="108" width="48" height="14" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+     <rect x="69" y="111" width="42" height="9" rx="2" fill="#1d4ed8" opacity="0.7"/>
+     <g style="animation:ri_float 1.6s ease-in-out infinite;">
+      <rect x="82" y="54" width="16" height="28" rx="4" fill="#3b82f6" opacity="0.85"/>
+      <path d="M90 42 L90 70" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
+      <path d="M82 52 L90 42 L98 52" stroke="#93c5fd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+     </g>
+     <circle cx="48" cy="78" r="4" fill="#1d4ed8" opacity="0.5"/>
+     <circle cx="132" cy="82" r="3" fill="#1d4ed8" opacity="0.4"/>
+     <circle cx="58" cy="50" r="2.5" fill="#60a5fa" opacity="0.5"/>
+    </svg>
+    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+     <div style="width:152px;height:152px;border:3px solid #1e293b;border-top-color:#3b82f6;border-radius:50%;animation:spin 2s linear infinite;"></div>
+    </div>
+   </div>
+   <h2 class="text-3xl font-black text-white mb-3 tracking-tight">Running Installer</h2>
+   <p class="text-slate-400 text-sm leading-relaxed mb-8">Server sedang dalam proses instalasi.<br>Tunggu sebentar, jangan refresh halaman!</p>
+   <div class="flex items-center gap-2">
+    <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style="animation-delay:0ms"></div>
+    <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style="animation-delay:150ms"></div>
+    <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style="animation-delay:300ms"></div>
+   </div>
+  </div>
+  <style>@keyframes ri_float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}</style>
+ </div>
+
+ <div id="toast-container" class="fixed top-4 right-4 z-[999] space-y-2 w-56 max-w-[85vw] max-h-[50vh] overflow-hidden flex flex-col gap-1.5"></div>
+
+ <aside class="w-[260px] sidebar-bg border-r border-slate-800/60 flex-col hidden lg:flex h-full lg:sticky top-0 z-20 flex-shrink-0">
+  <div class="px-5 py-5 flex items-center gap-3 border-b border-slate-800/60">
+   <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center shadow-lg shadow-blue-900/40 shrink-0">
+    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+   </div>
+   <div class="select-none min-w-0">
+    <h1 class="text-base font-black text-white leading-tight tracking-wide">Manz4vps</h1>
+    <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Panel V29</div>
+   </div>
+  </div>
+
+  <nav class="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto ptero-scrollbar" id="sidebar-nav">
+   <p class="text-xs font-bold text-slate-600 uppercase tracking-widest px-3 mb-1">Menu</p>
+   <button onclick="window.location.href='/dashboard'" class="w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    Home
+   </button>
+
+   <p class="text-xs font-bold text-slate-600 uppercase tracking-widest px-3 mt-4 mb-1">Server</p>
+   <button onclick="showTab('console')" class="tab-btn-console w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+    Terminal
+   </button>
+   <button onclick='currentPath=""; showTab("files")' class="tab-btn-files w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+    File Manager
+   </button>
+   <button onclick="showTab('network')" class="tab-btn-network w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+    Network
+   </button>
+   <button onclick="showTab('startup')" class="tab-btn-startup w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+    Startup
+   </button>
+   <button onclick="showTab('plugins')" class="tab-btn-plugins w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14v6m-3-3h6M6 10h2a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2zm10 0h2a2 2 0 002-2V6a2 2 0 00-2-2h-2a2 2 0 00-2 2v2a2 2 0 002 2zM6 20h2a2 2 0 002-2v-2a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2z"/></svg>
+    Plugin
+   </button>
+   <button onclick="showTab('mods')" class="tab-btn-mods w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+    Mods
+   </button>
+
+   <p class="text-xs font-bold text-slate-600 uppercase tracking-widest px-3 mt-4 mb-1">System</p>
+   <button onclick="showTab('settings')" class="tab-btn-settings w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+    Settings
+   </button>
+
+   <div id="desktop-admin-section" class="hidden">
+    <p class="text-xs font-bold text-orange-600/80 uppercase tracking-widest px-3 mt-4 mb-1">Admin</p>
+    <button onclick="window.location.href='/admin'" class="w-full text-left px-3 py-3 rounded-lg text-orange-400/80 font-semibold hover:bg-orange-500/10 hover:text-orange-300 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+     <svg class="w-5 h-5 shrink-0 group-hover:text-orange-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+     Admin Panel
+    </button>
+   </div>
+  </nav>
+
+  <div class="px-3 py-3 border-t border-slate-800/60 shrink-0">
+   <button onclick="window.location.href='/logout'" class="w-full px-3 py-3 rounded-lg text-slate-500 font-semibold hover:bg-red-500/10 hover:text-red-400 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-red-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    Logout
+   </button>
+  </div>
+ </aside>
+
+ <div id="mobile-overlay" class="fixed inset-0 bg-black/80 z-[910] hidden lg:hidden" onclick="closeMobileMenu()"></div>
+ 
+ <aside id="mobile-sidebar" class="fixed top-0 left-0 bottom-0 w-[260px] sidebar-bg border-r border-slate-800/60 flex flex-col z-[920] lg:hidden transition-transform duration-300 transform -translate-x-full shadow-2xl">
+  <div class="px-5 py-5 flex items-center justify-between border-b border-slate-800/60 shrink-0">
+   <div class="flex items-center gap-3">
+    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center shadow-lg shadow-blue-900/40 shrink-0">
+     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+    </div>
+    <div class="select-none">
+     <h1 class="text-base font-black text-white leading-tight tracking-wide">Manz4vps</h1>
+     <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Panel V29</div>
+    </div>
+   </div>
+   <button onclick="closeMobileMenu()" class="w-8 h-8 flex items-center justify-center text-slate-500 hover:text-white hover:bg-slate-700 rounded-lg transition">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+   </button>
+  </div>
+  <nav class="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto ptero-scrollbar" onclick="closeMobileMenu()">
+   <p class="text-xs font-bold text-slate-600 uppercase tracking-widest px-3 mb-1">Menu</p>
+   <button onclick="window.location.href='/dashboard'" class="w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    Home
+   </button>
+   <p class="text-xs font-bold text-slate-600 uppercase tracking-widest px-3 mt-4 mb-1">Server</p>
+   <button onclick="showTab('console')" class="tab-btn-console w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+    Terminal
+   </button>
+   <button onclick='currentPath=""; showTab("files")' class="tab-btn-files w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+    File Manager
+   </button>
+   <button onclick="showTab('network')" class="tab-btn-network w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+    Network
+   </button>
+   <button onclick="showTab('startup')" class="tab-btn-startup w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+    Startup
+   </button>
+   <button onclick="showTab('plugins')" class="tab-btn-plugins w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14v6m-3-3h6M6 10h2a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2zm10 0h2a2 2 0 002-2V6a2 2 0 00-2-2h-2a2 2 0 00-2 2v2a2 2 0 002 2zM6 20h2a2 2 0 002-2v-2a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2z"/></svg>
+    Plugin
+   </button>
+   <button onclick="showTab('mods')" class="tab-btn-mods w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+    Mods
+   </button>
+   <p class="text-xs font-bold text-slate-600 uppercase tracking-widest px-3 mt-4 mb-1">System</p>
+   <button onclick="showTab('settings')" class="tab-btn-settings w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+    Settings
+   </button>
+
+   <div id="mobile-admin-section" class="hidden">
+    <p class="text-xs font-bold text-orange-600/80 uppercase tracking-widest px-3 mt-4 mb-1">Admin</p>
+    <button onclick="window.location.href='/admin'" class="w-full text-left px-3 py-3 rounded-lg text-orange-400/80 font-semibold hover:bg-orange-500/10 hover:text-orange-300 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+     <svg class="w-5 h-5 shrink-0 group-hover:text-orange-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+     Admin Panel
+    </button>
+   </div>
+  </nav>
+  <div class="px-3 py-3 border-t border-slate-800/60 shrink-0">
+   <button onclick="window.location.href='/logout'" class="w-full px-3 py-3 rounded-lg text-slate-500 font-semibold hover:bg-red-500/10 hover:text-red-400 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    Logout
+   </button>
+  </div>
+ </aside>
+
+ <div class="lg:hidden fixed bottom-20 left-1/2 transform -translate-x-1/2 z-[900] flex items-center gap-10">
+ <button onclick="window.location.href='/dashboard'" class="w-16 h-16 flex items-center justify-center text-slate-400 hover:text-white bg-[#111827] border border-slate-700/80 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.8)] transition active:scale-90 hover:border-slate-500" title="Dashboard">
+ <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+ </button>
+ <button onclick="window.location.href='/dashboard?tab=profile'" class="w-16 h-16 flex items-center justify-center text-slate-400 hover:text-white bg-[#111827] border border-slate-700/80 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.8)] transition active:scale-90 hover:border-slate-500" title="Profil">
+ <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+ </button>
+ <button onclick="toggleMobileMenu()" class="w-16 h-16 flex items-center justify-center text-slate-400 hover:text-white bg-[#111827] border border-slate-700/80 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.8)] transition active:scale-90 hover:border-slate-500" title="Menu">
+ <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+ </button>
+ </div>
+
+ <main class="flex-1 flex flex-col min-w-0 min-h-screen lg:h-screen lg:overflow-y-auto relative pb-28 lg:pb-0 w-full">
+ <div id="main-tab-container" class="px-4 pt-4 pb-4 lg:px-12 lg:pt-6 flex-1 w-full relative max-w-2xl mx-auto">
+ 
+ <div id="console-view" class="hidden">
+ <div class="bg-[#1e293b] rounded-xl shadow-lg border border-slate-700 overflow-hidden mb-5"><div class="p-4 bg-[#1e293b] border-b border-slate-700 flex flex-row gap-3"><button id="startBtn" class="flex-1 min-w-0 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-lg font-bold transition shadow active:scale-[0.98] tracking-wide text-sm">Start</button><button id="restartBtn" class="flex-1 min-w-0 bg-slate-600 hover:bg-slate-500 text-white py-3 rounded-lg font-bold transition shadow active:scale-[0.98] tracking-wide text-sm">Restart</button><button id="stopBtn" class="flex-1 min-w-0 bg-red-600 hover:bg-red-500 text-white py-3 rounded-lg font-bold transition shadow active:scale-[0.98] tracking-wide text-sm">Stop</button></div><div id="terminal-wrapper" class="relative bg-[#0f172a] h-[42vh] md:h-[38vh] transition-all duration-300"><div id="terminal" class="absolute inset-0 p-4 overflow-y-auto overflow-x-hidden break-words break-all text-[11px] md:text-xs leading-tight font-mono whitespace-pre-wrap"></div><div id="term-reconnect-overlay" class="hidden absolute inset-0 z-30 bg-[#0f172a]/85 backdrop-blur-[1px] flex flex-col items-center justify-center gap-3"><div class="w-10 h-10 border-[3px] border-slate-600 border-t-blue-400 rounded-full animate-spin"></div><span class="text-xs font-semibold text-slate-300">Menghubungkan kembali ke server...</span></div><div class="absolute top-2 right-2 z-10 flex items-center gap-1 bg-slate-800/90 backdrop-blur rounded border border-slate-600 shadow-lg overflow-hidden"><button onclick="termZoom(-1)" class="text-slate-300 hover:text-white hover:bg-slate-600 transition px-2 py-1.5 text-sm font-bold leading-none" title="Perkecil Teks">−</button><span id="termZoomLabel" class="text-[10px] font-bold text-slate-400 px-1 select-none min-w-[3rem] text-center">38vh</span><button onclick="termZoom(+1)" class="text-slate-300 hover:text-white hover:bg-slate-600 transition px-2 py-1.5 text-sm font-bold leading-none" title="Perbesar Teks">+</button></div><div class="absolute bottom-4 right-6 flex flex-col gap-2 z-10"><button onclick="toggleAutoScroll()" id="btnAutoScroll" class="bg-blue-600/90 hover:bg-blue-500 text-white p-2.5 rounded shadow-lg backdrop-blur text-xs transition border border-blue-400/30" title="Toggle Auto Scroll"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg></button><button onclick="clearTerminal()" class="bg-slate-700/90 hover:bg-red-500/90 text-white p-2.5 rounded shadow-lg backdrop-blur text-xs transition border border-slate-600" title="Bersihkan Console"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button></div></div><div class="flex bg-slate-800 border-t border-slate-700 p-2 gap-2 items-center"><input type="text" id="cmdInput" name="console_input" placeholder="Type a command..." autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="send" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" aria-label="Minecraft console command" class="flex-1 bg-[#1e293b] p-3 rounded-lg outline-none text-white font-mono text-sm border border-slate-700 focus:border-blue-500 transition shadow-inner"><button onclick="cmdHistoryNav(1)" class="shrink-0 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white w-10 h-10 rounded-lg flex items-center justify-center border border-slate-600 transition" title="Perintah sebelumnya"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"></path></svg></button><button onclick="cmdHistoryNav(-1)" class="shrink-0 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white w-10 h-10 rounded-lg flex items-center justify-center border border-slate-600 transition" title="Perintah berikutnya"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg></button></div></div>
+ <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 mb-6">
+ <div class="bg-[#1e293b] p-3.5 md:p-4 rounded-xl border border-slate-700 shadow-lg relative overflow-hidden flex items-center gap-3 md:gap-4 select-none" oncontextmenu="return false"><div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-slate-700/40 border border-slate-600/60 flex items-center justify-center text-slate-400 flex-shrink-0"><svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path></svg></div><div class="flex flex-col overflow-hidden"><span class="text-[10px] md:text-xs font-bold text-slate-400 uppercase">Address</span><span id="stat-ip-text" onclick="copyIp()" class="text-sm md:text-base font-black text-white truncate cursor-pointer hover:text-slate-300 transition" title="Klik untuk menyalin IP">Memuat...</span></div></div>
+ <div id="stat-uptime-card" class="bg-[#1e293b] p-3.5 md:p-4 rounded-xl border border-slate-700 shadow-lg relative overflow-hidden flex items-center gap-3 md:gap-4 select-none" oncontextmenu="return false"><div id="stat-uptime-icon" class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-slate-700/40 border border-slate-600/60 flex items-center justify-center text-slate-400 flex-shrink-0"><svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div><div class="flex flex-col overflow-hidden"><span class="text-[10px] md:text-xs font-bold text-slate-400 uppercase">Uptime</span><span id="stat-uptime-text" class="text-sm md:text-base font-black text-white truncate">Offline</span></div></div>
+ <div id="stat-cpu-card" class="bg-[#1e293b] p-3.5 md:p-4 rounded-xl border border-slate-700 shadow-lg relative overflow-hidden flex items-center gap-3 md:gap-4 select-none" oncontextmenu="return false"><div id="stat-cpu-icon" class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-slate-700/40 border border-slate-600/60 flex items-center justify-center text-slate-400 flex-shrink-0"><svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg></div><div class="flex flex-col overflow-hidden min-w-0"><span class="text-[10px] md:text-xs font-bold text-slate-400 uppercase">CPU Load</span><span id="stat-cpu-text" class="text-sm font-black text-white truncate">Offline</span></div></div>
+ <div id="stat-ram-card" class="bg-[#1e293b] p-3.5 md:p-4 rounded-xl border border-slate-700 shadow-lg relative overflow-hidden flex items-center gap-3 md:gap-4 select-none" oncontextmenu="return false"><div id="stat-ram-icon" class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-slate-700/40 border border-slate-600/60 flex items-center justify-center text-slate-400 flex-shrink-0"><svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg></div><div class="flex flex-col overflow-hidden min-w-0"><span class="text-[10px] md:text-xs font-bold text-slate-400 uppercase">Memory</span><span id="stat-ram-text" class="text-sm font-black text-white truncate">Offline</span></div></div>
+ <div class="bg-[#1e293b] p-3.5 md:p-4 rounded-xl border border-slate-700 shadow-lg relative overflow-hidden flex items-center gap-3 md:gap-4 select-none" oncontextmenu="return false"><div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-slate-700/40 border border-slate-600/60 flex items-center justify-center text-slate-400 flex-shrink-0"><svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7l4-4m0 0l4 4m-4-4v18m8-6l-4 4m0 0l-4-4m4 4V3"></path></svg></div><div class="flex flex-col overflow-hidden w-full gap-1"><span class="text-[10px] md:text-xs font-bold text-slate-400 uppercase">Network</span><div class="flex items-center justify-between gap-2"><span class="text-[10px] text-slate-500 font-semibold">(INBOUND)</span><span id="stat-netin-text" class="text-xs md:text-sm font-black text-white truncate">0 B</span></div><div class="flex items-center justify-between gap-2"><span class="text-[10px] text-slate-500 font-semibold">(OUTBOUND)</span><span id="stat-netout-text" class="text-xs md:text-sm font-black text-white truncate">0 B</span></div></div></div>
+ <div id="stat-disk-card" class="bg-[#1e293b] p-3.5 md:p-4 rounded-xl border border-slate-700 shadow-lg relative overflow-hidden flex items-center gap-3 md:gap-4 select-none" oncontextmenu="return false"><div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-slate-700/40 border border-slate-600/60 flex items-center justify-center text-slate-400 flex-shrink-0"><svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v6zm0 0l-1.5 5.5A1 1 0 004.47 20h15.06a1 1 0 00.97-1.5L19 13"></path></svg></div><div class="flex flex-col overflow-hidden"><span class="text-[10px] md:text-xs font-bold text-slate-400 uppercase">Disk</span><span id="stat-disk-text" class="text-sm font-black text-white truncate">0 B</span></div></div>
+ </div>
+ <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 pb-10">
+ <div class="bg-[#1e293b] pt-4 rounded-xl border border-slate-700 shadow-lg overflow-hidden flex flex-col h-[300px]"><div class="px-5 mb-2"><h3 class="text-xs font-bold text-slate-400 uppercase">CPU Load</h3></div><div class="flex-grow relative w-full h-full"><canvas id="cpuChart"></canvas></div></div>
+ <div class="bg-[#1e293b] pt-4 rounded-xl border border-slate-700 shadow-lg overflow-hidden flex flex-col h-[300px]"><div class="px-5 mb-2"><h3 class="text-xs font-bold text-slate-400 uppercase">Memory</h3></div><div class="flex-grow relative w-full h-full"><canvas id="ramChart"></canvas></div></div>
+ <div class="bg-[#1e293b] pt-4 rounded-xl border border-slate-700 shadow-lg overflow-hidden flex flex-col h-[300px]"><div class="px-5 mb-2 flex flex-wrap items-center justify-between gap-2"><h3 class="text-xs font-bold text-slate-400 uppercase">Network Traffic</h3><div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] md:text-xs font-bold"><span class="text-sky-400">↓ IN <strong id="chart-netin-speed" class="text-white">0 B/s</strong></span><span class="text-yellow-400">↑ OUT <strong id="chart-netout-speed" class="text-white">0 B/s</strong></span></div></div><div class="flex-grow relative w-full h-full"><canvas id="networkChart"></canvas></div></div>
+ </div>
+ </div>
+
+ <div id="files-view" class="hidden w-full h-full">
+ <div class="bg-transparent flex flex-col h-full relative">
+ 
+ <div class="p-0 md:p-2 mb-0 flex flex-col gap-5 shrink-0">
+ <div class="flex items-center gap-3">
+ <h2 class="font-black text-white text-2xl tracking-wide">File Manager</h2>
+ </div>
+
+ <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full mb-5">
+
+ <!-- Upload File -->
+ <button onclick="triggerUpload()" class="group relative w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 py-3.5 rounded-xl font-black text-white transition-all active:scale-95 shadow-[0_4px_15px_rgba(59,130,246,0.25)] border border-blue-500 overflow-hidden">
+ <div class="absolute inset-0 w-full h-full bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+ <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+ <span class="text-[12px] sm:text-base whitespace-nowrap">Upload</span>
+ </button>
+ <input type="file" id="uploadFileInput" multiple class="hidden" onchange="onUploadFilesSelected(event)">
+
+ <button onclick="showCreateModal('file')" class="group relative w-full flex items-center justify-center gap-2 bg-[#1e293b] hover:bg-[#334155] py-3.5 rounded-xl font-black text-white transition-all active:scale-95 shadow-[0_4px_15px_rgba(0,0,0,0.2)] border border-slate-700 overflow-hidden">
+ <div class="absolute inset-0 w-full h-full bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+ <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+ <span class="text-[12px] sm:text-base whitespace-nowrap">New File</span>
+ </button>
+
+ <button onclick="showCreateModal('folder')" class="group relative w-full flex items-center justify-center gap-2 bg-[#1e293b] hover:bg-[#334155] py-3.5 rounded-xl font-black text-white transition-all active:scale-95 shadow-[0_4px_15px_rgba(0,0,0,0.2)] border border-slate-700 overflow-hidden">
+ <div class="absolute inset-0 w-full h-full bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+ <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"></path></svg>
+ <span class="text-[12px] sm:text-base whitespace-nowrap">New Folder</span>
+ </button>
+
+ <button onclick="openRemoteDownloadModal()" class="group relative w-full flex items-center justify-center gap-2 bg-[#1e293b] hover:bg-[#334155] py-3.5 rounded-xl font-black text-white transition-all active:scale-95 shadow-[0_4px_15px_rgba(0,0,0,0.2)] border border-slate-700 overflow-hidden">
+ <div class="absolute inset-0 w-full h-full bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+ <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"></path></svg>
+ <span class="text-[12px] sm:text-base whitespace-nowrap">Dari URL</span>
+ </button>
+ </div>
+
+ <!-- Drag & Drop overlay -->
+ <div id="uploadDropOverlay" class="hidden fixed inset-0 z-[500] flex items-center justify-center bg-blue-900/70 backdrop-blur-sm pointer-events-none">
+  <div class="border-4 border-dashed border-blue-400 rounded-3xl px-16 py-12 flex flex-col items-center gap-4 text-center">
+   <svg class="w-16 h-16 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+   <p class="text-white font-black text-2xl drop-shadow">Lepas file di sini untuk upload</p>
+   <p id="uploadDropPathLabel" class="text-blue-200 text-sm font-semibold">ke folder root</p>
+  </div>
+ </div>
+ </div>
+
+ <div class="rounded-xl border border-slate-700/60 overflow-hidden shadow-lg bg-[#1e293b]">
+ <div class="px-5 py-4 bg-[#1e293b] flex items-center gap-4 shrink-0 border-b border-slate-700/50">
+ <input type="checkbox" id="selectAll" class="w-5 h-5 rounded cursor-pointer accent-blue-500 shadow transition-transform active:scale-90" onclick="toggleSelectAll()" title="Pilih Semua">
+ <div class="w-px h-5 bg-slate-600"></div>
+ 
+ <!-- BREADCRUMBS BISA DI KLIK (MIRIP PTERO) -->
+ <div id="currentDirPath" class="flex items-center overflow-x-auto ptero-scrollbar text-sm whitespace-nowrap font-mono flex-nowrap w-full">
+ <!-- Injected by JS -->
+ </div>
+ </div>
+
+   <div id="fileListScroll" class="bg-[#111827]">
+ <ul id="fileList" class="flex flex-col font-medium"></ul>
+ </div>
+ </div>
+
+ </div>
+ </div>
+
+ <div id="fileEditor" class="hidden w-full h-[85vh] min-h-[520px] bg-[#0f172a]">
+ <div class="bg-transparent flex flex-col h-full relative">
+
+ <!-- Popup alat editor: dapat digeser lewat grip di bagian atas -->
+ <div id="editorFloatingBar" class="fixed top-20 right-4 z-[120] w-max">
+  <div class="bg-[#111827] border border-slate-700 rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.8)] p-1.5">
+   <div data-drag-handle class="h-2 w-full mb-1 rounded cursor-grab active:cursor-grabbing flex items-center justify-center touch-none" title="Geser popup">
+    <span class="block w-8 h-1 rounded-full bg-slate-600"></span>
+   </div>
+   <div class="flex items-center gap-1">
+    <button onclick="editorAction('selectAll')" class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-blue-500/20 rounded-lg transition active:scale-95" title="Pilih semua teks">
+     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h6M4 4v6M20 4h-6m6 0v6M4 20h6m-6 0v-6m16 6h-6m6 0v-6M8 8h8v8H8z"/></svg>
+    </button>
+    <div class="w-px h-6 bg-slate-700"></div>
+    <button onclick="editorAction('copy')" class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-green-300 hover:bg-green-500/20 rounded-lg transition active:scale-95" title="Salin teks terpilih">
+     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 8V5a2 2 0 00-2-2H5a2 2 0 00-2 2v9a2 2 0 002 2h3"/></svg>
+    </button>
+   </div>
+  </div>
+ </div>
+
+ <!-- Header Editor Text memakai struktur dan ukuran yang sama dengan File Manager -->
+ <div class="p-0 md:p-2 mb-0 flex flex-col gap-5 shrink-0">
+  <div class="flex items-center gap-3">
+   <h2 class="font-black text-white text-2xl tracking-wide">Editor Text</h2>
+  </div>
+
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full mb-5">
+   <button onclick="closeEditor()" class="group relative w-full flex items-center justify-center gap-2 bg-[#1e293b] hover:bg-[#334155] py-3.5 rounded-xl font-black text-white transition-all active:scale-95 shadow-[0_4px_15px_rgba(0,0,0,0.2)] border border-slate-700 overflow-hidden" title="Kembali ke daftar file">
+    <div class="absolute inset-0 w-full h-full bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+    <span class="text-[12px] sm:text-base whitespace-nowrap">Kembali</span>
+   </button>
+
+   <button onclick="toggleSearchBar()" class="group relative w-full flex items-center justify-center gap-2 bg-[#1e293b] hover:bg-[#334155] py-3.5 rounded-xl font-black text-white transition-all active:scale-95 shadow-[0_4px_15px_rgba(0,0,0,0.2)] border border-slate-700 overflow-hidden" title="Cari teks di dalam file">
+    <div class="absolute inset-0 w-full h-full bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+    <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+    <span class="text-[12px] sm:text-base whitespace-nowrap">Cari</span>
+   </button>
+
+   <button onclick="editorAction('clear')" class="group relative w-full flex items-center justify-center gap-2 bg-[#1e293b] hover:bg-[#334155] py-3.5 rounded-xl font-black text-white transition-all active:scale-95 shadow-[0_4px_15px_rgba(0,0,0,0.2)] border border-slate-700 overflow-hidden" title="Kosongkan seluruh isi file">
+    <div class="absolute inset-0 w-full h-full bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+    <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+    <span class="text-[12px] sm:text-base whitespace-nowrap">Kosongkan</span>
+   </button>
+
+   <button id="editorSaveBtn" onclick="saveFile()" disabled aria-disabled="true" class="group relative w-full flex items-center justify-center gap-2 bg-blue-900/55 text-blue-300/80 py-3.5 rounded-xl font-black transition-all shadow-[0_4px_15px_rgba(0,0,0,0.2)] border border-blue-800/70 overflow-hidden cursor-not-allowed" title="Belum ada perubahan untuk disimpan">
+    <div class="absolute inset-0 w-full h-full bg-white/5 opacity-0 group-hover:opacity-0 transition-opacity"></div>
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 3h12l4 4v14H3V3h2zm2 0v6h10V3M7 21v-8h10v8"/></svg>
+    <span class="text-[12px] sm:text-base whitespace-nowrap">Simpan</span>
+   </button>
+  </div>
+ </div>
+
+ <!-- Kartu editor mengikuti kartu breadcrumb + daftar file pada File Manager -->
+ <div class="rounded-xl border border-slate-700/60 overflow-hidden shadow-lg bg-[#1e293b] flex flex-col min-h-0 flex-1">
+  <div class="px-5 py-4 bg-[#1e293b] flex items-center gap-4 shrink-0 border-b border-slate-700/50">
+   <input type="checkbox" id="editorBreadcrumbCheckbox" class="w-5 h-5 rounded cursor-pointer accent-blue-500 shadow transition-transform active:scale-90" title="Editor Text" aria-label="Editor Text" />
+   <div class="w-px h-5 bg-slate-600"></div>
+   <div id="editorBreadcrumb" class="flex items-center overflow-x-auto ptero-scrollbar text-sm whitespace-nowrap font-mono flex-nowrap w-full min-w-0" aria-label="Lokasi file"></div>
+  </div>
+
+  <div class="flex-1 relative w-full min-h-0 bg-[#111827] overflow-hidden">
+   <div id="customSearchBar" class="hidden absolute top-2 right-2 md:right-6 bg-[#1e293b]/90 border border-slate-600 p-2 z-50 flex items-center gap-2 shadow-2xl rounded-lg">
+    <span class="text-slate-400 font-bold text-sm ml-1"></span>
+    <input type="text" id="editorSearchInput" placeholder="Cari teks..." class="bg-[#0f172a]/80 text-white px-3 py-2 rounded border border-slate-600 focus:border-blue-500 outline-none text-sm font-mono w-40 md:w-64 shadow-inner">
+    <button onclick="editorSearchPrev()" class="p-2 bg-slate-700 hover:bg-blue-600 rounded text-white transition shadow-sm active:scale-95 flex items-center justify-center" title="Sebelumnya"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg></button>
+    <button onclick="editorSearchNext()" class="p-2 bg-slate-700 hover:bg-blue-600 rounded text-white transition shadow-sm active:scale-95 flex items-center justify-center" title="Selanjutnya"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button>
+    <div class="w-px h-5 bg-slate-600 mx-1"></div>
+    <button onclick="toggleSearchBar()" class="p-2 text-slate-400 hover:text-red-400 transition active:scale-95 flex items-center justify-center" title="Tutup"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+   </div>
+   <div id="fileContent" class="absolute inset-0"></div>
+  </div>
+
+  <div class="flex items-center px-4 py-1 bg-[#13151a] border-t border-[#2a2d35] flex-shrink-0 select-none">
+   <button id="langSelectorBtn" onclick="openLangSelector()" class="flex items-center gap-1.5 text-[#abb2bf] hover:text-white text-xs font-medium transition-colors px-2 py-0.5 rounded hover:bg-white/5 active:bg-white/10">
+    <svg class="w-3 h-3 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+    <span id="langLabel">Plain Text</span>
+    <svg class="w-2.5 h-2.5 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+   </button>
+  </div>
+ </div>
+ </div>
+ </div> <!-- end #fileEditor -->
+
+ <!-- Language Selector Modal -->
+ <div id="langSelectorModal" class="hidden fixed inset-0 z-[180] flex items-end justify-center" onclick="if(event.target===this)closeLangSelector()">
+ <div class="bg-[#1e293b] w-full max-w-md border border-slate-700/80 border-b-0 rounded-t-2xl shadow-2xl flex flex-col" style="max-height:72vh">
+ <div class="sticky top-0 bg-[#1e293b] px-4 py-3.5 border-b border-slate-700 flex items-center justify-between rounded-t-2xl flex-shrink-0">
+ <div class="flex items-center gap-2">
+ <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+ <span class="font-bold text-white text-sm">Pilih Bahasa</span>
+ </div>
+ <button onclick="closeLangSelector()" class="text-slate-500 hover:text-white transition text-xl w-7 h-7 flex items-center justify-center rounded"></button>
+ </div>
+ <div id="langList" class="overflow-y-auto divide-y divide-slate-700/40 flex-1"></div>
+ </div>
+ </div>
+
+ <div id="network-view" class="hidden w-full max-w-2xl mx-auto">
+ <div class="bg-[#1e293b] p-5 md:p-7 rounded-xl border border-slate-700 shadow-lg tab-fade-in">
+  <!-- Header -->
+  <h2 class="text-xl font-black mb-3 border-b border-slate-700 pb-3 flex items-center gap-2">
+   <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+   Network Allocations
+  </h2>
+  <!-- Allocation cards -->
+  <div id="alloc-list" class="space-y-3 mb-3"></div>
+  <!-- Usage banner (di atas tombol Tambah) -->
+  <div id="alloc-usage-banner" class="mb-3 flex items-center gap-2.5 bg-slate-800/60 border border-slate-600/50 rounded-lg px-4 py-3">
+   <svg class="w-4 h-4 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+   <span id="alloc-usage-text" class="text-sm text-slate-300">Memuat...</span>
+  </div>
+  <!-- Tambah button -->
+  <button onclick="addAllocation()" id="btn-add-alloc" class="w-full bg-blue-600 hover:bg-blue-500 py-3 rounded-lg font-black text-sm shadow transition active:scale-[0.98] text-white flex items-center justify-center gap-2">
+   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+   Tambah Allocation
+  </button>
+  <p id="alloc-free-hint" class="text-slate-500 text-xs mt-2 text-center"></p>
+ </div>
+ </div>
+
+ <div id="startup-view" class="hidden w-full max-w-3xl mx-auto">
+<input type="hidden" id="set-engine" value="java">
+
+<!-- FILE SERVER STATUS -->
+<div class="border border-slate-700 rounded-lg mb-5 overflow-hidden tab-fade-in">
+  <div class="bg-[#1e293b] px-5 py-3 border-b border-slate-700 flex justify-between items-center gap-4 overflow-x-auto">
+    <div>
+      <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-0.5">File Server Saat Ini</span>
+      <span id="current-active-jar" class="text-blue-400 font-mono font-bold text-sm whitespace-nowrap">Memuat...</span>
+    </div>
+    <div class="text-right">
+      <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest block mb-0.5">Engine</span>
+      <span id="current-active-engine" class="text-green-400 font-mono font-bold text-sm whitespace-nowrap">...</span>
+    </div>
+  </div>
+</div>
+
+<!-- STARTUP COMMAND -->
+<div class="border border-slate-700 rounded-lg mb-5 overflow-hidden tab-fade-in">
+  <div class="bg-[#1e293b] px-5 py-3 border-b border-slate-700 flex items-center justify-between gap-3">
+    <span class="text-xs font-black text-slate-400 uppercase tracking-widest">Startup Command</span>
+    <span id="custom-startup-badge" class="hidden text-[10px] font-black px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 uppercase tracking-widest">Custom</span>
+  </div>
+  <div class="bg-[#1e293b] px-5 pt-4 pb-2">
+    <!-- Read-only preview — selalu tampil -->
+    <div class="bg-slate-900 rounded-lg border border-slate-700 px-4 py-3 font-mono text-sm mb-1">
+      <span id="cmd-preview" class="text-green-400 font-bold" style="display:block; white-space:normal; word-break:break-word; overflow-wrap:break-word; line-height:1.8;">Memuat...</span>
+    </div>
+  </div>
+  <!-- Separator -->
+  <div id="jvm-flags-section">
+  <div class="border-t border-slate-700/60 mx-5 mb-0"></div>
+  <div class="bg-[#1e293b] px-5 py-3 border-t-0">
+    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 mt-1">Edit JVM Flags</label>
+    <!-- JVM flags editor -->
+    <textarea
+      id="custom-startup-input"
+      placeholder="Contoh: -Xms128M -XX:+UseG1GC -Dfile.encoding=UTF-8"
+      onkeydown="if(event.key==='Enter'){event.preventDefault();}"
+      onpaste="event.preventDefault(); const t=event.clipboardData.getData('text').replace(/[\r\n]+/g,' ').replace(/\s+/g,' ').trim(); const s=this.selectionStart,e=this.selectionEnd; this.value=this.value.slice(0,s)+t+this.value.slice(e); this.selectionStart=this.selectionEnd=s+t.length;"
+      class="w-full bg-slate-900 border border-slate-600 focus:border-blue-500 rounded-lg px-3 py-2.5 font-mono text-sm text-green-400 outline-none resize-none mb-3 transition-colors scrollbar-hide"
+      style="height:42px; min-height:42px; max-height:42px; overflow-x:auto; overflow-y:hidden; white-space:nowrap; scrollbar-width:none; -ms-overflow-style:none;"
+      rows="1"
+    ></textarea>
+    <p class="text-xs text-slate-500 mb-3"><code class="text-slate-400 font-mono">-Xms</code> dapat diedit. <code class="text-slate-400 font-mono">-Xmx</code> diatur otomatis mengikuti limit RAM dan tidak dapat diedit di sini.</p>
+    <div class="flex gap-2 flex-wrap">
+      <button onclick="saveCustomStartup()" class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg font-bold text-sm text-white shadow transition active:scale-95">Simpan</button>
+      <button onclick="resetCustomStartup()" class="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg font-bold text-sm text-slate-300 hover:text-white shadow transition active:scale-95">Reset Default</button>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- RUNTIME VERSION SELECTOR: dipindahkan ke atas Version Manager -->
+<div class="border border-slate-700 rounded-lg mb-4 overflow-hidden tab-fade-in">
+  <div class="bg-[#1e293b] px-5 py-3 border-b border-slate-700">
+    <span class="text-xs font-black text-slate-400 uppercase tracking-widest">Runtime Version</span>
+  </div>
+  <div class="bg-[#1e293b] px-5 py-5">
+<div class="border-t border-slate-700/70 pt-4">
+  <div class="mb-2">
+    <span id="runtime-version-label" class="text-xs font-black text-slate-400 uppercase tracking-widest">Java Version</span>
+  </div>
+  <div id="java-version-section">
+    <select id="set-java-version" class="w-full bg-slate-900 p-3 rounded border border-slate-600 text-white outline-none focus:border-blue-500 transition cursor-pointer font-mono text-sm appearance-none mb-2">
+      <option value="25">Temurin JDK 25</option>
+      <option value="21" selected>Temurin JDK 21</option>
+      <option value="17">Temurin JDK 17</option>
+      <option value="8">Temurin JDK 8</option>
+    </select>
+  </div>
+  <div id="node-version-section" class="hidden">
+    <select id="set-node-version" class="w-full bg-slate-900 p-3 rounded border border-slate-600 text-white outline-none focus:border-blue-500 transition cursor-pointer font-mono text-sm appearance-none mb-2">
+      <option value="24">Node.js 24 (LTS)</option><option value="23">Node.js 23</option><option value="22">Node.js 22 (LTS)</option><option value="21">Node.js 21</option><option value="20">Node.js 20 (LTS)</option><option value="19">Node.js 19</option><option value="18">Node.js 18 (LTS)</option><option value="16">Node.js 16</option><option value="14">Node.js 14</option>
+    </select>
+  </div>
+  <div id="python-version-section" class="hidden">
+    <select id="set-python-version" class="w-full bg-slate-900 p-3 rounded border border-slate-600 text-white outline-none focus:border-blue-500 transition cursor-pointer font-mono text-sm appearance-none mb-2">
+      <option value="3.15">Python 3.15</option><option value="3.14">Python 3.14</option><option value="3.13">Python 3.13</option><option value="3.12">Python 3.12</option><option value="3.11">Python 3.11</option>
+    </select>
+  </div>
+  <p id="runtime-version-help" class="text-xs text-slate-500">Runtime dipasang saat Reinstall Server, bukan saat Start.</p>
+</div>
+  </div>
+</div>
+
+<!-- SETUP & VERSION MANAGER HEADING -->
+<h2 class="text-xl font-black text-white mb-4 tab-fade-in">Software & Version</h2>
+
+<!-- KATEGORI + SOFTWARE + VERSION (GABUNG) -->
+<div class="border border-slate-700 rounded-lg mb-4 overflow-hidden tab-fade-in">
+  <div class="bg-[#1e293b] px-5 py-3 border-b border-slate-700">
+    <span class="text-xs font-black text-slate-400 uppercase tracking-widest">Version Manager</span>
+  </div>
+  <div class="bg-[#1e293b] px-5 py-5 flex flex-col gap-4">
+    <div>
+      <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Kategori Software</label>
+      <select id="vm-category" onchange="updateSubCategory()" class="w-full bg-slate-900 p-3 rounded border border-slate-600 text-white outline-none focus:border-blue-500 transition cursor-pointer font-mono text-sm appearance-none">
+        <option value="mc-java"> Minecraft Java (Server)</option>
+        <option value="proxy"> Proxy Server (Bungee/Velocity)</option>
+        <option value="bot"> Bot & Apps (Node.js/Python)</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Pilih Software</label>
+      <select id="vm-software" onchange="onSoftwareChanged()" class="w-full bg-slate-900 p-3 rounded border border-slate-600 text-white outline-none focus:border-blue-500 transition cursor-pointer font-mono text-sm appearance-none"></select>
+    </div>
+    <div id="vm-version-container">
+      <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Version</label>
+      <input id="vm-version" list="vm-version-suggestions" type="text" value="latest" placeholder="Contoh: 1.21.11 atau latest" class="w-full bg-slate-900 p-3 rounded border border-slate-600 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+      <datalist id="vm-version-suggestions"></datalist>
+      <p class="text-xs text-slate-500 mt-2">Bisa ketik versi manual, misalnya <code>1.21.11</code>, atau <code>latest</code>.</p>
+    </div>
+
+
+
+    <div class="border-t border-slate-700/70 pt-4">
+      <label id="startup-file-label" class="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Server Jar File</label>
+      <input type="text" id="set-jar" oninput="updateCommandPreview()" value="server.jar" placeholder="server.jar" class="w-full bg-slate-900 p-3 rounded border border-slate-600 text-white outline-none focus:border-blue-500 transition font-mono text-sm mb-2">
+      <p id="startup-file-help" class="text-xs text-slate-500">Nama file yang dijalankan. Otomatis menjadi server.jar untuk Minecraft atau index.js untuk Node.js; bisa disesuaikan sebelum disimpan.</p>
+    </div>
+    <div class="pt-1">
+      <button onclick="saveSettings()" class="bg-blue-600 hover:bg-blue-500 px-5 py-2 rounded font-black text-sm text-white shadow transition active:scale-95">Save Changes</button>
+      <p class="text-xs text-slate-500 mt-2">Perubahan pilihan baru diterapkan setelah menekan Save Changes.</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+
+<div id="plugins-view" class="hidden w-full">
+
+ <!-- Tab toggle -->
+ <div class="flex gap-2 mb-4 tab-fade-in">
+  <button onclick="pmSetTab('browse')" id="pm-tab-browse" class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-black text-sm bg-blue-600 text-white shadow transition active:scale-95">
+   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+   Jelajahi Plugin
+  </button>
+  <button onclick="pmSetTab('installed')" id="pm-tab-installed" class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-black text-sm bg-slate-700/60 border border-slate-600/60 text-slate-300 hover:bg-slate-700 transition active:scale-95">
+   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+   Terpasang
+  </button>
+ </div>
+
+ <!-- Browse section -->
+ <div id="pm-browse-section" class="tab-fade-in">
+
+  <!-- Search bar -->
+  <div class="relative mb-3">
+   <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+   <input type="text" id="pm-search" oninput="pmDebounceSearch()" onkeydown="if(event.key==='Enter') pmFetchPlugins(1)"
+    placeholder="Cari nama plugin... (contoh: EssentialsX, WorldEdit)"
+    class="w-full bg-[#1e293b] border border-slate-700 focus:border-blue-500 rounded-xl pl-10 pr-4 py-3 text-white text-sm outline-none transition shadow-sm">
+  </div>
+
+  <!-- Provider pills -->
+  <div class="mb-3">
+   <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Sumber plugin</p>
+   <div class="flex gap-2 flex-wrap">
+    <button onclick="pmSetProvider('modrinth')" id="pm-prov-modrinth"
+     class="pm-prov-btn active px-3.5 py-1.5 rounded-lg text-xs font-black border bg-green-500/15 text-green-400 border-green-500/40 transition active:scale-95">
+     ✦ Modrinth <span class="text-green-600 font-bold text-[9px]">REKOMENDASI</span>
+    </button>
+    <button onclick="pmSetProvider('spigotmc')" id="pm-prov-spigotmc"
+     class="pm-prov-btn px-3.5 py-1.5 rounded-lg text-xs font-black border bg-slate-700/60 text-slate-400 border-slate-600 hover:border-slate-400 hover:text-slate-200 transition active:scale-95">
+     SpigotMC
+    </button>
+    <button onclick="pmSetProvider('hangar')" id="pm-prov-hangar"
+     class="pm-prov-btn px-3.5 py-1.5 rounded-lg text-xs font-black border bg-slate-700/60 text-slate-400 border-slate-600 hover:border-slate-400 hover:text-slate-200 transition active:scale-95">
+     Hangar
+    </button>
+   </div>
+  </div>
+
+  <!-- Advanced filters collapsible -->
+  <details class="mb-4 group">
+   <summary class="flex items-center gap-1.5 text-[10px] font-black text-slate-500 uppercase tracking-widest cursor-pointer hover:text-slate-300 transition select-none w-fit">
+    <svg class="w-3 h-3 transition-transform duration-200 group-open:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+    Filter Lanjutan
+   </summary>
+   <div class="grid grid-cols-2 gap-3 mt-2.5 pt-3 border-t border-slate-700/50">
+    <div>
+     <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Plugin Loader</label>
+     <select id="pm-loader" onchange="pmOnFilterChange()" class="w-full bg-slate-900 py-2 px-3 rounded-lg border border-slate-700 text-white text-sm outline-none focus:border-blue-500 transition appearance-none cursor-pointer">
+      <option value="">Semua</option>
+      <option value="bukkit">Bukkit</option>
+      <option value="bungeecord">BungeeCord</option>
+      <option value="folia">Folia</option>
+      <option value="paper">Paper</option>
+      <option value="purpur">Purpur</option>
+      <option value="spigot">Spigot</option>
+      <option value="sponge">Sponge</option>
+      <option value="velocity">Velocity</option>
+      <option value="waterfall">Waterfall</option>
+     </select>
+    </div>
+    <div>
+     <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Versi Minecraft</label>
+     <select id="pm-mcversion" onchange="pmOnFilterChange()" class="w-full bg-slate-900 py-2 px-3 rounded-lg border border-slate-700 text-white text-sm outline-none focus:border-blue-500 transition appearance-none cursor-pointer">
+      <option value="">Semua</option>
+     </select>
+    </div>
+   </div>
+  </details>
+
+  <!-- Hidden selects for JS compatibility -->
+  <select id="pm-provider" class="hidden">
+   <option value="modrinth" selected>Modrinth</option>
+   <option value="spigotmc">SpigotMC</option>
+   <option value="hangar">Hangar</option>
+  </select>
+  <select id="pm-pagesize" class="hidden"><option value="50" selected>50</option></select>
+
+  <div id="pm-results" class="space-y-2"></div>
+  <div id="pm-pagination" class="flex justify-center gap-1.5 mt-5 flex-wrap"></div>
+ </div>
+
+ <div id="pm-installed-results" class="hidden"></div>
+</div>
+
+<div id="mods-view" class="hidden w-full">
+
+ <div class="bg-purple-500/10 border border-purple-500/25 rounded-xl px-4 py-3 mb-4">
+  <p class="text-xs text-purple-300 leading-relaxed">Mods dari Modrinth untuk server bertipe <b>Fabric / Forge / Quilt</b>. Install Fabric dulu di tab <b>Versions</b> sebelum pasang mod.</p>
+ </div>
+
+ <!-- Tab toggle -->
+ <div class="flex gap-2 mb-4 tab-fade-in">
+  <button onclick="mmSetTab('browse')" id="mm-tab-browse" class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-black text-sm bg-blue-600 text-white shadow transition active:scale-95">
+   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+   Jelajahi Mod
+  </button>
+  <button onclick="mmSetTab('installed')" id="mm-tab-installed" class="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-black text-sm bg-slate-700/60 border border-slate-600/60 text-slate-300 hover:bg-slate-700 transition active:scale-95">
+   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+   Terpasang
+  </button>
+ </div>
+
+ <!-- Browse section -->
+ <div id="mm-browse-section" class="tab-fade-in">
+
+  <!-- Search bar -->
+  <div class="relative mb-3">
+   <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+   <input type="text" id="mm-search" oninput="mmDebounceSearch()" onkeydown="if(event.key==='Enter') mmFetchMods(1)"
+    placeholder="Cari nama mod... (contoh: Sodium, JEI)"
+    class="w-full bg-[#1e293b] border border-slate-700 focus:border-blue-500 rounded-xl pl-10 pr-4 py-3 text-white text-sm outline-none transition shadow-sm">
+  </div>
+
+  <!-- Filters -->
+  <div class="grid grid-cols-2 gap-3 mb-4">
+   <div>
+    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Mod Loader</label>
+    <select id="mm-loader" onchange="mmOnFilterChange()" class="w-full bg-slate-900 py-2 px-3 rounded-lg border border-slate-700 text-white text-sm outline-none focus:border-blue-500 transition appearance-none cursor-pointer">
+     <option value="">Semua</option>
+     <option value="fabric" selected>Fabric</option>
+     <option value="forge">Forge</option>
+     <option value="neoforge">NeoForge</option>
+     <option value="quilt">Quilt</option>
+    </select>
+   </div>
+   <div>
+    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1">Versi Minecraft</label>
+    <select id="mm-mcversion" onchange="mmOnFilterChange()" class="w-full bg-slate-900 py-2 px-3 rounded-lg border border-slate-700 text-white text-sm outline-none focus:border-blue-500 transition appearance-none cursor-pointer">
+     <option value="">Semua</option>
+    </select>
+   </div>
+  </div>
+
+  <div id="mm-results" class="space-y-2"></div>
+  <div id="mm-pagination" class="flex justify-center gap-1.5 mt-5 flex-wrap"></div>
+ </div>
+
+ <div id="mm-installed-results" class="hidden"></div>
+</div>
+
+ 
+
+
+<div id="settings-view" class="hidden w-full max-w-3xl mx-auto">
+ <div class="bg-[#1e293b] p-6 md:p-8 rounded-xl border border-slate-700 shadow-lg tab-fade-in mb-5">
+ <h2 class="text-xl font-black mb-2 border-b border-slate-700 pb-3 flex items-center gap-2"> Pengaturan Server</h2>
+ <p class="text-slate-400 text-sm mb-6 mt-2">Konfigurasi perilaku otomatis server kamu.</p>
+ <div class="flex items-center justify-between p-4 bg-slate-800 rounded-xl border border-slate-700">
+ <div>
+ <p class="font-bold text-white text-base">Auto Start</p>
+ <p class="text-slate-400 text-sm mt-0.5">Server otomatis nyala saat kamu buka panel.</p>
+ </div>
+ <button id="autoStartToggle" onclick="toggleAutoStart()" class="relative inline-flex items-center h-7 w-14 rounded-full transition-colors duration-300 focus:outline-none bg-slate-600" aria-pressed="false">
+ <span id="autoStartKnob" class="inline-block w-5 h-5 bg-white rounded-full shadow transform transition-transform duration-300 translate-x-1"></span>
+ </button>
+ </div>
+ <button onclick="saveSettings(false, false)" class="w-full mt-5 bg-blue-600 hover:bg-blue-500 py-3.5 rounded-lg font-black text-base shadow transition active:scale-[0.98] text-white"> SIMPAN PENGATURAN</button>
+ </div>
+ <div class="bg-[#1e293b] rounded-xl border border-slate-700 shadow-lg tab-fade-in overflow-hidden mb-5">
+  <div class="px-5 py-3 border-b border-slate-700 bg-slate-800/60"><h3 class="text-sm font-black text-white uppercase tracking-wide">Reinstall Server</h3></div>
+  <div class="p-5">
+   <p class="text-xs text-slate-400 leading-relaxed">Pasang ulang runtime dan software sesuai pilihan di Startup. Secara default file server dan data kamu tetap dipertahankan. Jika ingin menghapus semuanya, pilih opsi bersihkan file dan konfirmasi sekali lagi.</p>
+   <div class="flex justify-end mt-4"><button onclick="prepareInstall()" class="bg-red-600 hover:bg-red-500 px-5 py-3 rounded-lg font-bold text-sm text-white transition shadow-lg shadow-red-900/20">Reinstall Server</button></div>
+  </div>
+ </div>
+ <div class="bg-[#1e293b] p-6 md:p-8 rounded-xl border border-slate-700 shadow-lg tab-fade-in">
+  <h2 class="text-xl font-black mb-2 border-b border-slate-700 pb-3 flex items-center gap-2">
+   <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+   Danger Zone
+  </h2>
+  <p class="text-slate-400 text-sm mb-6 mt-2">Tindakan berbahaya untuk server ini. Harap berhati-hati.</p>
+  <div class="border border-red-900/50 bg-red-900/10 rounded-xl p-5 md:p-6">
+   <h3 class="text-red-500 font-bold text-lg mb-2 flex items-center gap-2">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+    Hapus Server Ini
+   </h3>
+   <p class="text-sm text-slate-400 mb-6">Tindakan ini akan <b>menghapus server ini secara permanen</b>. Semua file server dan data game akan musnah dan tidak bisa dikembalikan.</p>
+   <button onclick="deleteCurrentServer()" class="w-full sm:w-auto bg-red-600 hover:bg-red-500 py-3 px-6 rounded-lg font-bold shadow transition active:scale-[0.98] text-white">HAPUS SERVER INI</button>
+  </div>
+ </div>
+ </div>
+ <!-- Teks Copyright Dinamis -->
+ <div class="fixed bottom-3 left-4 md:left-[320px] z-10 pointer-events-none">
+ <p class="text-[10px] md:text-xs font-bold text-slate-500/70 tracking-wide">
+ Manz4VPS® © <span id="dynamicYear">2026</span>
+ </p>
+ </div>
+
+ </div> 
+ </main>
+
+ <div id="pluginInstallModal" class="hidden fixed inset-0 z-[170] flex items-center justify-center p-4 bg-black/80 tab-fade-in">
+ <div class="bg-[#1e293b] w-full max-w-md rounded-2xl border border-slate-700 shadow-2xl text-white p-6 relative">
+  <button onclick="document.getElementById('pluginInstallModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl font-black leading-none transition">×</button>
+  <!-- Plugin header -->
+  <div class="flex items-center gap-3 mb-5">
+   <div id="pim-icon-wrap" class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 shrink-0 flex items-center justify-center overflow-hidden">
+    <svg class="w-6 h-6 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14v6m-3-3h6M6 10h2a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2zm10 0h2a2 2 0 002-2V6a2 2 0 00-2-2h-2a2 2 0 00-2 2v2a2 2 0 002 2zM6 20h2a2 2 0 002-2v-2a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2z"/></svg>
+   </div>
+   <div>
+    <h3 class="text-base font-black text-white leading-tight" id="pim-name">Plugin</h3>
+    <p class="text-xs text-slate-500 mt-0.5">dari <span id="pim-provider" class="font-bold text-slate-400">modrinth</span></p>
+   </div>
+  </div>
+  <!-- Info normal -->
+  <div id="pim-info-normal" class="bg-blue-500/10 border border-blue-500/25 rounded-xl px-4 py-3 mb-5">
+   <p class="text-xs text-blue-300 leading-relaxed">Pilih versi plugin yang ingin dipasang, lalu klik <b>Pasang Sekarang</b>. Plugin akan otomatis terunduh ke folder <code class="bg-slate-900/60 px-1 rounded text-blue-200">plugins/</code>.</p>
+  </div>
+  <!-- Warning SpigotMC-hosted (Cloudflare) -->
+  <div id="pim-spigot-warning" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3 mb-5">
+   <div class="flex items-start gap-2.5">
+    <svg class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+    <p class="text-xs text-amber-300 leading-relaxed">Plugin ini dihosting langsung di <b>SpigotMC.org</b> yang dilindungi Cloudflare, sehingga tidak bisa diunduh otomatis.<br><span class="text-amber-400/70">Klik <b>Buka SpigotMC</b> → download manual → upload lewat File Manager.</span></p>
+   </div>
+  </div>
+  <label id="pim-version-label" class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1.5">Pilih Versi</label>
+  <div id="pim-loading" class="hidden items-center gap-2 py-3 text-sm text-slate-400 animate-pulse">
+   <div class="w-4 h-4 border-2 border-slate-600 border-t-blue-500 rounded-full animate-spin shrink-0"></div>
+   Memuat daftar versi...
+  </div>
+  <select id="pim-version-select" class="w-full bg-slate-900 py-2.5 px-3 rounded-lg border border-slate-700 text-white text-sm outline-none focus:border-blue-500 transition mb-5 appearance-none cursor-pointer"></select>
+  <div class="flex gap-3">
+   <button onclick="document.getElementById('pluginInstallModal').classList.add('hidden')" class="flex-1 py-3 rounded-xl font-bold text-sm bg-slate-700 hover:bg-slate-600 text-slate-300 transition active:scale-95">Batal</button>
+   <button id="pim-install-btn" onclick="pmInstallSelected()" class="flex-1 py-3 rounded-xl font-black text-sm bg-green-600 hover:bg-green-500 text-white shadow-lg shadow-green-900/30 transition active:scale-95 flex items-center justify-center gap-2">
+    <svg id="pim-btn-icon-download" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+    <svg id="pim-btn-icon-open" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    <span id="pim-btn-label">Pasang Sekarang</span>
+   </button>
+  </div>
+ </div>
+ </div>
+
+ <div id="modInstallModal" class="hidden fixed inset-0 z-[170] flex items-center justify-center p-4 bg-black/80 tab-fade-in">
+ <div class="bg-[#1e293b] w-full max-w-md rounded-2xl border border-slate-700 shadow-2xl text-white p-6 relative">
+  <button onclick="document.getElementById('modInstallModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl font-black leading-none transition">×</button>
+  <!-- Mod header -->
+  <div class="flex items-center gap-3 mb-5">
+   <div id="mim-icon-wrap" class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 shrink-0 flex items-center justify-center overflow-hidden">
+    <svg class="w-6 h-6 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+   </div>
+   <div>
+    <h3 class="text-base font-black text-white leading-tight" id="mim-name">Mod</h3>
+    <p class="text-xs text-slate-500 mt-0.5">dari <span class="font-bold text-slate-400">modrinth</span></p>
+   </div>
+  </div>
+  <div class="bg-purple-500/10 border border-purple-500/25 rounded-xl px-4 py-3 mb-5">
+   <p class="text-xs text-purple-300 leading-relaxed">Pilih versi mod yang ingin dipasang, lalu klik <b>Pasang Sekarang</b>. Mod akan otomatis terunduh ke folder <code class="bg-slate-900/60 px-1 rounded text-purple-200">mods/</code>.</p>
+  </div>
+  <label class="block text-[10px] font-black text-slate-500 uppercase tracking-wider mb-1.5">Pilih Versi</label>
+  <div id="mim-loading" class="hidden items-center gap-2 py-3 text-sm text-slate-400 animate-pulse">
+   <div class="w-4 h-4 border-2 border-slate-600 border-t-blue-500 rounded-full animate-spin shrink-0"></div>
+   Memuat daftar versi...
+  </div>
+  <select id="mim-version-select" class="w-full bg-slate-900 py-2.5 px-3 rounded-lg border border-slate-700 text-white text-sm outline-none focus:border-blue-500 transition mb-5 appearance-none cursor-pointer"></select>
+  <div class="flex gap-3">
+   <button onclick="document.getElementById('modInstallModal').classList.add('hidden')" class="flex-1 py-3 rounded-xl font-bold text-sm bg-slate-700 hover:bg-slate-600 text-slate-300 transition active:scale-95">Batal</button>
+   <button onclick="mmInstallSelected()" class="flex-1 py-3 rounded-xl font-black text-sm bg-green-600 hover:bg-green-500 text-white shadow-lg shadow-green-900/30 transition active:scale-95 flex items-center justify-center gap-2">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+    Pasang Sekarang
+   </button>
+  </div>
+ </div>
+ </div>
+
+
+ <div id="moveModal" class="hidden fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/90 tab-fade-in">
+ <div class="bg-[#1e293b] w-full max-w-xl min-h-[60vh] flex flex-col max-h-[85vh] rounded-2xl border border-yellow-500/50 shadow-[0_0_40px_rgba(234,179,8,0.2)] overflow-hidden">
+ <div class="p-5 border-b border-slate-700 flex justify-between items-center bg-slate-800 shrink-0">
+ <h3 class="text-lg font-black text-white flex items-center gap-2"> Move File/Folder</h3>
+ <button onclick="document.getElementById('moveModal').classList.add('hidden')" class="text-slate-500 hover:text-white font-black text-xl transition bg-slate-800 hover:bg-slate-700 w-8 h-8 rounded-full flex items-center justify-center shrink-0"></button>
+ </div>
+ <div class="p-3 bg-slate-900 border-b border-slate-700 shrink-0">
+ <div class="flex items-center gap-2 px-3 py-2 bg-[#0f172a] rounded-lg border border-slate-700 overflow-hidden">
+ <span class="text-yellow-400"></span>
+ <span id="moveCurrentPathText" class="font-mono text-sm text-slate-300 font-bold truncate">/home/container/</span>
+ </div>
+ </div>
+ <div class="flex-1 overflow-y-auto p-4 ptero-scrollbar bg-[#0f172a] flex flex-col gap-2" id="moveFolderList">
+ <p class="text-center text-slate-500 py-4 text-sm font-bold animate-pulse">Memuat direktori...</p>
+ </div>
+ <div class="p-3 bg-slate-800 border-t border-slate-700 shrink-0">
+ <div class="flex items-center gap-2 relative">
+ <input type="text" id="moveNewDirInput" placeholder="New Directory" class="w-full bg-slate-900 p-3 rounded-lg border border-slate-600 text-white outline-none focus:border-blue-500 font-mono text-sm shadow-inner transition pr-12">
+ <button onclick="createDirInMove()" class="absolute right-1 top-1 bottom-1 bg-slate-700 hover:bg-blue-600 text-white px-3 rounded-md font-black transition active:scale-95 text-lg flex items-center justify-center shadow-sm">+</button>
+ </div>
+ </div>
+ <div class="p-4 bg-slate-800 border-t border-slate-700 flex gap-3 shrink-0">
+ <button onclick="document.getElementById('moveModal').classList.add('hidden')" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-xl font-bold transition active:scale-95 text-sm shadow">Cancel</button>
+ <button onclick="executeInteractiveMove()" class="flex-1 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-black transition active:scale-95 text-sm shadow flex items-center justify-center gap-2">
+  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+  Move Here
+ </button>
+ </div>
+ </div>
+ </div>
+
+ <!-- ENGINE CHANGE CONFIRM MODAL -->
+ <div id="engineChangeModal" class="hidden fixed inset-0 z-[175] flex items-center justify-center p-4 bg-black/90 tab-fade-in">
+  <div class="bg-[#1e293b] w-full max-w-md p-6 rounded-2xl border border-yellow-500/50 shadow-[0_0_40px_rgba(234,179,8,0.25)] relative text-white">
+   <button onclick="document.getElementById('engineChangeModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-500 hover:text-white font-black text-xl transition">✕</button>
+   <div class="text-center mb-6 mt-2">
+    <span class="text-5xl mb-3 block">🔄</span>
+    <h3 class="text-2xl font-black text-white mb-2">Ganti Engine</h3>
+    <p class="text-slate-300 text-sm leading-relaxed">Ganti ke <span id="engineChangeName" class="text-yellow-400 font-bold"></span>. Mau gimana sama file yang ada sekarang?</p>
+   </div>
+   <div class="flex flex-col gap-3">
+    <button onclick="confirmEngineChange(true)" class="w-full bg-red-600 hover:bg-red-500 py-3.5 rounded-xl font-bold transition flex items-center justify-center gap-2 active:scale-95 text-sm">
+     🗑️ HAPUS SEMUA FILE &amp; GANTI ENGINE
+     <span class="block text-[11px] font-normal text-red-200 mt-0.5 w-full text-center">File lama akan dihapus permanen</span>
+    </button>
+    <button onclick="confirmEngineChange(false)" class="w-full bg-blue-600 hover:bg-blue-500 py-3.5 rounded-xl font-bold transition flex items-center justify-center gap-2 active:scale-95 text-sm">
+     📁 CUMA GANTI ENGINE, FILE TETAP ADA
+     <span class="block text-[11px] font-normal text-blue-200 mt-0.5 w-full text-center">File lama tidak disentuh</span>
+    </button>
+    <button onclick="document.getElementById('engineChangeModal').classList.add('hidden')" class="w-full bg-slate-700 hover:bg-slate-600 py-3 rounded-xl font-bold transition mt-1 active:scale-95 text-sm">Batal</button>
+   </div>
+  </div>
+ </div>
+
+ <div id="installConfirmModal" class="hidden fixed inset-0 z-[170] flex items-center justify-center p-4 bg-black/90 tab-fade-in"><div class="bg-[#1e293b] w-full max-w-md p-6 rounded-2xl border border-red-500/40 shadow-2xl relative text-white"><button onclick="document.getElementById('installConfirmModal').classList.add('hidden')" class="absolute top-3 right-4 text-slate-400 hover:text-white text-2xl" aria-label="Tutup">×</button><div class="text-center mb-6 mt-2"><h3 class="text-xl font-black text-white mb-2">Pilih Jenis Reinstall</h3><p class="text-slate-300 text-sm leading-relaxed">Target: <span id="installVersionName" class="text-yellow-400 font-bold"></span></p></div><div class="flex flex-col gap-3"><button onclick="executeInstall('keep')" class="w-full bg-blue-600 hover:bg-blue-500 py-3.5 rounded-lg font-bold transition active:scale-95">Reinstall — File Tetap Aman</button><p class="text-xs text-slate-400 -mt-1">Memasang ulang runtime/software dan mempertahankan file server serta data kamu. File target instalasi dapat diganti.</p><button onclick="requestCleanInstallConfirm()" class="w-full bg-red-700 hover:bg-red-600 py-3.5 rounded-lg font-bold transition active:scale-95">Reinstall + Hapus Semua File</button><p class="text-xs text-red-300 -mt-1">Semua file di direktori server akan dihapus, kecuali file pengaturan internal panel.</p><button onclick="document.getElementById('installConfirmModal').classList.add('hidden')" class="w-full bg-slate-700 hover:bg-slate-600 py-3 rounded-lg font-bold transition">Batal</button></div></div></div>
+ <div id="installWipeConfirmModal" class="hidden fixed inset-0 z-[180] flex items-center justify-center p-4 bg-black/90 tab-fade-in"><div class="bg-[#1e293b] w-full max-w-md p-6 rounded-2xl border-2 border-red-600 shadow-2xl text-white"><h3 class="text-xl font-black text-red-400 mb-3">Konfirmasi Penghapusan</h3><p class="text-sm text-slate-200 leading-relaxed mb-5">Kamu memilih <b>Reinstall + Hapus Semua File</b>. Seluruh file server, konfigurasi game, plugin, dan data pengguna di folder server akan dihapus permanen. Tindakan ini tidak bisa dibatalkan. Pastikan sudah membuat backup.</p><div class="flex flex-col gap-3"><button onclick="executeInstall('clean')" class="w-full bg-red-700 hover:bg-red-600 py-3.5 rounded-lg font-black">Ya, Hapus Semua File & Reinstall</button><button onclick="document.getElementById('installWipeConfirmModal').classList.add('hidden')" class="w-full bg-slate-700 hover:bg-slate-600 py-3 rounded-lg font-bold">Batal</button></div></div></div>
+ <div id="renameModal" class="hidden fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/90 tab-fade-in"><div class="bg-[#1e293b] w-full max-w-md p-6 rounded-2xl border border-blue-600/50 shadow-2xl"><h3 class="text-xl font-black text-white mb-4"> Ubah Nama</h3><input type="hidden" id="renameOldPath"><input type="text" id="renameInput" class="w-full bg-slate-900 p-3 rounded-lg border border-slate-600 text-white outline-none focus:border-blue-500 mb-6 font-mono text-sm shadow-inner"><div class="flex gap-3"><button onclick="document.getElementById('renameModal').classList.add('hidden')" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-lg font-bold transition active:scale-95">Cancel</button><button onclick="executeRename()" class="w-1/2 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-lg font-bold transition active:scale-95">Save</button></div></div></div>
+ <div id="createModal" class="hidden fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/90 tab-fade-in"><div class="bg-[#1e293b] w-full max-w-md p-6 rounded-2xl border border-green-600/50 shadow-2xl"><h3 id="createModalTitle" class="text-xl font-black text-white mb-4"> Buat Baru</h3><input type="hidden" id="createType"><input type="text" id="createInput" placeholder="Masukkan nama..." class="w-full bg-slate-900 p-3 rounded-lg border border-slate-600 text-white outline-none focus:border-green-500 mb-6 font-mono text-sm shadow-inner" onkeydown="if(event.key==='Enter')executeCreate()"><div class="flex gap-3"><button onclick="document.getElementById('createModal').classList.add('hidden')" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-lg font-bold transition active:scale-95">Cancel</button><button onclick="executeCreate()" class="w-1/2 bg-green-600 hover:bg-green-500 text-white py-3 rounded-lg font-bold transition active:scale-95">Create</button></div></div></div>
+ <div id="saveAsModal" class="hidden fixed inset-0 z-[170] flex items-center justify-center p-4 bg-black/90 tab-fade-in">
+ <div class="bg-[#1e293b] w-full max-w-md p-6 rounded-2xl border border-blue-600/50 shadow-2xl">
+ <div class="flex items-center gap-3 mb-5">
+ <div class="w-10 h-10 bg-blue-500/20 rounded-xl flex items-center justify-center border border-blue-500/30">
+ <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+ </div>
+ <div>
+ <h3 class="text-lg font-black text-white leading-tight">Simpan File Baru</h3>
+ <p class="text-xs text-slate-400 mt-0.5">Masukkan nama untuk file ini</p>
+ </div>
+ </div>
+ <input type="text" id="saveAsInput" placeholder="contoh: config.yml / script.js" class="w-full bg-slate-900 p-3.5 rounded-xl border border-slate-600 text-white outline-none focus:border-blue-500 mb-5 font-mono text-sm shadow-inner transition" onkeydown="if(event.key==='Enter')executeSaveAs()">
+ <div class="flex gap-3">
+ <button onclick="document.getElementById('saveAsModal').classList.add('hidden')" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-xl font-bold transition active:scale-95">Batal</button>
+ <button onclick="executeSaveAs()" class="w-1/2 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold transition active:scale-95 shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2">
+ <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+ Simpan
+ </button>
+ </div>
+ </div>
+ </div>
+ <div id="genericModal" class="hidden fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/90 tab-fade-in"><div class="bg-[#1e293b] w-full max-w-md p-6 rounded-2xl border border-red-600/50 shadow-2xl text-white"><div class="text-center mb-6"><span id="genericModalIcon" class="text-5xl mb-3 block"></span><h3 id="genericModalTitle" class="text-2xl font-black text-red-500 mb-1">Konfirmasi</h3><p id="genericModalMsg" class="text-slate-300 font-bold">Yakin?</p></div><div class="flex gap-3"><button onclick="document.getElementById('genericModal').classList.add('hidden')" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-lg font-bold transition active:scale-95">Cancel</button><button id="genericConfirmBtn" class="w-1/2 bg-red-600 hover:bg-red-500 text-white py-3 rounded-lg font-bold transition flex items-center justify-center gap-2 active:scale-95">Yes, Continue</button></div></div></div>
+ <div id="eulaModal" class="hidden fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/90 tab-fade-in">
+  <div class="bg-[#1e293b] w-full max-w-md p-6 rounded-2xl border border-blue-600/50 shadow-2xl text-white relative" onclick="event.stopPropagation()">
+   <button onclick="hideEulaModal()" class="absolute top-3 right-3 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 rounded-full transition active:scale-95" title="Tutup">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+   </button>
+   <div class="text-center mb-6 mt-2">
+    <span class="text-5xl mb-3 block">📜</span>
+    <h3 class="text-2xl font-black text-white mb-2">Persetujuan EULA</h3>
+    <p class="text-slate-300 font-medium text-sm leading-relaxed">Anda diwajibkan untuk menyetujui End User License Agreement (EULA) dari Mojang untuk menjalankan server ini.</p>
+   </div>
+   <button onclick="acceptEula()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-lg font-bold transition flex items-center justify-center gap-2 active:scale-95">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    I Accept
+   </button>
+  </div>
+ </div>
+ <div id="archiveModal" class="hidden fixed inset-0 z-[160] flex items-center justify-center p-4 bg-black/90 tab-fade-in"><div class="bg-[#1e293b] w-full max-w-md p-6 rounded-2xl border border-purple-600/50 shadow-2xl"><h3 class="text-xl font-black text-white mb-4"> Create Archive</h3><input type="text" id="archiveInput" placeholder="Name (e.g. backup.zip)" class="w-full bg-slate-900 p-3 rounded-lg border border-slate-600 text-white outline-none focus:border-purple-500 mb-6 font-mono text-sm shadow-inner"><div class="flex gap-3"><button onclick="document.getElementById('archiveModal').classList.add('hidden')" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-lg font-bold transition active:scale-95">Cancel</button><button onclick="executeArchive()" class="w-1/2 bg-purple-600 hover:bg-purple-500 text-white py-3 rounded-lg font-bold transition active:scale-95">Archive</button></div></div></div>
+ 
+ <div id="pteroFloatingBar" class="hidden fixed top-20 md:top-24 right-4 md:right-10 z-[100] transition-all duration-300 opacity-0 scale-90 -translate-y-4 w-max max-w-[90%]">
+ <div class="bg-[#111827] border border-slate-700 rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.8)] p-1.5">
+ <div data-drag-handle class="h-2 w-full mb-1 rounded cursor-grab active:cursor-grabbing flex items-center justify-center touch-none" title="Geser popup">
+  <span class="block w-8 h-1 rounded-full bg-slate-600"></span>
+ </div>
+ <div class="flex items-center justify-center gap-1"><button onclick="downloadSelectedFiles()" class="w-10 h-10 flex items-center justify-center text-green-400 hover:text-green-300 hover:bg-green-500/20 rounded-lg transition active:scale-95" title="Download Semua Terpilih"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg></button><div class="w-px h-6 bg-slate-700 mx-1"></div><button onclick="showMoveModal()" class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg transition active:scale-95" title="Move"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg></button><div class="w-px h-6 bg-slate-700 mx-1"></div><button onclick="showArchiveModal()" class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-700 rounded-lg transition active:scale-95" title="Archive"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg></button><div class="w-px h-6 bg-slate-700 mx-1"></div><button onclick="deleteSelectedMulti()" class="w-10 h-10 flex items-center justify-center text-red-400 hover:text-red-300 hover:bg-red-500/20 rounded-lg transition active:scale-95" title="Delete"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button></div></div>
+ </div>
+
+ <!-- FUNGSI ANTI BUG MENU MOBILE -->
+ <script>
+ function toggleMobileMenu() {
+ const sidebar = document.getElementById('mobile-sidebar');
+ const overlay = document.getElementById('mobile-overlay');
+ if(sidebar) {
+ sidebar.classList.remove('-translate-x-full');
+ sidebar.classList.add('translate-x-0');
+ }
+ if(overlay) {
+ overlay.classList.remove('hidden');
+ }
+ }
+
+ function closeMobileMenu() {
+ const sidebar = document.getElementById('mobile-sidebar');
+ const overlay = document.getElementById('mobile-overlay');
+ if(sidebar) {
+ sidebar.classList.remove('translate-x-0');
+ sidebar.classList.add('-translate-x-full');
+ }
+ if(overlay) {
+ overlay.classList.add('hidden');
+ }
+ }
+ </script>
+
+
+
+ <script>
+ if ('serviceWorker' in navigator) {
+ window.addEventListener('load', () => {
+ navigator.serviceWorker.register('/sw.js')
+ .then((reg) => console.log('PWA Service Worker Siap!'))
+ .catch((err) => console.log('PWA Error:', err));
+ });
+ }
+ </script>
+
+ <script>
+ const autoVersion = new Date().getTime();
+ const scriptsToLoad = [
+ '/socket.io/socket.io.js',
+ '/panel.js?v=' + autoVersion,
+ '/console.js?v=' + autoVersion,
+ '/filemanager.js?v=' + autoVersion
+ ];
+ 
+ scriptsToLoad.forEach(src => {
+ const scriptTag = document.createElement('script');
+ scriptTag.src = src;
+ scriptTag.async = false;
+ document.body.appendChild(scriptTag);
+ });
+ </script>
+
+ <!-- FIX: PAKSA BUKA CONSOLE JIKA URL ADA #console -->
+ <script>
+ window.addEventListener('load', () => {
+ // Kasih delay dikit biar panel.js selesai inisiasi
+ setTimeout(() => {
+ if (window.location.hash === '#console') {
+ if (typeof showTab === 'function') {
+ showTab('console');
+ }
+ }
+ }, 300);
+ });
+ </script>
+
+ <script>
+ const startYear = 2026;
+ const currentYear = new Date().getFullYear();
+ const yearEl = document.getElementById('dynamicYear');
+ if (yearEl) {
+ yearEl.innerText = currentYear > startYear ? `${startYear} - ${currentYear}` : startYear;
+ }
+ </script>
+ <script>
+ (async () => {
+   try {
+     const res = await fetch('/api/whoami');
+     if (res.ok) {
+       const data = await res.json();
+       if (data.isAdmin) {
+         const d = document.getElementById('desktop-admin-section');
+         const m = document.getElementById('mobile-admin-section');
+         if (d) d.classList.remove('hidden');
+         if (m) m.classList.remove('hidden');
+       }
+     }
+   } catch(e) {}
+ })();
+ </script>
+
+ <!-- ===== MODAL IMPORT FILE DARI URL ===== -->
+ <div id="remoteDownloadModal" class="hidden fixed inset-0 z-[450] flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
+  <div class="bg-[#1e293b] border border-slate-700/70 rounded-2xl shadow-2xl w-full max-w-md p-5">
+   <div class="flex items-center gap-2 mb-1">
+    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"></path></svg>
+    <h3 class="text-white font-black text-lg">Import File dari URL</h3>
+   </div>
+   <p class="text-slate-400 text-xs mb-4">Tempel link Google Drive, Mediafire, GitHub, atau link direct file lainnya.</p>
+   <div class="mb-3">
+    <label class="text-slate-300 text-xs font-bold mb-1 block">Link File</label>
+    <input id="remoteDownloadUrl" type="text" placeholder="https://..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm outline-none focus:border-blue-500">
+   </div>
+   <div class="mb-4">
+    <label class="text-slate-300 text-xs font-bold mb-1 block">Nama File (opsional)</label>
+    <input id="remoteDownloadFileName" type="text" placeholder="Biarkan kosong = otomatis" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm outline-none focus:border-blue-500">
+   </div>
+   <div class="flex gap-2">
+    <button onclick="closeRemoteDownloadModal()" class="flex-1 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white font-bold py-2.5 rounded-xl transition text-sm">Batal</button>
+    <button onclick="startRemoteDownload()" class="flex-1 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold py-2.5 rounded-xl transition text-sm">Mulai Download</button>
+   </div>
+  </div>
+ </div>
+
+ <!-- ===== UPLOAD SIDEBAR BACKDROP ===== -->
+ <div id="uploadPanelBackdrop" class="hidden fixed inset-0 z-[399] bg-black/40" onclick="closeUploadPanel()"></div>
+
+ <!-- ===== FLOATING TOGGLE TAB (tepi kanan layar, draggable atas-bawah) ===== -->
+ <div id="uploadToggleTab" class="hidden fixed z-[398] select-none touch-none"
+  style="right:0;top:50%;transform:translateY(-50%)"
+  aria-label="Buka panel transfer">
+  <div class="flex flex-col items-center gap-2 bg-[#1e293b] border border-slate-600/80 border-r-0 rounded-l-2xl shadow-xl px-3 py-5" style="box-shadow:-5px 0 24px rgba(0,0,0,0.6)">
+   <!-- Ikon transfer (panah atas-bawah, beranimasi saat ada upload / download URL) -->
+   <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="tt-up" d="M7 16V4m0 0L3 8m4-4l4 4"/><path class="tt-down" d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+   <!-- Chevron kanan -->
+   <svg xmlns="http://www.w3.org/2000/svg" class="tt-chev w-5 h-5 text-slate-200 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+   <!-- Badge antrian -->
+   <span id="uploadToggleBadge" class="hidden bg-blue-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full leading-none min-w-[18px] text-center flex-shrink-0"></span>
+  </div>
+ </div>
+
+ <!-- ===== UPLOAD PROGRESS SIDEBAR ===== -->
+ <!-- Sidebar slide dari kanan: tersembunyi = translate-x-full, tampil = translate-x-0 -->
+ <div id="uploadProgressPanel" class="hidden fixed top-0 right-0 bottom-[152px] lg:bottom-0 z-[400] w-[300px] max-w-[92vw] bg-[#0f172a] border-l border-slate-700/80 shadow-2xl flex flex-col" style="transform:translateX(100%);transition:transform 0.3s cubic-bezier(.4,0,.2,1)">
+
+  <!-- Header -->
+  <div id="uploadPanelHeader" class="flex items-center justify-between px-4 py-3.5 border-b border-slate-700/60 flex-shrink-0 select-none bg-[#1e293b]">
+   <div class="flex items-center gap-2.5">
+    <svg id="uploadPanelSpinner" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+    <span class="text-white font-black text-sm tracking-wide">Transfer</span>
+    <span id="uploadQueueBadge" class="hidden bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full leading-none"></span>
+   </div>
+   <button id="uploadCancelBtn" onclick="closeUploadPanel()" class="text-slate-400 hover:text-slate-200 transition p-1.5 rounded-lg hover:bg-slate-700/60 active:scale-90 cursor-pointer" title="Tutup panel">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+   </button>
+  </div>
+
+  <!-- Scrollable content -->
+  <div class="flex-1 overflow-y-auto">
+
+   <!-- Upload aktif (multi-concurrent, max 4) -->
+   <div id="uploadFileContainer" class="hidden border-b border-slate-700/40">
+    <div class="flex items-center gap-1.5 px-4 pt-3 pb-2">
+     <svg class="w-3.5 h-3.5 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+     <span class="text-[10px] text-blue-400 font-bold uppercase tracking-wide">Upload</span>
+     <span id="uploadActiveCount" class="text-[10px] text-slate-500">— sedang upload</span>
+    </div>
+    <div id="uploadActiveList" class="px-3 pb-3 space-y-2">
+     <!-- Kartu upload aktif diinjeksi oleh JS -->
+    </div>
+   </div>
+   <!-- uploadFileSection: hanya untuk mode restore (upload terjeda saat refresh) -->
+   <div id="uploadFileSection" class="hidden px-4 pt-4 pb-3 border-b border-slate-700/40">
+    <div class="flex items-center gap-1.5 mb-2">
+     <svg class="w-3.5 h-3.5 text-yellow-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 15.75h.007v.008H12v-.008z"/></svg>
+     <span class="text-[10px] text-yellow-400 font-bold uppercase tracking-wide">Upload Terjeda</span>
+    </div>
+    <p id="uploadFileName" class="text-white text-sm font-bold truncate mb-1.5">-</p>
+    <div class="flex items-center justify-between text-[11px] text-slate-400 mb-0.5">
+     <span id="uploadSizeText" class="font-mono">-</span>
+     <span id="uploadEtaText" class="text-slate-500">-</span>
+    </div>
+    <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
+     <span id="uploadProgressText">0%</span>
+     <span id="uploadSpeedText" class="font-mono text-blue-300">-</span>
+     <span id="uploadChunkText" class="text-slate-500">-</span>
+    </div>
+    <div class="w-full bg-slate-700/60 rounded-full h-2 overflow-hidden">
+     <div id="uploadProgressBar" class="h-full bg-yellow-500 rounded-full transition-all duration-300" style="width:0%"></div>
+    </div>
+   </div>
+
+   <!-- Sedang diunduh dari URL (multi-concurrent, max 4) -->
+   <div id="urlDlActiveContainer" class="hidden border-b border-slate-700/40">
+    <div class="flex items-center gap-1.5 px-4 pt-3 pb-2">
+     <svg class="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
+     <span class="text-[10px] text-emerald-400 font-bold uppercase tracking-wide">Dari URL</span>
+     <span id="urlDlActiveCount" class="text-[10px] text-slate-500">— sedang diunduh</span>
+    </div>
+    <div id="urlDlActiveList" class="px-3 pb-3 space-y-2">
+     <!-- Kartu download aktif diinjeksi oleh JS -->
+    </div>
+   </div>
+
+   <!-- Archive aktif (multi-card) -->
+   <div id="archiveOnlyContainer" class="hidden border-b border-slate-700/40">
+    <div class="flex items-center gap-1.5 px-4 pt-3 pb-2">
+     <svg class="w-3.5 h-3.5 text-blue-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 002 2h12a2 2 0 002-2V8"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+     <span class="text-[10px] text-blue-400 font-bold uppercase tracking-wide">Archive</span>
+    </div>
+    <div id="archiveOnlyList" class="px-3 pb-3 space-y-2">
+     <!-- Cards archive diinjeksi JS -->
+    </div>
+   </div>
+   <!-- Extract aktif (multi-card) -->
+   <div id="extractOnlyContainer" class="hidden border-b border-slate-700/40">
+    <div class="flex items-center gap-1.5 px-4 pt-3 pb-2">
+     <svg class="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+     <span class="text-[10px] text-emerald-400 font-bold uppercase tracking-wide">Extract</span>
+    </div>
+    <div id="extractOnlyList" class="px-3 pb-3 space-y-2">
+     <!-- Cards extract diinjeksi JS -->
+    </div>
+   </div>
+
+   <!-- Antrian — selalu tampil, tidak perlu di-toggle -->
+   <div id="remoteDlQueueSection" class="hidden">
+    <div class="flex items-center gap-2 px-4 pt-4 pb-2">
+     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+     <span id="queueToggleLabel" class="text-[11px] font-bold text-slate-400">0 file menunggu</span>
+    </div>
+    <div id="queueFileList" class="px-3 pb-3 space-y-1.5">
+    </div>
+   </div>
+
+  </div><!-- end scrollable -->
+
+  <!-- Action buttons (sticky bawah) -->
+  <div class="flex gap-2 px-4 py-3.5 border-t border-slate-700/60 flex-shrink-0 bg-[#1e293b]">
+   <button id="uploadDoneBtn" onclick="closeUploadPanel()" class="hidden flex-1 flex items-center justify-center gap-1.5 bg-green-600 hover:bg-green-500 active:scale-95 text-white font-bold py-2.5 rounded-xl transition text-xs">
+    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    Selesai
+   </button>
+   <button id="uploadResumeBtn" onclick="triggerResumeUpload()" class="hidden flex-1 flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold py-2.5 rounded-xl transition text-xs">
+    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-9-9c2.52 0 4.93 1.06 6.62 2.91"/></svg>
+    Lanjutkan
+   </button>
+  </div>
+
+ </div>
+
+ <input type="file" id="uploadResumeFileInput" class="hidden" onchange="onResumeFileSelected(event)">
+</body>
+</html>

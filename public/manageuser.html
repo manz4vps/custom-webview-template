@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="id" style="background-color:#0f172a">
+<head>
+  <meta charset="UTF-8">
+  <style>html,body{background-color:#0f172a !important;}</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="color-scheme" content="dark">
+  <title>Kelola User — Manz4vps Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/panel-common.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { background: #0f172a; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; }
+
+    .bg-panel { background-color: #1e293b; }
+    .bg-panel-2 { background-color: #141d2e; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-spin-pro { animation: spin 0.85s linear infinite; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(28px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .slide-up { animation: slideUp 0.22s cubic-bezier(0.34,1.2,0.64,1); }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(100%) scale(0.9); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(100%) scale(0.9); } }
+
+    .tab-btn { transition: all 0.12s; border-bottom: 2px solid transparent; }
+    .tab-btn.active { border-bottom-color: #3b82f6; color: #93c5fd; }
+    .tab-btn:not(.active) { color: #64748b; }
+    .tab-btn:not(.active):hover { color: #94a3b8; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    input[type=number]::-webkit-inner-spin-button { opacity: 0.4; }
+
+    .server-row { transition: background 0.12s; }
+    .server-row:hover { background: rgba(30,41,59,0.7); }
+    .server-row.selected { background: rgba(239,68,68,0.06); border-color: rgba(239,68,68,0.25) !important; }
+    .srv-checkbox { accent-color: #ef4444; width: 15px; height: 15px; cursor: pointer; flex-shrink: 0; }
+
+    .adm-topbar {
+      background: rgba(6,9,15,0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(30,41,59,0.8);
+    }
+    .adm-card {
+      background: #0b1220;
+      border: 1px solid rgba(30,41,59,0.9);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .adm-card-header {
+      border-bottom: 1px solid rgba(30,41,59,0.8);
+      padding: 14px 20px;
+    }
+
+    /* User summary card (same palette as adm-card, distinct radius) */
+    .glow-card {
+      background: #0b1220;
+      border: 1px solid rgba(30,41,59,0.9);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    /* Server card */
+    .srv-card {
+      border-radius: 16px;
+      background: #0b1220;
+      border: 1px solid rgba(30,41,59,0.9);
+      overflow: hidden;
+    }
+    .srv-card.is-online { border-color: rgba(34,197,94,0.2); }
+
+    .stat-block { text-align: center; }
+    .stat-block-label { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; margin-bottom: 3px; }
+    .stat-block-value { font-size: 15px; font-weight: 800; color: #fff; }
+
+    .act-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 11px; font-weight: 700;
+      padding: 9px 6px; border-radius: 10px;
+      border: 1px solid transparent;
+      transition: transform .12s, background .15s, border-color .15s, color .15s;
+    }
+    .act-btn:active { transform: scale(0.95); }
+
+    .bar-track { background: rgba(51,65,85,0.5); border-radius: 999px; overflow: hidden; }
+    .bar-fill { border-radius: 999px; transition: width .6s cubic-bezier(.4,0,.2,1); }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    input:focus, select:focus, textarea:focus { outline: none; }
+  </style>
+</head>
+<body>
+
+<!-- ═══ TOPBAR ═══ -->
+<header class="adm-topbar sticky top-0 z-30">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button onclick="window.location.href='/admin/manajemenuser'" class="w-8 h-8 rounded-lg bg-slate-800/60 hover:bg-slate-700 border border-slate-700/50 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95 flex-shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1 text-[10px] text-slate-600 font-semibold">
+          <span>Admin</span>
+          <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+          <span class="text-blue-400 font-bold">Manage User</span>
+        </div>
+        <p class="text-[13px] font-black text-white leading-none truncate" id="topbar-title">Memuat...</p>
+      </div>
+    </div>
+    <button onclick="loadData()" title="Refresh" class="w-8 h-8 rounded-lg bg-slate-800/60 hover:bg-slate-700 border border-slate-700/50 text-slate-400 hover:text-white flex items-center justify-center transition active:scale-95 flex-shrink-0">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ═══ PAGE CONTENT ═══ -->
+<div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+
+  <!-- ── USER SUMMARY ── -->
+  <div class="glow-card" id="user-summary">
+    <div id="user-loading">
+      <!-- Skeleton user summary -->
+      <div class="sk-summary">
+        <div class="flex items-center gap-3.5 mb-4">
+          <span class="sk w-12 h-12 rounded-xl flex-shrink-0"></span>
+          <div class="flex-1"><span class="sk h-4 w-28 inline-block mb-2"></span><br><span class="sk h-3 w-40 inline-block"></span></div>
+          <span class="sk h-6 w-16 rounded-lg"></span>
+        </div>
+        <div class="grid grid-cols-3 gap-3 pt-3 border-t border-slate-800/60">
+          <div class="text-center"><span class="sk h-3 w-12 inline-block mb-2 mx-auto"></span><br><span class="sk h-5 w-8 inline-block mx-auto"></span></div>
+          <div class="text-center"><span class="sk h-3 w-12 inline-block mb-2 mx-auto"></span><br><span class="sk h-5 w-8 inline-block mx-auto"></span></div>
+          <div class="text-center"><span class="sk h-3 w-12 inline-block mb-2 mx-auto"></span><br><span class="sk h-5 w-8 inline-block mx-auto"></span></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-800/60">
+          <span class="sk h-8 rounded-xl inline-block w-full"></span>
+          <span class="sk h-8 rounded-xl inline-block w-full"></span>
+          <span class="sk h-8 rounded-xl inline-block w-full"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SERVER LIST ── -->
+  <div class="adm-card">
+    <div class="adm-card-header flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/15 flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm0 10a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2z"/></svg>
+        </div>
+        <div>
+          <h2 class="text-[15px] font-black text-white leading-none tracking-tight">List Server</h2>
+          <p class="text-[11px] text-slate-500 mt-1">Lihat, edit, dan start/stop server milik user ini</p>
+        </div>
+      </div>
+    </div>
+    <div id="server-list" class="p-5 flex flex-col gap-4">
+      <p class="text-slate-500 text-xs text-center py-6">Memuat server...</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== MODAL: KELOLA SERVER (Pterodactyl-style) ========== -->
+<div id="modal-manage" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-sm">
+  <div class="bg-panel-2 w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-700 shadow-2xl relative slide-up overflow-hidden max-h-[92vh] flex flex-col">
+    <div class="bg-[#1a2540] border-b border-slate-700/60 px-5 py-4 flex items-start justify-between flex-shrink-0">
+      <div>
+        <div class="flex items-center gap-2 mb-0.5">
+          <span class="w-2 h-2 rounded-full bg-blue-400" id="manage-status-dot"></span>
+          <h3 class="text-base font-black text-white" id="manage-server-title">Server</h3>
+          <span id="manage-online-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded hidden"></span>
+        </div>
+        <p class="text-xs text-slate-500">Control allocations and system resources for this server.</p>
+      </div>
+      <button onclick="closeManage()" class="text-slate-500 hover:text-white transition text-xl font-black leading-none mt-0.5 ml-4 flex-shrink-0">✕</button>
+    </div>
+
+    <div class="flex border-b border-slate-700/60 px-5 gap-1 flex-shrink-0 bg-[#1a2540]">
+      <button class="tab-btn active text-sm font-bold py-3 px-3" onclick="switchTab('resources')">Resources</button>
+      <button class="tab-btn text-sm font-bold py-3 px-3" onclick="switchTab('network')">Network</button>
+      <button class="tab-btn text-sm font-bold py-3 px-3" onclick="switchTab('copy')">Copy</button>
+      <button class="tab-btn text-sm font-bold py-3 px-3" onclick="switchTab('startup')">Startup</button>
+    </div>
+
+    <div class="overflow-y-auto flex-1">
+
+      <div id="tab-resources" class="tab-panel active p-5 space-y-4">
+        <div class="bg-slate-800/40 rounded-xl border border-slate-700/40 p-4">
+          <h4 class="text-xs font-black text-slate-300 uppercase tracking-widest mb-3">Resource Management</h4>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wide">CPU Limit (%)</label>
+              <div class="relative">
+                <input type="number" id="res-cpu" min="0" placeholder="200 (0 = ∞)" class="w-full bg-slate-900 p-3 pr-10 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-bold">%</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Each virtual core is considered to be 100%. Setting to <code class="text-slate-400">0</code> allows unrestricted CPU usage.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wide">RAM (GB) — contoh: 2G, 6G</label>
+              <div class="relative">
+                <input type="text" id="res-ram" placeholder="2G (0 = ∞)" oninput="this.value=this.value.replace(/g/g,'G')" class="w-full bg-slate-900 p-3 pr-14 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-bold">GiB</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">The maximum amount of memory allowed for this container. Setting to <code class="text-slate-400">0</code> allows unlimited memory.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wide">Disk Space (GB) — contoh: 10G, 32G</label>
+              <div class="relative">
+                <input type="text" id="res-disk" placeholder="5G (0 = ∞)" oninput="this.value=this.value.replace(/g/g,'G')" class="w-full bg-slate-900 p-3 pr-14 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-bold">MiB</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Server will be stopped if disk usage exceeds this limit. Set to <code class="text-slate-400">0</code> for unlimited.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wide">Limit Port</label>
+              <div class="relative">
+                <input type="number" id="res-portlimit" min="1" placeholder="2" class="w-full bg-slate-900 p-3 pr-14 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-bold">port</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Jumlah maksimal port yang boleh diambil user sendiri dari pool (menu "Tambah Allocation"). Default 2 port.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="closeManage()" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-xl font-bold transition active:scale-95 text-sm">Batal</button>
+          <button onclick="saveResources()" class="w-1/2 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold transition active:scale-95 text-sm shadow-lg shadow-blue-500/20">Simpan Resource</button>
+        </div>
+      </div>
+
+      <div id="tab-network" class="tab-panel p-5 space-y-4">
+        <div class="bg-slate-800/40 rounded-xl border border-slate-700/40 p-4">
+          <h4 class="text-xs font-black text-slate-300 uppercase tracking-widest mb-3">Allocation Server Ini</h4>
+          <p class="text-[11px] text-slate-500 mb-3">IP &amp; port sekarang diambil dari pool global (menu "Kelola IP &amp; Port"), bukan diketik manual lagi.</p>
+          <div id="mgr-alloc-list" class="space-y-1.5 mb-3"></div>
+          <div class="flex gap-2">
+            <select id="mgr-alloc-free-select" class="flex-1 bg-slate-900 p-2.5 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition font-mono text-sm"></select>
+            <button onclick="assignAllocationToManaged()" class="bg-amber-600 hover:bg-amber-500 text-white px-4 rounded-xl font-bold transition active:scale-95 text-sm flex-shrink-0">Assign</button>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="closeManage()" class="w-full bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-xl font-bold transition active:scale-95 text-sm">Tutup</button>
+        </div>
+      </div>
+
+
+      <div id="tab-startup" class="tab-panel p-5 space-y-4">
+        <div class="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-xs text-amber-300 leading-relaxed">
+          <b>Admin-only full startup override.</b> Command menggantikan startup otomatis panel (termasuk penambahan port otomatis). Gunakan command server yang kamu kelola. Kosongkan untuk kembali ke startup default.
+        </div>
+        <div class="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3 space-y-2">
+          <label class="block text-xs font-bold text-blue-300 uppercase tracking-wide">Startup Command — World Upgrade (Referensi)</label>
+          <p class="text-[11px] text-slate-400">Command sementara untuk memproses upgrade world Vanilla. Salin saat diperlukan; kotak startup utama di bawah tetap terpisah.</p>
+          <textarea id="world-upgrade-reference" rows="3" readonly spellcheck="false" class="w-full bg-slate-950 p-3 rounded-xl border border-slate-700 text-white font-mono text-xs resize-none">java -Xms128M -Xmx3072M -Dterminal.jline=false -Dterminal.ansi=true -jar server.jar --forceUpgrade --eraseCache --nogui</textarea>
+          <button type="button" onclick="copyWorldUpgradeCommand()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-xl font-bold transition text-sm">Salin Command Upgrade</button>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wide">Full Startup Command</label>
+          <textarea id="admin-startup-command" rows="5" spellcheck="false" class="w-full bg-slate-950 p-3 rounded-xl border border-slate-700 text-white outline-none focus:border-amber-500 transition font-mono text-xs" placeholder="java -Xms128M -XX:MaxRAMPercentage=95.0 -Dterminal.jline=false -Dterminal.ansi=true -jar server.jar"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">Command lengkap, termasuk Java flags, JAR, dan argument server. Tidak otomatis menambahkan port panel.</p>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="resetAdminStartupCommand()" class="w-1/3 bg-slate-700 hover:bg-slate-600 text-slate-200 py-3 rounded-xl font-bold transition text-sm">Reset Default</button>
+          <button onclick="closeManage()" class="w-1/3 bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-xl font-bold transition text-sm">Tutup</button>
+          <button onclick="saveAdminStartupCommand()" class="w-1/3 bg-amber-600 hover:bg-amber-500 text-white py-3 rounded-xl font-bold transition text-sm">Simpan</button>
+        </div>
+      </div>
+
+      <div id="tab-copy" class="tab-panel p-5 space-y-4">
+        <div class="bg-slate-800/40 rounded-xl border border-slate-700/40 p-4">
+          <h4 class="text-xs font-black text-slate-300 uppercase tracking-widest mb-3">Copy / Pindah Server</h4>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wide">Target User</label>
+              <select id="copy-target-user" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700 text-white outline-none focus:border-purple-500 transition text-sm"></select>
+              <p class="text-[11px] text-slate-500 mt-1">Pilih user tujuan untuk menerima copy server ini.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wide">Nama Server Baru</label>
+              <input type="text" id="copy-new-name" placeholder="ServerBaru" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700 text-white outline-none focus:border-purple-500 transition font-mono text-sm">
+              <p class="text-[11px] text-slate-500 mt-1">Port baru dibuat otomatis. File world, plugins, dll ikut tercopy.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="closeManage()" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-xl font-bold transition active:scale-95 text-sm">Batal</button>
+          <button onclick="executeCopyServer()" id="btn-copy-exec" class="w-1/2 bg-purple-600 hover:bg-purple-500 text-white py-3 rounded-xl font-bold transition active:scale-95 text-sm shadow-lg shadow-purple-500/20">📋 Copy Server</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL: RESET PASSWORD ========== -->
+<div id="modal-reset-password" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div class="bg-panel w-full max-w-md p-6 rounded-2xl border border-slate-700 shadow-2xl relative fade-in">
+    <button onclick="closeResetModal()" class="absolute top-4 right-4 text-slate-500 hover:text-white font-black text-xl transition">✕</button>
+    <h3 class="text-xl font-black text-white mb-1">🔒 Reset Password</h3>
+    <p class="text-sm text-slate-400 mb-5">User: <span id="reset-modal-username" class="font-bold text-white"></span></p>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wide">Password Baru</label>
+        <div class="relative">
+          <input type="password" id="input-new-password" placeholder="Minimal 6 karakter" class="w-full bg-slate-900 p-3 pr-12 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+          <button type="button" onclick="togglePassVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition text-lg">👁</button>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wide">Konfirmasi Password</label>
+        <input type="password" id="input-confirm-password" placeholder="Ulangi password baru" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+      </div>
+      <p id="reset-error" class="hidden text-xs font-bold text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2"></p>
+    </div>
+    <div class="flex gap-3 mt-6">
+      <button onclick="closeResetModal()" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-xl font-bold transition active:scale-95">Batal</button>
+      <button onclick="executeResetPassword()" class="w-1/2 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl font-bold transition active:scale-95 shadow-lg shadow-blue-500/20">Reset Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL: HAPUS USER ========== -->
+<div id="modal-delete-user" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
+  <div class="bg-panel w-full max-w-md p-6 rounded-2xl border border-red-500/50 shadow-2xl text-center fade-in">
+    <span class="text-5xl mb-3 block">⚠️</span>
+    <h3 class="text-2xl font-black text-red-500 mb-2">Hapus User?</h3>
+    <p class="text-slate-300 text-sm mb-4">User <span id="delete-username-display" class="font-black text-white"></span> dan semua servernya akan dihapus permanen.</p>
+    <p class="text-red-400 text-xs font-bold mb-6 bg-red-500/10 p-2 rounded border border-red-500/20">Tindakan ini tidak bisa dibatalkan!</p>
+    <div class="flex gap-3">
+      <button onclick="document.getElementById('modal-delete-user').classList.add('hidden')" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-xl font-bold transition active:scale-95">Batal</button>
+      <button onclick="executeDeleteUser()" class="w-1/2 bg-red-600 hover:bg-red-500 text-white py-3 rounded-xl font-bold transition active:scale-95">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Delete Toolbar -->
+<div id="bulk-delete-bar" class="hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between gap-3 px-4 py-3 bg-[#1e293b] border-t border-red-500/40 shadow-2xl">
+  <div class="flex items-center gap-2">
+    <span class="w-7 h-7 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center font-black text-sm">🗑</span>
+    <span class="text-sm font-bold text-white"><span id="bulk-count">0</span> server dipilih</span>
+  </div>
+  <div class="flex gap-2">
+    <button onclick="clearServerSelection()" class="bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg font-bold text-sm transition active:scale-95">Batal</button>
+    <button onclick="confirmBulkDeleteServers()" class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-lg font-bold text-sm transition active:scale-95">Hapus Terpilih</button>
+  </div>
+</div>
+
+<!-- ========== MODAL: HAPUS SERVER ========== -->
+<div id="modal-delete-server" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
+  <div class="bg-panel w-full max-w-md p-6 rounded-2xl border border-red-500/50 shadow-2xl text-center fade-in">
+    <span class="text-5xl mb-3 block">🗑️</span>
+    <h3 class="text-2xl font-black text-red-500 mb-2">Hapus Server?</h3>
+    <p class="text-slate-300 text-sm mb-3">Server berikut akan dihapus permanen beserta semua filenya:</p>
+    <div id="delete-server-name-display" class="text-white font-mono bg-slate-900 p-3 rounded-lg border border-slate-700 mb-4 max-h-32 overflow-y-auto text-sm text-left shadow-inner"></div>
+    <p class="text-red-400 text-xs font-bold mb-6 bg-red-500/10 p-2 rounded border border-red-500/20">Tindakan ini tidak bisa dibatalkan!</p>
+    <div class="flex gap-3">
+      <button onclick="document.getElementById('modal-delete-server').classList.add('hidden')" class="w-1/2 bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-xl font-bold transition active:scale-95">Batal</button>
+      <button onclick="executeDeleteServers()" class="w-1/2 bg-red-600 hover:bg-red-500 text-white py-3 rounded-xl font-bold transition active:scale-95">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL: LIHAT PASSWORD ========== -->
+<div id="modal-view-password" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div class="bg-panel w-full max-w-md p-6 rounded-2xl border border-slate-700 shadow-2xl relative fade-in">
+    <button onclick="document.getElementById('modal-view-password').classList.add('hidden')" class="absolute top-4 right-4 text-slate-500 hover:text-white font-black text-xl transition">✕</button>
+    <h3 class="text-xl font-black text-white mb-1">🔑 Password User</h3>
+    <p class="text-sm text-slate-400 mb-5">User: <span id="view-pw-username" class="font-bold text-white"></span></p>
+    <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
+      <p class="text-xs font-bold text-slate-500 mb-2 uppercase tracking-wide">Password</p>
+      <div class="flex items-center gap-2">
+        <input type="password" id="view-pw-value" readonly class="flex-1 bg-transparent text-white font-mono text-base outline-none min-w-0">
+        <button type="button" onclick="toggleViewPw()" class="text-slate-400 hover:text-white transition text-xl flex-shrink-0">👁</button>
+        <button onclick="navigator.clipboard.writeText(document.getElementById('view-pw-value').value).then(()=>showToast('Password dicopy!','success'))" class="text-slate-400 hover:text-white transition text-xs font-bold px-2 py-1 bg-slate-700 rounded flex-shrink-0">Copy</button>
+      </div>
+    </div>
+    <p id="view-pw-note" class="hidden text-xs text-yellow-400 mt-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg px-3 py-2"></p>
+  </div>
+</div>
+
+<!-- MODAL: RESET STARTUP ADMIN -->
+<div id="modal-reset-admin-startup" class="hidden fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="reset-admin-startup-title">
+  <div class="bg-[#0b1220] w-full max-w-sm rounded-2xl border border-amber-500/30 shadow-2xl p-5 fade-in">
+    <div class="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 mb-4">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4v6h6M5.6 14a7 7 0 1 0 1.1-7.4L4 10"/></svg>
+    </div>
+    <h3 id="reset-admin-startup-title" class="text-lg font-black text-white mb-2">Reset Startup Admin?</h3>
+    <p class="text-sm text-slate-300 leading-relaxed mb-5">Startup Admin akan dikembalikan ke command default panel. Command custom yang sekarang tersimpan akan dihapus.</p>
+    <div class="flex gap-2">
+      <button type="button" onclick="resolveAdminStartupReset(false)" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm">Batal</button>
+      <button type="button" onclick="resolveAdminStartupReset(true)" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm">Ya, Reset</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="fixed top-4 right-4 z-[100] space-y-1.5 w-72 flex flex-col gap-1.5"></div>
+
+<script>
+  const targetUsername = new URLSearchParams(window.location.search).get('user') || '';
+  let allUsers = [];
+  let currentUser = null;
+  let pendingDeleteUser = null;
+  let selectedServers = new Set();
+  let resetingUser = null;
+  let manageServerName = null;
+
+  if (!targetUsername) {
+    window.location.href = '/admin';
+  }
+
+  /* ========== TOAST ========== */
+  function showToast(message, type = 'success') {
+    const container = document.getElementById('toast-container');
+    if (container.children.length >= 5) container.removeChild(container.lastChild);
+    const isSuccess = type === 'success', isWarning = type === 'warning';
+    const borderColor = isSuccess ? 'border-green-500/40' : isWarning ? 'border-yellow-500/40' : 'border-red-500/40';
+    const iconBg = isSuccess ? 'bg-green-500/20 text-green-400' : isWarning ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400';
+    const barColor = isSuccess ? 'bg-green-500' : isWarning ? 'bg-yellow-500' : 'bg-red-500';
+    const icon = isSuccess ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>';
+    const toast = document.createElement('div');
+    toast.className = `relative bg-[#1e293b] border ${borderColor} text-white px-4 py-3 rounded-2xl flex items-center gap-3 shadow-2xl shadow-black/40 overflow-hidden`;
+    toast.style.animation = 'toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1)';
+    toast.innerHTML = `<div class="w-7 h-7 rounded-full ${iconBg} flex items-center justify-center font-black text-sm flex-shrink-0">${icon}</div><span class="text-[13px] font-semibold leading-snug flex-1">${message}</span><button class="text-slate-500 hover:text-white transition text-xl leading-none flex-shrink-0 ml-1">×</button><div class="absolute bottom-0 left-0 h-[2px] ${barColor} toast-bar rounded-full" style="width:100%;transition:width 4s linear;"></div>`;
+    container.insertBefore(toast, container.firstChild);
+    requestAnimationFrame(() => { requestAnimationFrame(() => { const bar = toast.querySelector('.toast-bar'); if (bar) bar.style.width = '0%'; }); });
+    const autoRemove = setTimeout(() => { toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); }, 4200);
+    toast.querySelector('button').addEventListener('click', () => { clearTimeout(autoRemove); toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); });
+  }
+
+  /* ========== LOAD DATA ========== */
+  async function loadData() {
+    try {
+      const res = await fetch('/api/admin/users');
+      if (res.status === 403) return window.location.href = '/';
+      allUsers = await res.json();
+      currentUser = allUsers.find(u => u.username === targetUsername);
+      if (!currentUser) { showToast('User tidak ditemukan', 'error'); setTimeout(() => window.location.href = '/admin', 1200); return; }
+      renderUserSummary(currentUser);
+      renderServers(currentUser);
+    } catch(e) { showToast('Gagal memuat data', 'error'); }
+  }
+
+  function renderUserSummary(user) {
+    const onlineCount = user.servers.filter(s => s.isOnline).length;
+    document.getElementById('topbar-title').textContent = user.username;
+    document.getElementById('user-summary').innerHTML = `
+      <div class="px-5 pt-5 pb-4 flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center font-black text-blue-300 text-lg flex-shrink-0 select-none">
+          ${user.username.charAt(0).toUpperCase()}
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-black text-white text-base leading-none">${user.username}</span>
+            ${user.isAdmin ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/25">ADMIN</span>' : ''}
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1 truncate">${user.email}</p>
+        </div>
+        <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg border flex-shrink-0 ${onlineCount > 0 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-slate-800 text-slate-500 border-slate-700/50'}">
+          <span class="w-1.5 h-1.5 rounded-full ${onlineCount > 0 ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
+          ${onlineCount > 0 ? onlineCount + ' Online' : 'Offline'}
+        </span>
+      </div>
+      <div class="grid grid-cols-3 border-t border-slate-800/80 divide-x divide-slate-800/80">
+        <div class="stat-block py-3">
+          <p class="stat-block-label">Server</p>
+          <p class="stat-block-value">${user.servers.length}</p>
+        </div>
+        <div class="stat-block py-3">
+          <p class="stat-block-label">Online</p>
+          <p class="stat-block-value text-emerald-400">${onlineCount}</p>
+        </div>
+        <div class="stat-block py-3">
+          <p class="stat-block-label">Offline</p>
+          <p class="stat-block-value text-slate-500">${user.servers.length - onlineCount}</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 p-3 border-t border-slate-800/80">
+        <button onclick="viewPassword('${user.username}')" class="act-btn bg-emerald-500/8 text-emerald-400 hover:bg-emerald-500 hover:text-white border-emerald-500/15 hover:border-emerald-500">
+          <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M12 15h8M16 12v6"/></svg>Password
+        </button>
+        <button onclick="openResetPassword('${user.username}')" class="act-btn bg-yellow-500/8 text-yellow-400 hover:bg-yellow-500 hover:text-white border-yellow-500/15 hover:border-yellow-500">
+          <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Reset
+        </button>
+        <button onclick="confirmDeleteUser('${user.username}')" class="act-btn bg-red-500/8 text-red-400 hover:bg-red-500 hover:text-white border-red-500/15 hover:border-red-500">
+          <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Hapus
+        </button>
+      </div>`;
+  }
+
+  function renderServers(user) {
+    const container = document.getElementById('server-list');
+    if (user.servers.length === 0) {
+      container.innerHTML = `<div class="flex flex-col items-center gap-2.5 py-10 px-3 bg-slate-900/30 rounded-2xl border border-dashed border-slate-700/40 justify-center text-center">
+        <div class="w-10 h-10 rounded-xl bg-slate-800/60 flex items-center justify-center">
+          <svg class="w-4.5 h-4.5 text-slate-600 flex-shrink-0" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3m3 3a3 3 0 100 6h13.5a3 3 0 100-6m-16.5-3a3 3 0 013-3h13.5a3 3 0 013 3m-19.5 0a4.5 4.5 0 014.5-4.5h13.5a4.5 4.5 0 014.5 4.5"/></svg>
+        </div>
+        <p class="text-slate-500 text-xs font-semibold">User ini belum punya server</p>
+      </div>`;
+      return;
+    }
+    container.innerHTML = user.servers.map(srv => {
+      const sl = srv.srvLimits || { ram: user.limits.ram, cpu: user.limits.cpu, disk: user.limits.disk };
+      const formatMemoryUnit = mib => {
+        const n = Number(mib) || 0;
+        return n >= 1024 ? (n / 1024).toFixed(1) + ' GiB' : Math.round(n) + ' MiB';
+      };
+      const srvRamLimitText = Number(sl.ram) > 0 ? formatMemoryUnit(sl.ram) : '∞';
+      const diskGB = Number(sl.disk) > 0 ? (sl.disk / 1024).toFixed(0) + 'G' : '∞';
+      const cpuLimitText = Number(sl.cpu) > 0 ? `${sl.cpu}%` : '∞';
+      const cpuPct = srv.isOnline && Number(sl.cpu) > 0 ? Math.min((srv.cpu / sl.cpu) * 100, 100) : 0;
+      const ramPct = srv.isOnline && Number(sl.ram) > 0 ? Math.min((srv.ramMB / sl.ram) * 100, 100) : 0;
+      const cpuBg = cpuPct >= 90 ? '#ef4444' : cpuPct >= 70 ? '#facc15' : '#3b82f6';
+      const ramBg = ramPct >= 90 ? '#ef4444' : ramPct >= 70 ? '#facc15' : '#8b5cf6';
+      const ramUsed = srv.isOnline ? formatMemoryUnit(srv.ramMB) : '—';
+      return `
+      <div class="server-row srv-card flex flex-col ${srv.isOnline ? 'is-online' : ''}" id="srvrow-${srv.name}" data-ram-limit="${sl.ram}" data-cpu-limit="${sl.cpu}">
+        <div class="flex items-center gap-3 px-4 py-3">
+          <input type="checkbox" class="srv-checkbox flex-shrink-0" onchange="toggleServerSelect('${srv.name}', this)" title="Pilih untuk dihapus">
+          <span class="relative flex-shrink-0 w-2 h-2">
+            <span class="w-2 h-2 rounded-full block ${srv.isOnline ? 'bg-green-400' : 'bg-slate-600'}"></span>
+            ${srv.isOnline ? '<span class="absolute inset-0 rounded-full bg-green-400 animate-ping opacity-40"></span>' : ''}
+          </span>
+          <span class="text-[15px] font-mono font-black text-white truncate">${srv.name}</span>
+          <button onclick="goToServer('${srv.name}','${user.username}')" title="Buka panel server" class="flex-shrink-0 w-6 h-6 rounded-md bg-slate-700/60 hover:bg-blue-600 border border-slate-600/40 hover:border-blue-500 text-slate-400 hover:text-white flex items-center justify-center transition-all active:scale-95">
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </button>
+          <span class="text-[9px] font-black px-1.5 py-0.5 rounded tracking-widest flex-shrink-0 ml-auto ${srv.isOnline ? 'bg-green-500/15 text-green-400 border border-green-500/25' : 'bg-slate-700/50 text-slate-500 border border-slate-600/20'}">${srv.isOnline ? 'ONLINE' : 'OFFLINE'}</span>
+        </div>
+
+        <div class="grid grid-cols-3 divide-x divide-slate-800/80 border-t border-b border-slate-800/80">
+          <div class="stat-block py-2.5">
+            <p class="stat-block-label">RAM</p>
+            <p class="stat-block-value !text-[13px] text-violet-400">${srvRamLimitText}</p>
+          </div>
+          <div class="stat-block py-2.5">
+            <p class="stat-block-label">CPU</p>
+            <p class="stat-block-value !text-[13px] text-blue-400">${cpuLimitText}</p>
+          </div>
+          <div class="stat-block py-2.5">
+            <p class="stat-block-label">Disk</p>
+            <p class="stat-block-value !text-[13px] text-emerald-400">${diskGB}</p>
+          </div>
+        </div>
+
+        ${srv.isOnline ? `
+        <div class="flex flex-col gap-2.5 px-4 py-3">
+          <div class="flex items-center gap-2.5">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider w-8 flex-shrink-0">CPU</span>
+            <div class="bar-track flex-1 h-1.5">
+              <div class="bar-fill h-1.5" data-bar="cpu" style="width:${cpuPct.toFixed(1)}%;background-color:${cpuBg}"></div>
+            </div>
+            <span class="text-[11px] font-black text-blue-400 tabular-nums w-24 text-right flex-shrink-0" data-val="cpu">${srv.cpu.toFixed(1)}% / ${cpuLimitText}</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider w-8 flex-shrink-0">RAM</span>
+            <div class="bar-track flex-1 h-1.5">
+              <div class="bar-fill h-1.5" data-bar="ram" style="width:${ramPct.toFixed(1)}%;background-color:${ramBg}"></div>
+            </div>
+            <span class="text-[11px] font-black text-violet-400 tabular-nums w-28 text-right flex-shrink-0" data-val="ram">${ramUsed}/${srvRamLimitText}</span>
+          </div>
+        </div>` : `
+        <div class="px-5 py-3.5">
+          <p class="text-[11px] text-slate-600 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Server offline — resource CPU &amp; RAM tidak dipantau saat ini.
+          </p>
+        </div>`}
+
+        <div class="grid ${srv.isOnline ? 'grid-cols-4' : 'grid-cols-2'} gap-1.5 px-3 py-2.5 border-t border-slate-800/80">
+          ${srv.isOnline ? `
+            <button onclick="restartServer('${srv.name}')" title="Restart" class="act-btn bg-yellow-500/10 text-yellow-400 hover:bg-yellow-500 hover:text-white border-yellow-500/20">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Restart
+            </button>
+            <button onclick="stopServer('${srv.name}', false)" title="Stop" class="act-btn bg-orange-500/10 text-orange-400 hover:bg-orange-500 hover:text-white border-orange-500/20">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>Stop
+            </button>
+            <button onclick="stopServer('${srv.name}', true)" title="Kill" class="act-btn bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border-red-500/20">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>Kill
+            </button>
+          ` : `
+            <button onclick="startServer('${srv.name}')" title="Start" class="act-btn bg-green-500/10 text-green-400 hover:bg-green-500 hover:text-white border-green-500/20">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>Start
+            </button>
+          `}
+          <button onclick="openManage('${srv.name}', ${sl.ram}, ${sl.cpu}, ${sl.disk}, '${user.username}', ${srv.isOnline}, ${sl.portLimit || 2})" title="Kelola" class="act-btn bg-blue-500/10 text-blue-400 hover:bg-blue-500 hover:text-white border-blue-500/20">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>Kelola
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ========== REAL-TIME RESOURCE UPDATE ========== */
+  async function refreshResources() {
+    if (!currentUser) return;
+    try {
+      const res = await fetch('/api/admin/users');
+      if (!res.ok) return;
+      const users = await res.json();
+      const u = users.find(x => x.username === targetUsername);
+      if (!u) return;
+      u.servers.forEach(srv => {
+        const row = document.getElementById('srvrow-' + srv.name);
+        if (!row || !srv.isOnline) return;
+        const ramLimit = Number(row.dataset.ramLimit ?? 2048);
+        const cpuLimit = Number(row.dataset.cpuLimit ?? 100);
+        const cpuPct = cpuLimit > 0 ? Math.min((srv.cpu / cpuLimit) * 100, 100) : 0;
+        const ramPct = ramLimit > 0 ? Math.min((srv.ramMB / ramLimit) * 100, 100) : 0;
+        const formatMemoryUnit = mib => {
+          const n = Number(mib) || 0;
+          return n >= 1024 ? (n / 1024).toFixed(1) + ' GiB' : Math.round(n) + ' MiB';
+        };
+        const ramLimitText = ramLimit > 0 ? formatMemoryUnit(ramLimit) : '∞';
+        const ramUsed = formatMemoryUnit(srv.ramMB);
+        const cpuBg = cpuPct >= 90 ? '#ef4444' : cpuPct >= 70 ? '#facc15' : '#3b82f6';
+        const ramBg = ramPct >= 90 ? '#ef4444' : ramPct >= 70 ? '#facc15' : '#8b5cf6';
+        const cpuBar = row.querySelector('[data-bar="cpu"]');
+        const cpuVal = row.querySelector('[data-val="cpu"]');
+        const ramBar = row.querySelector('[data-bar="ram"]');
+        const ramVal = row.querySelector('[data-val="ram"]');
+        if (cpuBar) { cpuBar.style.width = cpuPct.toFixed(1) + '%'; cpuBar.style.backgroundColor = cpuBg; }
+        if (cpuVal) cpuVal.textContent = srv.cpu.toFixed(1) + '% / ' + (cpuLimit > 0 ? cpuLimit + '%' : '∞');
+        if (ramBar) { ramBar.style.width = ramPct.toFixed(1) + '%'; ramBar.style.backgroundColor = ramBg; }
+        if (ramVal) ramVal.textContent = ramUsed + '/' + ramLimitText;
+      });
+    } catch(e) {}
+  }
+
+  /* ========== NAVIGATE ========== */
+  async function goToServer(serverName, ownerUsername) {
+    try {
+      const res = await fetch('/api/admin/view-server', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName, ownerUsername }) });
+      if (!res.ok) { showToast('Gagal masuk ke server', 'error'); return; }
+      const data = await res.json();
+      window.location.href = data.id ? ('/server/' + data.id + '/console') : '/panel';
+    } catch(e) { showToast('Gagal masuk ke server', 'error'); }
+  }
+
+  /* ========== BULK SELECT / DELETE ========== */
+  function toggleServerSelect(serverName, checkbox) {
+    const row = document.getElementById('srvrow-' + serverName);
+    if (checkbox.checked) {
+      selectedServers.add(serverName);
+      if (row) row.classList.add('selected');
+    } else {
+      selectedServers.delete(serverName);
+      if (row) row.classList.remove('selected');
+    }
+    updateBulkDeleteBar();
+  }
+
+  function updateBulkDeleteBar() {
+    const bar = document.getElementById('bulk-delete-bar');
+    const count = selectedServers.size;
+    document.getElementById('bulk-count').textContent = count;
+    bar.classList.toggle('hidden', count === 0);
+  }
+
+  function clearServerSelection() {
+    selectedServers.clear();
+    document.querySelectorAll('.srv-checkbox').forEach(cb => { cb.checked = false; });
+    document.querySelectorAll('.server-row').forEach(r => r.classList.remove('selected'));
+    updateBulkDeleteBar();
+  }
+
+  function confirmBulkDeleteServers() {
+    if (selectedServers.size === 0) return;
+    const display = document.getElementById('delete-server-name-display');
+    display.innerHTML = [...selectedServers].map(n => `<div class="py-0.5">• ${n}</div>`).join('');
+    document.getElementById('modal-delete-server').classList.remove('hidden');
+  }
+
+  async function executeDeleteServers() {
+    document.getElementById('modal-delete-server').classList.add('hidden');
+    const toDelete = [...selectedServers];
+    if (toDelete.length === 0) return;
+    let success = 0, failed = 0;
+    for (const serverName of toDelete) {
+      try {
+        const res = await fetch('/api/admin/delete-server', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ serverName })
+        });
+        if (res.ok) success++;
+        else failed++;
+      } catch(e) { failed++; }
+    }
+    selectedServers.clear();
+    updateBulkDeleteBar();
+    if (success > 0) showToast(`${success} server berhasil dihapus!`);
+    if (failed > 0) showToast(`${failed} server gagal dihapus`, 'error');
+    loadData();
+  }
+
+  /* ========== SERVER ACTIONS ========== */
+  async function startServer(serverName, ownerUsername) {
+    try {
+      const res = await fetch('/api/admin/start-server', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName, ownerUsername }) });
+      const data = await res.json();
+      if (res.ok) { showToast(`Server "${serverName}" sedang distart!`); setTimeout(loadData, 3000); }
+      else showToast(data.error || 'Gagal start server', 'error');
+    } catch(e) { showToast('Error jaringan', 'error'); }
+  }
+
+  async function restartServer(serverName, ownerUsername) {
+    try {
+      const res = await fetch('/api/admin/restart-server', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName, ownerUsername }) });
+      const data = await res.json();
+      if (res.ok) { showToast(`Server "${serverName}" sedang direstart!`); setTimeout(loadData, 4000); }
+      else showToast(data.error || 'Gagal restart server', 'error');
+    } catch(e) { showToast('Error jaringan', 'error'); }
+  }
+
+  async function stopServer(serverName, force, ownerUsername) {
+    try {
+      const res = await fetch('/api/admin/stop-server', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName, force, ownerUsername }) });
+      const data = await res.json();
+      if (res.ok) { showToast(`Server "${serverName}" ${force ? 'di-kill' : 'distop'}!`); setTimeout(loadData, 1500); }
+      else showToast(data.error || 'Gagal', 'error');
+    } catch(e) { showToast('Error jaringan', 'error'); }
+  }
+
+  /* ========== MANAGE MODAL ========== */
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  async function openManage(serverName, ram, cpu, disk, username, isOnline, portLimit) {
+    manageServerName = serverName;
+
+    document.getElementById('manage-server-title').textContent = serverName;
+    const dot = document.getElementById('manage-status-dot');
+    const badge = document.getElementById('manage-online-badge');
+    dot.className = `w-2 h-2 rounded-full ${isOnline ? 'bg-green-400' : 'bg-slate-500'}`;
+    badge.textContent = isOnline ? 'ONLINE' : 'OFFLINE';
+    badge.className = `text-[10px] font-bold px-1.5 py-0.5 rounded ${isOnline ? 'bg-green-500/20 text-green-400' : 'bg-slate-700 text-slate-400'}`;
+    badge.classList.remove('hidden');
+
+    document.getElementById('res-ram').value = mbToG(ram);
+    document.getElementById('res-cpu').value = cpu;
+    document.getElementById('res-disk').value = mbToG(disk);
+    document.getElementById('res-portlimit').value = portLimit || 2;
+
+    const sel = document.getElementById('copy-target-user');
+    sel.innerHTML = allUsers.map(u => `<option value="${u.username}">${u.username}</option>`).join('');
+    document.getElementById('copy-new-name').value = serverName + '_copy';
+
+    document.querySelectorAll('.tab-btn').forEach((b, i) => { b.classList.toggle('active', i === 0); });
+    document.querySelectorAll('.tab-panel').forEach((p, i) => { p.classList.toggle('active', i === 0); });
+
+    loadManagedAllocations();
+    loadAdminStartupCommand(serverName, username);
+
+    document.getElementById('modal-manage').classList.remove('hidden');
+  }
+
+  function closeManage() {
+    document.getElementById('modal-manage').classList.add('hidden');
+    manageServerName = null;
+  }
+
+  function mbToG(mb) { if (Number(mb) === 0) return '0'; const g = mb / 1024; return Number.isInteger(g) ? g + 'G' : g.toFixed(1) + 'G'; }
+  function gToMb(str) { const s = String(str).trim().toUpperCase(); if (s.endsWith('G')) return Math.round(parseFloat(s) * 1024); if (s.endsWith('M')) return Math.round(parseFloat(s)); return parseInt(s) || 0; }
+
+  async function saveResources() {
+    if (!manageServerName) return;
+    const ram = gToMb(document.getElementById('res-ram').value);
+    const cpu = document.getElementById('res-cpu').value;
+    const disk = gToMb(document.getElementById('res-disk').value);
+    const portLimit = document.getElementById('res-portlimit').value;
+    if (ram < 0) return showToast('RAM tidak boleh negatif', 'error');
+    if (disk < 0) return showToast('Disk tidak boleh negatif', 'error');
+    if (cpu !== '' && Number(cpu) < 0) return showToast('CPU tidak boleh negatif', 'error');
+    if (portLimit && parseInt(portLimit) < 1) return showToast('Limit port minimal 1', 'error');
+    try {
+      const res = await fetch('/api/admin/update-server-limits', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ serverName: manageServerName, ram, cpu, disk, portLimit })
+      });
+      const data = await res.json();
+      if (res.ok) { showToast(`Resource "${manageServerName}" disimpan!`); closeManage(); loadData(); }
+      else showToast(data.error || 'Gagal menyimpan', 'error');
+    } catch(e) { showToast('Error jaringan', 'error'); }
+  }
+
+  /* ========== ALLOCATIONS (per-server, dipakai di modal Kelola Server) ==========
+     Pengelolaan pool global sekarang ada di halaman terpisah /admin/serverport.
+     Fitur "Lepas" manual sengaja dihapus — port hanya lepas otomatis saat server dihapus. */
+  async function loadManagedAllocations() {
+    if (!manageServerName) return;
+    const list = document.getElementById('mgr-alloc-list');
+    const select = document.getElementById('mgr-alloc-free-select');
+    list.innerHTML = '<p class="text-slate-500 text-xs text-center py-3">Memuat...</p>';
+    try {
+      const res = await fetch('/api/admin/allocations');
+      const data = await res.json();
+      const mine = data.filter(a => a.ownerServer === manageServerName);
+      const free = data.filter(a => !a.ownerServer);
+      list.innerHTML = mine.length ? mine.map(a => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-lg border ${a.primary ? 'border-blue-500/50 bg-blue-500/10' : 'border-slate-700 bg-slate-900'}">
+          <span class="font-mono text-xs text-white">${a.ip}:${a.port}</span>
+          <div class="flex items-center gap-2">
+            ${a.primary ? '<span class="text-[9px] font-black uppercase bg-blue-600 text-white px-1.5 py-0.5 rounded">Primary</span>' : '<span class="text-[9px] font-bold text-slate-500">Tambahan</span>'}
+          </div>
+        </div>`).join('') : '<p class="text-slate-500 text-xs text-center py-3">Server ini belum punya allocation.</p>';
+      select.innerHTML = free.length ? free.map(a => `<option value="${a.id}">${a.ip}:${a.port}</option>`).join('') : '<option value="">Tidak ada port kosong</option>';
+    } catch(e) { list.innerHTML = '<p class="text-red-400 text-xs text-center py-3">Gagal memuat.</p>'; }
+  }
+
+  async function assignAllocationToManaged() {
+    if (!manageServerName) return;
+    const id = document.getElementById('mgr-alloc-free-select').value;
+    if (!id) return showToast('Tidak ada port kosong untuk di-assign', 'error');
+    try {
+      const res = await fetch('/api/admin/allocations/assign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, serverName: manageServerName }) });
+      const data = await res.json();
+      if (res.ok) { showToast('Allocation di-assign ke server!'); loadManagedAllocations(); }
+      else showToast(data.error || 'Gagal', 'error');
+    } catch(e) { showToast('Error jaringan', 'error'); }
+  }
+
+  async function loadAdminStartupCommand(serverName, ownerUsername) {
+    const el = document.getElementById('admin-startup-command');
+    if (!el) return;
+    el.value = '';
+    try {
+      const res = await fetch(`/api/admin/startup-command/${encodeURIComponent(serverName)}?ownerUsername=${encodeURIComponent(ownerUsername)}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (res.ok) el.value = data.adminStartupCmd || '';
+    } catch (_) {}
+  }
+
+  async function copyWorldUpgradeCommand() {
+    const command = document.getElementById('world-upgrade-reference')?.value || '';
+    try {
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(command);
+      else {
+        const el = document.getElementById('world-upgrade-reference');
+        el.focus(); el.select();
+        if (!document.execCommand('copy')) throw new Error('copy failed');
+      }
+      showToast('Command upgrade disalin!', 'success');
+    } catch (_) { showToast('Gagal menyalin command. Silakan salin manual.', 'error'); }
+  }
+
+  async function saveAdminStartupCommand() {
+    if (!manageServerName) return;
+    const ownerUsername = new URLSearchParams(location.search).get('user') || '';
+    const adminStartupCmd = document.getElementById('admin-startup-command').value;
+    try {
+      const res = await fetch('/api/admin/startup-command', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName: manageServerName, ownerUsername, adminStartupCmd }) });
+      const data = await res.json();
+      if (res.ok) showToast('Full startup command disimpan!', 'success');
+      else showToast(data.error || 'Gagal menyimpan startup', 'error');
+    } catch (_) { showToast('Error jaringan', 'error'); }
+  }
+
+  let adminStartupResetResolver = null;
+  function confirmAdminStartupReset() {
+    const modal = document.getElementById('modal-reset-admin-startup');
+    if (!modal) return Promise.resolve(window.confirm('Reset Startup Admin ke command default panel? Command custom akan dihapus.'));
+    modal.classList.remove('hidden');
+    return new Promise(resolve => { adminStartupResetResolver = resolve; });
+  }
+  function resolveAdminStartupReset(confirmed) {
+    const modal = document.getElementById('modal-reset-admin-startup');
+    if (modal) modal.classList.add('hidden');
+    if (adminStartupResetResolver) {
+      const resolve = adminStartupResetResolver;
+      adminStartupResetResolver = null;
+      resolve(Boolean(confirmed));
+    }
+  }
+
+  async function resetAdminStartupCommand() {
+    if (!manageServerName) return;
+    const ownerUsername = new URLSearchParams(location.search).get('user') || '';
+    if (!(await confirmAdminStartupReset())) return;
+    try {
+      const res = await fetch('/api/admin/startup-command', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ serverName: manageServerName, ownerUsername, adminStartupCmd: '' })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal reset startup.');
+      await loadAdminStartupCommand(manageServerName, ownerUsername);
+      showToast('Startup Admin dikembalikan ke default panel!', 'success');
+    } catch (e) { showToast(e.message || 'Gagal reset startup.', 'error'); }
+  }
+
+  async function executeCopyServer() {
+    if (!manageServerName) return;
+    const targetUser = document.getElementById('copy-target-user').value;
+    const newServerName = document.getElementById('copy-new-name').value.trim();
+    if (!newServerName) return showToast('Nama server baru wajib diisi', 'error');
+    const btn = document.getElementById('btn-copy-exec');
+    btn.textContent = '⏳ Menyalin...'; btn.disabled = true;
+    try {
+      const res = await fetch('/api/admin/copy-server', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sourceServer: manageServerName, targetUser, newServerName })
+      });
+      const data = await res.json();
+      btn.textContent = '📋 Copy Server'; btn.disabled = false;
+      if (res.ok) {
+        showToast(`Server dicopy ke ${targetUser} sebagai "${newServerName}"!`);
+        closeManage(); loadData();
+      } else showToast(data.error || 'Gagal menyalin server', 'error');
+    } catch(e) { btn.textContent = '📋 Copy Server'; btn.disabled = false; showToast('Error jaringan', 'error'); }
+  }
+
+  /* ========== USER ACTIONS ========== */
+  function confirmDeleteUser(username) {
+    pendingDeleteUser = username;
+    document.getElementById('delete-username-display').textContent = username;
+    document.getElementById('modal-delete-user').classList.remove('hidden');
+  }
+
+  async function executeDeleteUser() {
+    document.getElementById('modal-delete-user').classList.add('hidden');
+    if (!pendingDeleteUser) return;
+    try {
+      const res = await fetch('/api/admin/delete-user', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: pendingDeleteUser }) });
+      const data = await res.json();
+      if (res.ok) { showToast(`User "${pendingDeleteUser}" dihapus!`); setTimeout(() => window.location.href = '/admin', 1000); }
+      else showToast(data.error || 'Gagal menghapus user', 'error');
+    } catch(e) { showToast('Error jaringan', 'error'); }
+    pendingDeleteUser = null;
+  }
+
+  function openResetPassword(username) {
+    resetingUser = username;
+    document.getElementById('reset-modal-username').textContent = username;
+    document.getElementById('input-new-password').value = '';
+    document.getElementById('input-confirm-password').value = '';
+    document.getElementById('input-new-password').type = 'password';
+    const errEl = document.getElementById('reset-error');
+    errEl.classList.add('hidden'); errEl.textContent = '';
+    document.getElementById('modal-reset-password').classList.remove('hidden');
+    setTimeout(() => document.getElementById('input-new-password').focus(), 100);
+  }
+
+  function closeResetModal() {
+    document.getElementById('modal-reset-password').classList.add('hidden');
+    resetingUser = null;
+  }
+
+  function togglePassVisibility() {
+    const inp = document.getElementById('input-new-password');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  async function executeResetPassword() {
+    if (!resetingUser) return;
+    const newPassword = document.getElementById('input-new-password').value;
+    const confirmPassword = document.getElementById('input-confirm-password').value;
+    const errEl = document.getElementById('reset-error');
+    errEl.classList.add('hidden');
+    if (!newPassword || newPassword.length < 6) { errEl.textContent = 'Password minimal 6 karakter.'; errEl.classList.remove('hidden'); return; }
+    if (newPassword !== confirmPassword) { errEl.textContent = 'Konfirmasi password tidak cocok!'; errEl.classList.remove('hidden'); return; }
+    try {
+      const res = await fetch('/api/admin/reset-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: resetingUser, newPassword }) });
+      const data = await res.json();
+      if (res.ok) { showToast(`Password "${resetingUser}" berhasil direset!`); closeResetModal(); }
+      else { errEl.textContent = data.error || 'Gagal mereset password.'; errEl.classList.remove('hidden'); }
+    } catch(e) { errEl.textContent = 'Error jaringan.'; errEl.classList.remove('hidden'); }
+  }
+
+  document.getElementById('input-confirm-password').addEventListener('keydown', (e) => { if (e.key === 'Enter') executeResetPassword(); });
+
+  async function viewPassword(username) {
+    try {
+      const res = await fetch('/api/admin/view-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username }) });
+      const data = await res.json();
+      document.getElementById('view-pw-username').textContent = username;
+      const pwField = document.getElementById('view-pw-value');
+      const noteEl = document.getElementById('view-pw-note');
+      pwField.type = 'password';
+      if (data.passwordPlain) { pwField.value = data.passwordPlain; noteEl.classList.add('hidden'); }
+      else { pwField.value = ''; noteEl.textContent = '⚠️ Password belum tersimpan. Gunakan Reset Password dulu.'; noteEl.classList.remove('hidden'); }
+      document.getElementById('modal-view-password').classList.remove('hidden');
+    } catch(e) { showToast('Gagal mengambil password', 'error'); }
+  }
+
+  function toggleViewPw() {
+    const inp = document.getElementById('view-pw-value');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  /* ========== TAB SWITCH FIX (event target) ========== */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      this.classList.add('active');
+      const tabName = this.getAttribute('onclick').match(/switchTab\('(\w+)'\)/)[1];
+      document.getElementById('tab-' + tabName).classList.add('active');
+    });
+  });
+
+  /* ========== CLOSE MODAL ON BACKDROP ========== */
+  document.getElementById('modal-manage').addEventListener('click', function(e) { if (e.target === this) closeManage(); });
+  document.getElementById('modal-reset-password').addEventListener('click', function(e) { if (e.target === this) closeResetModal(); });
+  document.getElementById('modal-delete-user').addEventListener('click', function(e) { if (e.target === this) this.classList.add('hidden'); });
+  document.getElementById('modal-delete-server').addEventListener('click', function(e) { if (e.target === this) this.classList.add('hidden'); });
+  document.getElementById('modal-view-password').addEventListener('click', function(e) { if (e.target === this) this.classList.add('hidden'); });
+  document.getElementById('modal-reset-admin-startup').addEventListener('click', function(e) { if (e.target === this) resolveAdminStartupReset(false); });
+
+  loadData();
+  setInterval(refreshResources, 3000);
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function (err) {
+        console.warn('PWA cache registration failed:', err);
+      });
+    });
+  }
+</script>
+
+</body>
+</html>

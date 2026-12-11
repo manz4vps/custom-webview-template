@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id" style="background-color:#0f172a">
+<head>
+  <meta charset="UTF-8">
+  <style>html,body{background-color:#0f172a !important;}</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="color-scheme" content="dark">
+  <title>Pengaturan Admin — Manz4VPS Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/panel-common.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { background: #0f172a; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; }
+
+    /* --- Preserve old class aliases used by JS/modals --- */
+    .bg-panel { background-color: #1e293b; }
+    .bg-panel-2 { background-color: #141d2e; }
+
+    /* --- Animations --- */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-spin-pro { animation: spin 0.85s linear infinite; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(28px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .slide-up { animation: slideUp 0.22s cubic-bezier(0.34,1.2,0.64,1); }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(100%) scale(0.9); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(100%) scale(0.9); } }
+    @keyframes pulseLive { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(52,211,153,0.5);} 50%{opacity:.7;box-shadow:0 0 0 5px rgba(52,211,153,0);} }
+    .live-dot { animation: pulseLive 2.2s ease-in-out infinite; }
+    @keyframes pulseRed { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.4);} 50%{box-shadow:0 0 0 5px rgba(239,68,68,0);} }
+
+    /* --- Modal / tab helpers --- */
+    .tab-btn { transition: all 0.12s; border-bottom: 2px solid transparent; }
+    .tab-btn.active { border-bottom-color: #3b82f6; color: #93c5fd; }
+    .tab-btn:not(.active) { color: #64748b; }
+    .tab-btn:not(.active):hover { color: #94a3b8; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    input[type=number]::-webkit-inner-spin-button { opacity: 0.4; }
+
+    /* --- Server rows inside modal --- */
+    .server-row { transition: background 0.12s; }
+    .server-row:hover { background: rgba(30,41,59,0.7); }
+    .server-row.selected { background: rgba(239,68,68,0.06); border-color: rgba(239,68,68,0.25) !important; }
+    .srv-checkbox { accent-color: #ef4444; width: 15px; height: 15px; cursor: pointer; flex-shrink: 0; }
+
+    /* ============================================================
+       PREMIUM ADMIN UI — Design tokens
+    ============================================================ */
+    /* Topbar */
+    .adm-topbar {
+      background: rgba(6,9,15,0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(30,41,59,0.8);
+    }
+
+    /* Stat cards */
+    .adm-stat {
+      background: #0b1220;
+      border: 1px solid rgba(30,41,59,0.9);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      transition: border-color .2s, transform .15s;
+    }
+    .adm-stat::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+    }
+    .adm-stat.blue::before  { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+    .adm-stat.violet::before { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+    .adm-stat.green::before  { background: linear-gradient(90deg, #059669, #34d399); }
+    .adm-stat.gray::before   { background: linear-gradient(90deg, #334155, #64748b); }
+    .adm-stat:hover { border-color: rgba(59,130,246,.3); transform: translateY(-2px); }
+
+    /* Section cards */
+    .adm-card {
+      background: #0b1220;
+      border: 1px solid rgba(30,41,59,0.9);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .adm-card-header {
+      border-bottom: 1px solid rgba(30,41,59,0.8);
+      padding: 14px 20px;
+    }
+
+    /* Resource sub-cards */
+    .res-box {
+      background: #060c18;
+      border: 1px solid rgba(30,41,59,0.7);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    /* User rows */
+    .user-row {
+      border-bottom: 1px solid rgba(20,30,50,0.8);
+      transition: background .15s;
+    }
+    .user-row:last-child { border-bottom: none; }
+    .user-row:hover { background: rgba(15,28,46,0.6); }
+
+    /* Settings toggle */
+    .adm-toggle-track { background: #1e293b; }
+    .adm-toggle-track.on { background: #059669; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+
+    /* Input focus ring */
+    input:focus, select:focus, textarea:focus { outline: none; }
+
+    /* Admin navigation drawer — existing palette preserved */
+    .adm-drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);z-index:60;opacity:0;pointer-events:none;transition:opacity .22s}
+    .adm-drawer{position:fixed;z-index:61;inset:0 auto 0 0;width:min( min(86vw,310px),310px);background:#0b1220;border-right:1px solid rgba(51,65,85,.7);transform:translateX(-105%);transition:transform .24s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:18px 14px;box-shadow:20px 0 60px rgba(0,0,0,.35)}
+    body.drawer-open .adm-drawer{transform:translateX(0)} body.drawer-open .adm-drawer-backdrop{opacity:1;pointer-events:auto}
+    .adm-nav-link{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border-radius:11px;color:#94a3b8;font-size:12px;font-weight:750;text-align:left;transition:background .15s,color .15s}
+    .adm-nav-link:hover,.adm-nav-link.active{background:rgba(30,41,59,.75);color:#e2e8f0}
+    .adm-nav-link.active{box-shadow:inset 2px 0 #60a5fa}
+    .adm-nav-link svg{width:17px;height:17px;flex-shrink:0}
+    .adm-chart-wrap{background:#060c18;border:1px solid rgba(30,41,59,.7);border-radius:13px;padding:12px;min-width:0}
+    #resource-chart{display:block;width:100%;height:170px}
+    .adm-month-bar{height:7px;border-radius:99px;background:#1e293b;overflow:hidden}
+    .adm-month-bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#60a5fa)}
+    .adm-section{scroll-margin-top:76px}
+    @media(min-width:900px){.adm-drawer{width:290px}}
+  </style>
+</head>
+<body>
+
+<!-- ═══ TOPBAR ═══ -->
+<header class="adm-topbar sticky top-0 z-30">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+
+    <!-- Menu + Brand -->
+    <div class="flex items-center gap-3 min-w-0">
+      <button type="button" onclick="toggleAdminDrawer(true)" aria-label="Buka menu admin" class="w-9 h-9 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/60 text-slate-300 flex items-center justify-center flex-shrink-0 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="relative flex-shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center">
+          <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        </div>
+        <span class="live-dot absolute -top-0.5 -right-0.5 w-2 h-2 bg-emerald-400 rounded-full border border-[#06090f]"></span>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1 text-[10px] text-slate-600 font-semibold">
+          <span>Manz4vps</span>
+          <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+          <span class="text-red-400 font-bold">Admin</span>
+        </div>
+        <p class="text-[13px] font-black text-white leading-none">Management Console</p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-2">
+      <button onclick="loadData()" title="Refresh" class="w-8 h-8 rounded-lg bg-slate-800/60 hover:bg-slate-700 border border-slate-700/50 text-slate-400 hover:text-white flex items-center justify-center transition active:scale-95">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      </button>
+      <button onclick="window.location.href='/dashboard'" class="h-8 px-3 rounded-lg bg-slate-800/60 hover:bg-slate-700 border border-slate-700/50 text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Dashboard
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="adm-drawer-backdrop" onclick="toggleAdminDrawer(false)"></div>
+<aside class="adm-drawer" aria-label="Navigasi admin" aria-hidden="true" id="admin-drawer">
+  <div class="flex items-center justify-between gap-3 px-2 pb-5 border-b border-slate-800/80">
+    <div><p class="text-[10px] uppercase tracking-[.2em] text-slate-500 font-black">Manz4VPS</p><p class="text-sm text-white font-black mt-1">Admin Navigation</p></div>
+    <button onclick="toggleAdminDrawer(false)" aria-label="Tutup menu" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white">×</button>
+  </div>
+  <p class="text-[9px] uppercase tracking-[.18em] text-slate-600 font-black px-3 mt-5 mb-2">Menu utama</p>
+  <nav class="space-y-1">
+    <button class="adm-nav-link active" data-target="section-resource" onclick="adminNavigate('section-resource',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" stroke-width="2"/><path stroke-width="2" stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>Resource VPS</button>
+    <button class="adm-nav-link" data-target="section-overview" onclick="adminNavigate('section-overview',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2"/></svg>Ringkasan</button>
+    <button class="adm-nav-link" data-target="section-users" onclick="adminNavigate('section-users',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M10 11a4 4 0 100-8 4 4 0 000 8zm8-7.5a4 4 0 010 7.75"/></svg>Manajemen User</button>
+    <button class="adm-nav-link" data-target="section-settings" onclick="adminNavigate('section-settings',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3m15.36-6.36l-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0l-1.42-1.42M7.06 7.06L5.64 5.64"/></svg>Pengaturan</button>
+    <button class="adm-nav-link" onclick="toggleAdminDrawer(false);window.location.href='/admin/serverport'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8a15 15 0 0118 0M6 11a10 10 0 0112 0m-9 3a5 5 0 016 0m-3 4h.01"/></svg>Kelola IP &amp; Port</button>
+  </nav>
+  <div class="mt-auto p-3 rounded-xl bg-[#141d2e] border border-slate-800/70"><p class="text-[10px] text-slate-500">Panel administrasi</p><p class="text-xs text-slate-300 font-bold mt-1">Manz4VPS Management</p></div>
+</aside>
+
+<!-- ═══ PAGE CONTENT ═══ -->
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- ── RESOURCE VPS ── -->
+  <div id="section-resource" class="adm-card adm-section">
+    <div class="adm-card-header flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-500/15 flex items-center justify-center">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <span class="text-sm font-black text-white">Resource VPS</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="sys-cores-label" class="hidden text-[10px] text-slate-500 font-mono bg-slate-800/60 px-2 py-0.5 rounded"></span>
+        <span id="sys-uptime-label" class="hidden text-[10px] text-slate-500 font-mono bg-slate-800/60 px-2 py-0.5 rounded"></span>
+        <span id="sys-dot" class="w-2 h-2 rounded-full bg-slate-700 block"></span>
+      </div>
+    </div>
+    <div class="p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <!-- CPU -->
+      <div class="res-box">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-1.5">
+            <div class="w-6 h-6 rounded-md bg-blue-500/10 flex items-center justify-center">
+              <svg class="w-3 h-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke-width="2"/><rect x="9" y="9" width="6" height="6" stroke-width="2"/></svg>
+            </div>
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">CPU</span>
+          </div>
+          <span id="sys-cpu-pct" class="text-xs font-black text-blue-400 tabular-nums">—</span>
+        </div>
+        <div class="w-full bg-slate-800/80 rounded-full h-1.5 mb-2 overflow-hidden">
+          <div id="sys-cpu-bar" class="h-1.5 rounded-full bg-gradient-to-r from-blue-700 to-blue-400 transition-all duration-700" style="width:0%"></div>
+        </div>
+        <p id="sys-cpu-sub" class="text-[9px] text-slate-600 font-mono truncate">Mengambil data...</p>
+      </div>
+      <!-- RAM -->
+      <div class="res-box">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-1.5">
+            <div class="w-6 h-6 rounded-md bg-violet-500/10 flex items-center justify-center">
+              <svg class="w-3 h-3 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+            </div>
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">RAM</span>
+          </div>
+          <span id="sys-ram-pct" class="text-xs font-black text-violet-400 tabular-nums">—</span>
+        </div>
+        <div class="w-full bg-slate-800/80 rounded-full h-1.5 mb-2 overflow-hidden">
+          <div id="sys-ram-bar" class="h-1.5 rounded-full bg-gradient-to-r from-violet-700 to-violet-400 transition-all duration-700" style="width:0%"></div>
+        </div>
+        <p id="sys-ram-sub" class="text-[9px] text-slate-600 font-mono truncate">Mengambil data...</p>
+      </div>
+      <!-- DISK -->
+      <div class="res-box">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-1.5">
+            <div class="w-6 h-6 rounded-md bg-emerald-500/10 flex items-center justify-center">
+              <svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+            </div>
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Disk</span>
+          </div>
+          <span id="sys-disk-val" class="text-xs font-black text-emerald-400 tabular-nums">—</span>
+        </div>
+        <div class="w-full bg-slate-800/80 rounded-full h-1.5 mb-2 overflow-hidden">
+          <div id="sys-disk-bar" class="h-1.5 rounded-full bg-gradient-to-r from-emerald-700 to-emerald-400 transition-all duration-700" style="width:0%"></div>
+        </div>
+        <p id="sys-disk-sub" class="text-[9px] text-slate-600 font-mono truncate">Mengambil data...</p>
+      </div>
+    </div>
+
+    <div class="px-4 pb-4">
+      <div class="adm-chart-wrap">
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <div><p class="text-xs font-black text-slate-200">Riwayat penggunaan resource</p><p class="text-[9px] text-slate-600 mt-0.5">Grafik live selama halaman admin terbuka</p></div>
+          <span class="text-[9px] text-slate-500 font-mono">CPU · RAM · DISK</span>
+        </div>
+        <canvas id="resource-chart" height="170" aria-label="Grafik penggunaan CPU RAM dan Disk"></canvas>
+        <div class="flex flex-wrap gap-4 mt-2 text-[9px] font-bold text-slate-500"><span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-blue-400"></i>CPU</span><span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-violet-400"></i>RAM</span><span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-full bg-emerald-400"></i>Disk</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── OVERVIEW ── -->
+  <section id="section-overview" class="adm-section space-y-3">
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+
+    <div class="adm-stat blue p-4 pb-5">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/15 flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Total User</span>
+      </div>
+      <p class="text-3xl font-black text-white tabular-nums leading-none mb-1" id="stat-users">—</p>
+      <p class="text-[10px] text-slate-600">Akun terdaftar</p>
+    </div>
+
+    <div class="adm-stat violet p-4 pb-5">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="w-8 h-8 rounded-lg bg-violet-500/10 border border-violet-500/15 flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm0 10a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2z"/></svg>
+        </div>
+        <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Total Server</span>
+      </div>
+      <p class="text-3xl font-black text-white tabular-nums leading-none mb-1" id="stat-servers">—</p>
+      <p class="text-[10px] text-slate-600">Server dibuat</p>
+    </div>
+
+    <div class="adm-stat green p-4 pb-5">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/15 flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Online</span>
+      </div>
+      <p class="text-3xl font-black text-emerald-400 tabular-nums leading-none mb-1" id="stat-online">—</p>
+      <p class="text-[10px] text-slate-600">Server berjalan</p>
+    </div>
+
+    <div class="adm-stat gray p-4 pb-5">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="w-8 h-8 rounded-lg bg-slate-700/30 border border-slate-700/40 flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 9l-6 6M9 9l6 6"/></svg>
+        </div>
+        <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Offline</span>
+      </div>
+      <p class="text-3xl font-black text-slate-500 tabular-nums leading-none mb-1" id="stat-offline">—</p>
+      <p class="text-[10px] text-slate-600">Server mati</p>
+    </div>
+  </div>
+  </section>
+
+  <!-- ── USER & SERVER LIST ── -->
+  <section id="section-users" class="adm-section space-y-3">
+  <div class="adm-card">
+    <!-- Toolbar -->
+    <div class="adm-card-header flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-slate-700/40 border border-slate-700/30 flex items-center justify-center">
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <div>
+          <h2 class="text-sm font-black text-white leading-none">Daftar User & Server</h2>
+          <p class="text-[10px] text-slate-600 mt-0.5">Kelola semua akun dan server</p>
+        </div>
+      </div>
+      <div class="relative">
+        <svg class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-600 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" id="search-input" placeholder="Cari user atau server..." oninput="filterUsers()"
+          class="w-full sm:w-52 bg-[#141d2e] border border-slate-800 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-700 focus:border-blue-600/50 focus:bg-[#141d2e] transition">
+      </div>
+    </div>
+
+    <!-- List body -->
+    <div id="user-list">
+      <div id="loading-indicator">
+        <!-- Skeleton user rows -->
+        <div class="sk-user-row">
+          <span class="sk w-9 h-9 rounded-xl flex-shrink-0"></span>
+          <div class="flex-1 space-y-2"><span class="sk h-3 w-28 inline-block"></span><br><span class="sk h-2.5 w-44 inline-block mt-1"></span></div>
+          <span class="sk h-5 w-16 rounded-lg"></span>
+        </div>
+        <div class="sk-user-row">
+          <span class="sk w-9 h-9 rounded-xl flex-shrink-0"></span>
+          <div class="flex-1 space-y-2"><span class="sk h-3 w-36 inline-block"></span><br><span class="sk h-2.5 w-36 inline-block mt-1"></span></div>
+          <span class="sk h-5 w-16 rounded-lg"></span>
+        </div>
+        <div class="sk-user-row">
+          <span class="sk w-9 h-9 rounded-xl flex-shrink-0"></span>
+          <div class="flex-1 space-y-2"><span class="sk h-3 w-24 inline-block"></span><br><span class="sk h-2.5 w-52 inline-block mt-1"></span></div>
+          <span class="sk h-5 w-16 rounded-lg"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div class="adm-stat blue p-4"><div class="text-[10px] uppercase tracking-widest text-slate-500 font-black">User baru bulan ini</div><p id="stat-users-month" class="text-2xl font-black text-white mt-2">—</p><p class="text-[9px] text-slate-600 mt-1">Berdasarkan tanggal pendaftaran yang tercatat</p></div>
+    <div class="adm-stat violet p-4"><div class="text-[10px] uppercase tracking-widest text-slate-500 font-black">Server aktif</div><p id="stat-active-servers" class="text-2xl font-black text-white mt-2">—</p><p class="text-[9px] text-slate-600 mt-1">Total server yang sedang berjalan</p></div>
+  </div>
+  <div class="adm-card p-4">
+    <div class="flex items-center justify-between gap-3 mb-4"><div><p class="text-xs font-black text-white">Pertumbuhan user</p><p class="text-[9px] text-slate-600 mt-0.5">Pendaftaran per bulan · 6 bulan terakhir</p></div><span class="text-[9px] text-slate-600">Data historis tersedia untuk akun yang memiliki tanggal daftar</span></div>
+    <div id="monthly-user-chart" class="space-y-3"><p class="text-xs text-slate-600">Menunggu data...</p></div>
+  </div>
+  </section>
+
+  <!-- ── PENGATURAN ── -->
+  <section id="section-settings" class="adm-section space-y-4">
+    <div class="adm-card relative overflow-hidden">
+      <div class="absolute inset-0 pointer-events-none opacity-40" style="background:radial-gradient(ellipse at 85% 10%,rgba(59,130,246,.18),transparent 45%)"></div>
+      <div class="relative p-5 sm:p-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+          <div class="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-400/20 flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 15.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM19.4 15a1.7 1.7 0 00.34 1.88l.06.06-1.7 2.94-.09-.02a1.7 1.7 0 00-1.7.85l-.04.08h-3.4l-.04-.08a1.7 1.7 0 00-1.7-.85l-.09.02-1.7-2.94.06-.06A1.7 1.7 0 009.74 15l-.08-.04v-3.4l.08-.04a1.7 1.7 0 00-.34-1.88l-.06-.06 1.7-2.94.09.02a1.7 1.7 0 001.7-.85l.04-.08h3.4l.04.08a1.7 1.7 0 001.7.85l.09-.02 1.7 2.94-.06.06a1.7 1.7 0 00-.34 1.88l.08.04v3.4l-.08.04z"/></svg>
+          </div>
+          <div class="min-w-0"><p class="text-[10px] uppercase tracking-[.2em] text-blue-400 font-black">Control Center</p><h1 class="text-xl sm:text-2xl font-black text-white mt-1">Pengaturan Panel</h1><p class="text-xs text-slate-400 mt-1">Kelola akses pendaftaran dan kontrol administrasi Manz4VPS.</p></div>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold"><span class="live-dot w-2 h-2 rounded-full bg-emerald-400"></span>Panel Aktif</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(260px,.85fr)] gap-4 items-start">
+      <div class="space-y-4">
+        <div class="adm-card">
+          <div class="adm-card-header flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/15 flex items-center justify-center"><svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M10 11a4 4 0 100-8 4 4 0 000 8zm8-7.5a4 4 0 010 7.75"/></svg></div>
+            <div><h2 class="text-sm font-black text-white">Registrasi Akun</h2><p class="text-[10px] text-slate-500 mt-0.5">Kontrol apakah pengguna baru dapat mendaftar.</p></div>
+          </div>
+          <div class="p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-[#141d2e] border border-slate-800/70">
+              <div class="min-w-0"><p class="text-sm font-bold text-white">Izinkan pendaftaran baru</p><p class="text-[11px] text-slate-500 mt-1">Jika dinonaktifkan, halaman registrasi akan menolak pembuatan akun baru.</p><div class="flex items-center gap-2 mt-3"><span id="registration-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span><span id="registration-status-text" class="text-[11px] font-bold text-slate-400">Memuat status...</span></div></div>
+              <button id="toggle-reg-btn" onclick="toggleRegistration()" class="relative w-14 h-7 rounded-full focus:outline-none flex-shrink-0 transition-colors duration-200" aria-label="Aktifkan atau nonaktifkan registrasi" aria-pressed="false"><span id="toggle-reg-track" class="absolute inset-0 rounded-full bg-slate-700 transition-colors duration-200"></span><span id="toggle-reg-thumb" class="absolute top-1 left-1 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200"></span></button>
+            </div>
+            <div class="mt-4 flex items-start gap-2.5 p-3 rounded-xl bg-blue-500/5 border border-blue-500/10"><svg class="w-4 h-4 text-blue-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M12 22a10 10 0 110-20 10 10 0 010 20z"/></svg><p class="text-[10px] leading-relaxed text-slate-400">Perubahan disimpan langsung ke konfigurasi panel. Pengguna yang sudah memiliki akun tetap dapat masuk seperti biasa.</p></div>
+          </div>
+        </div>
+        <div class="adm-card p-4 sm:p-5">
+          <div class="flex items-center gap-3 mb-3"><div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/15 flex items-center justify-center text-blue-400">✦</div><div><h2 class="text-sm font-black text-white">Kontrol Registrasi</h2><p class="text-[10px] text-slate-500 mt-0.5">Status akses pendaftaran akun baru</p></div></div>
+          <div class="rounded-xl bg-[#141d2e] border border-slate-800/70 p-4"><p class="text-xs text-slate-300 font-bold">Pengaturan utama</p><p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Gunakan sakelar Registrasi Akun di atas untuk membuka atau menutup pendaftaran. Pengelolaan user, server, IP, dan port tetap berada di menu masing-masing.</p></div>
+        </div>
+      </div>
+      <aside class="space-y-4">
+        <div class="adm-card p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-3"><span class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">▥</span><h2 class="text-sm font-black text-white">Informasi Panel</h2></div>
+          <div class="space-y-3"><div class="flex justify-between gap-3 border-b border-slate-800/80 pb-2"><span class="text-[11px] text-slate-500">Produk</span><b class="text-[11px] text-slate-200">Manz4VPS</b></div><div class="flex justify-between gap-3 border-b border-slate-800/80 pb-2"><span class="text-[11px] text-slate-500">Area</span><b class="text-[11px] text-slate-200">Administrasi</b></div><div class="flex justify-between gap-3"><span class="text-[11px] text-slate-500">Status</span><b class="text-[11px] text-emerald-400">● Aktif</b></div></div>
+        </div>
+        <div class="adm-card p-4 sm:p-5">
+          <div class="flex items-center gap-2 mb-3"><span class="w-8 h-8 rounded-lg bg-violet-500/10 text-violet-400 flex items-center justify-center">✦</span><h2 class="text-sm font-black text-white">Panduan Singkat</h2></div>
+          <ul class="space-y-3 text-[11px] text-slate-400"><li class="flex gap-2"><span class="text-emerald-400">✓</span>Aktifkan registrasi saat pendaftaran user dibuka.</li><li class="flex gap-2"><span class="text-emerald-400">✓</span>Nonaktifkan registrasi jika ingin membatasi akun baru.</li><li class="flex gap-2"><span class="text-emerald-400">✓</span>Pengaturan akun dan server tersedia di Manajemen User.</li></ul>
+          <a href="/admin/ringkasan" class="mt-4 flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">Kembali ke Ringkasan <span>→</span></a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+</div>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] space-y-1.5 w-72 flex flex-col gap-1.5"></div>
+
+  <script src="/admin.js?v=20261120-resource-premium"></script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function (err) {
+        console.warn('PWA cache registration failed:', err);
+      });
+    });
+  }
+</script>
+
+</body>
+</html>

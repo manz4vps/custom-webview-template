@@ -1,0 +1,97 @@
+/* =========================================
+   STYLE PANEL V29
+   ========================================= */
+body { background-color: #0f172a; color: #f8fafc; font-family: 'Inter', sans-serif; }
+.bg-panel { background-color: #1e293b; }
+.tab-active { color: #3b82f6; font-weight: 900; border-bottom: 3px solid #3b82f6; }
+.tab-inactive { color: #94a3b8; font-weight: 600; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #1e293b; }
+::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+/* Animasi */
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Animasi tab dinonaktifkan biar instan */
+.tab-fade-in {}
+
+.toast-animate { animation: slideIn 0.3s ease-out; }
+.toast-fade { animation: fadeOut 0.5s ease-out forwards; }
+.animate-spin-pro { animation: spin 1s linear infinite; }
+
+.dropdown-menu { transform-origin: top right; transition: transform 0.2s, opacity 0.2s; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* =========================================
+   🔥 EDITOR THEME - AYU MIRAGE (PTERODACTYL) 🔥
+   ========================================= */
+
+/* Font & ukuran editor - sama kayak Pterodactyl */
+.CodeMirror {
+    font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace !important;
+    font-size: 12px !important;
+    line-height: 1.375rem !important;
+    height: 100% !important;
+}
+
+/* Nomor baris - lebih terang biar jelas */
+.CodeMirror-linenumber {
+    padding: 1px 12px 0 12px !important;
+    color: #6b7280 !important;
+}
+
+/* Garis pembatas antara nomor baris dan teks */
+.CodeMirror-gutters {
+    border-right: 1px solid #2d3244 !important;
+}
+
+/* Fold marker */
+.CodeMirror-foldmarker {
+    color: #cbccc6 !important;
+    text-shadow: none !important;
+    margin-left: 0.25rem !important;
+    margin-right: 0.25rem !important;
+}
+
+/* Editor Text: samakan area pengetikan dengan warna panel File Manager.
+   Hanya permukaan di dalam editor yang diubah; kartu/wrapper luar tetap. */
+#fileEditor .CodeMirror,
+#fileEditor .CodeMirror-scroll,
+#fileEditor .CodeMirror-sizer,
+#fileEditor .CodeMirror-gutters {
+    background-color: #111827 !important;
+}
+
+/* Hilangkan panah bawaan browser pada input versi (datalist), tetap izinkan input dan saran versi. */
+#vm-version {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    background-image: none !important;
+}
+#vm-version::-webkit-calendar-picker-indicator,
+#vm-version::-webkit-list-button {
+    display: none !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    opacity: 0 !important;
+    width: 0 !important;
+    margin: 0 !important;
+}
+
+
+/* ===== Toggle tab transfer: animasi saat ada upload / download URL berjalan ===== */
+#uploadToggleTab .tt-up,#uploadToggleTab .tt-down{transform-box:fill-box;transform-origin:center}
+#uploadToggleTab.tt-active .tt-up{animation:ttUp 1s ease-in-out infinite}
+#uploadToggleTab.tt-active .tt-down{animation:ttDown 1s ease-in-out infinite}
+#uploadToggleTab.tt-active .tt-chev{animation:ttChev 1.2s ease-in-out infinite}
+#uploadToggleTab.tt-active>div{animation:ttGlow 1.6s ease-in-out infinite}
+@keyframes ttUp{0%{transform:translateY(3px);opacity:.25}50%{opacity:1}100%{transform:translateY(-3px);opacity:.25}}
+@keyframes ttDown{0%{transform:translateY(-3px);opacity:.25}50%{opacity:1}100%{transform:translateY(3px);opacity:.25}}
+@keyframes ttChev{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}
+@keyframes ttGlow{0%,100%{border-color:rgba(71,85,105,.8)}50%{border-color:rgba(59,130,246,.95);box-shadow:-5px 0 24px rgba(0,0,0,.6),0 0 14px rgba(59,130,246,.45)}}
+@media (prefers-reduced-motion:reduce){#uploadToggleTab.tt-active .tt-up,#uploadToggleTab.tt-active .tt-down,#uploadToggleTab.tt-active .tt-chev,#uploadToggleTab.tt-active>div{animation:none}}

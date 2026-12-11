@@ -1,0 +1,21 @@
+{
+  "name": "Manz4VPS Enterprise Panel",
+  "short_name": "ManzPanel",
+  "description": "VPS & Minecraft Server Manager",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1154/1154868.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1154/1154868.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

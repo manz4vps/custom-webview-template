@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="id" style="background-color:#0f172a">
+<head>
+ <meta charset="UTF-8">
+ <style>html,body{background-color:#0f172a !important;}</style>
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Dashboard - Manz4vps Panel V29</title>
+ <link rel="manifest" href="/manifest.json">
+ <meta name="theme-color" content="#0f172a">
+ <meta name="color-scheme" content="dark">
+ <link rel="apple-touch-icon" href="/logo.png">
+ <script src="https://cdn.tailwindcss.com"></script>
+ <style>
+  body { background-color: #0f172a; color: #f8fafc; font-family: 'Inter', sans-serif; }
+  .bg-panel { background-color: #1e293b; }
+  .animate-spin-pro { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  .tab-fade-in { animation: fadeIn 0.25s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Perbaikan mode landscape (HP diputar miring) biar konten melebar penuh */
+  @media (orientation: landscape) and (max-width: 1366px) {
+    #dashboard-main-wrap { max-width: 96vw !important; }
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(100%) scale(0.9); } to { opacity: 1; transform: translateX(0) scale(1); } }
+  @keyframes toastOut { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(100%) scale(0.9); } }
+  #server-list .select-none, #server-list [oncontextmenu] { -webkit-user-select: none; -webkit-touch-callout: none; user-select: none; }
+  .card-glow:hover { box-shadow: 0 0 0 1px rgba(59,130,246,0.3), 0 8px 32px rgba(0,0,0,0.4); }
+  .stat-divider { border-left: 1px solid rgba(51,65,85,0.6); }
+  @keyframes pulse-green { 0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,0.4);} 50%{box-shadow:0 0 0 6px rgba(16,185,129,0);} }
+  @keyframes pulse-orange { 0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,0.4);} 50%{box-shadow:0 0 0 6px rgba(249,115,22,0);} }
+  .dot-online { animation: pulse-green 2s ease-in-out infinite; }
+  .dot-starting { animation: pulse-orange 1.2s ease-in-out infinite; }
+ </style>
+ <link rel="prefetch" href="/panel">
+ <link rel="prefetch" href="/panel.js">
+ <link rel="prefetch" href="/console.js">
+ <link rel="prefetch" href="/filemanager.js">
+ <link rel="prefetch" href="/panel.css">
+ <script src="/panel-common.js"></script>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<div id="dashboard-main-wrap" class="max-w-2xl mx-auto w-full flex-grow flex flex-col px-3 pt-5 pb-24 md:px-6 md:pt-8">
+
+  <!-- HEADER -->
+  <div class="flex items-center justify-between mb-5">
+    <div>
+      <h1 class="text-lg font-black text-white flex items-center gap-2 leading-tight">
+        <span class="w-7 h-7 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-blue-600/30 flex-shrink-0">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm0 10a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM6 6h.01M6 16h.01"/></svg>
+        </span>
+        Manz4vps
+      </h1>
+      <p class="text-[10px] text-slate-500 uppercase tracking-widest font-bold ml-9">Panel V29</p>
+    </div>
+
+    <div class="flex items-center gap-1.5" id="normal-action-btns">
+      <button onclick="showCreateServerModal()" class="bg-blue-600 hover:bg-blue-500 active:scale-95 text-white px-3 py-2 rounded-xl font-bold text-sm transition flex items-center gap-1.5 shadow-lg shadow-blue-600/25">
+        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+        <span class="hidden xs:inline">Buat</span>
+      </button>
+      <button onclick="toggleDeleteMode()" class="w-9 h-9 bg-slate-800 hover:bg-red-500/20 active:scale-95 text-slate-400 hover:text-red-400 rounded-xl font-bold text-sm transition flex items-center justify-center border border-slate-700/60 hover:border-red-500/40" title="Hapus Server">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </button>
+      <button id="admin-btn" onclick="window.location.href='/admin'" class="hidden w-9 h-9 bg-orange-500/10 hover:bg-orange-500 active:scale-95 text-orange-400 hover:text-white rounded-xl font-bold text-sm transition flex items-center justify-center border border-orange-500/30" title="Admin Panel">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+      </button>
+      <button onclick="window.location.href='/logout'" class="w-9 h-9 bg-slate-800 hover:bg-red-500/10 active:scale-95 text-slate-400 hover:text-red-400 rounded-xl font-bold text-sm transition flex items-center justify-center border border-slate-700/60 hover:border-red-500/30" title="Keluar">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      </button>
+    </div>
+
+    <div class="hidden flex-wrap items-center gap-2" id="delete-action-btns">
+      <button onclick="toggleDeleteMode()" class="bg-slate-700 hover:bg-slate-600 active:scale-95 text-white px-3 py-2 rounded-xl font-bold text-sm transition flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg> Batal
+      </button>
+      <button onclick="confirmBulkDelete()" id="btn-confirm-bulk" class="bg-red-600 hover:bg-red-500 active:scale-95 text-white px-3 py-2 rounded-xl font-bold text-sm transition flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        Hapus (0)
+      </button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="flex gap-0 mb-5 bg-slate-800/60 rounded-xl p-1 border border-slate-700/40">
+    <button id="tab-btn-servers" onclick="switchDashTab('servers')" class="flex-1 py-2 text-sm font-bold rounded-lg bg-blue-600 text-white transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-900/30">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm0 10a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM6 6h.01M6 16h.01"/></svg>
+      Server
+    </button>
+    <button id="tab-btn-profile" onclick="switchDashTab('profile')" class="flex-1 py-2 text-sm font-bold rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center justify-center gap-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+      Profile
+    </button>
+  </div>
+
+  <!-- TAB: SERVERS -->
+  <div id="dash-tab-servers">
+
+    <!-- PWA BANNER -->
+    <div id="pwa-install-banner" class="mb-4 bg-gradient-to-r from-blue-900/50 to-indigo-900/40 border border-blue-500/25 rounded-2xl p-4 flex items-center gap-3 shadow-lg relative overflow-hidden tab-fade-in">
+      <div class="absolute right-0 top-0 bottom-0 w-24 opacity-[0.06] pointer-events-none flex items-center">
+        <svg class="w-24 h-24 text-blue-300" fill="currentColor" viewBox="0 0 24 24"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4483-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993.0001.5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.2536 13.8533 7.8546 12 7.8546c-1.8533 0-3.5902.399-5.1367 1.0957L4.841 5.4474a.416.416 0 00-.5676-.1521.416.416 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3432-4.1021-2.6889-7.5743-6.1185-9.4396"></path></svg>
+      </div>
+      <div class="w-10 h-10 bg-blue-500/20 rounded-xl flex items-center justify-center border border-blue-500/40 shrink-0">
+        <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+      </div>
+      <div class="flex-1 z-10 min-w-0">
+        <p class="text-white font-black text-sm leading-tight">Download Aplikasi Panel!</p>
+        <p class="text-blue-200/70 text-[11px] font-medium mt-0.5">Pasang APK Android untuk akses lebih cepat</p>
+      </div>
+      <button id="pwa-install-btn" class="z-10 shrink-0 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white px-3 py-2 rounded-xl font-black text-xs transition shadow-lg shadow-blue-600/20 flex items-center gap-1.5 whitespace-nowrap">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Download
+      </button>
+    </div>
+
+    <!-- SERVER LIST -->
+    <div id="server-list" class="flex flex-col gap-3">
+      <div id="loading-indicator">
+        <!-- Skeleton server cards -->
+        <div class="sk-srv-card">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="sk w-10 h-10 rounded-xl flex-shrink-0"></span>
+            <div class="flex-1"><span class="sk h-3.5 w-32 inline-block mb-1.5"></span><br><span class="sk h-2.5 w-20 inline-block"></span></div>
+            <span class="sk h-5 w-16 rounded-lg"></span>
+          </div>
+          <span class="sk h-1.5 w-full inline-block rounded-full mt-1"></span>
+        </div>
+        <div class="sk-srv-card">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="sk w-10 h-10 rounded-xl flex-shrink-0"></span>
+            <div class="flex-1"><span class="sk h-3.5 w-24 inline-block mb-1.5"></span><br><span class="sk h-2.5 w-28 inline-block"></span></div>
+            <span class="sk h-5 w-16 rounded-lg"></span>
+          </div>
+          <span class="sk h-1.5 w-full inline-block rounded-full mt-1"></span>
+        </div>
+        <div class="sk-srv-card">
+          <div class="flex items-center gap-3 mb-3">
+            <span class="sk w-10 h-10 rounded-xl flex-shrink-0"></span>
+            <div class="flex-1"><span class="sk h-3.5 w-40 inline-block mb-1.5"></span><br><span class="sk h-2.5 w-16 inline-block"></span></div>
+            <span class="sk h-5 w-16 rounded-lg"></span>
+          </div>
+          <span class="sk h-1.5 w-full inline-block rounded-full mt-1"></span>
+        </div>
+      </div>
+
+      <!-- SERVER CARD TEMPLATE -->
+      <div id="server-card-template" class="hidden bg-[#141d2e] border border-slate-700/50 rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 card-glow active:scale-[0.98] relative select-none group" oncontextmenu="return false">
+        <div id="status-line" class="absolute left-0 top-0 bottom-0 w-1 bg-slate-600 transition-all duration-500"></div>
+
+        <div class="pl-4 pr-4 pt-3.5 pb-3.5 flex flex-col gap-3">
+          <!-- Top row: icon + name + status badge + checkbox -->
+          <div class="flex items-center gap-3">
+            <div class="hidden delete-checkbox-container">
+              <input type="checkbox" class="w-5 h-5 rounded accent-red-500 pointer-events-none cursor-pointer">
+            </div>
+            <div class="icon-bg-container w-10 h-10 bg-slate-800 rounded-xl flex items-center justify-center text-slate-400 border border-slate-700 flex-shrink-0 transition-all shadow-inner">
+              <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm0 10a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM6 6h.01M6 16h.01"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 id="server-name" class="font-black text-white text-[15px] leading-tight truncate">Memuat...</h3>
+              <p class="text-[11px] text-slate-500 font-medium mt-0.5">Manz4VPS Cloud Node</p>
+            </div>
+            <span id="val-status" class="text-[9px] font-black px-2 py-1 rounded-lg border bg-slate-700/60 text-slate-400 border-slate-600/50 uppercase tracking-widest whitespace-nowrap flex-shrink-0">Offline</span>
+          </div>
+
+          <!-- Stats row -->
+          <div class="grid grid-cols-3 bg-slate-900/50 rounded-xl border border-slate-700/40 overflow-hidden">
+            <div class="flex flex-col items-center py-2.5 px-1">
+              <span class="text-[8px] text-slate-500 uppercase font-black tracking-widest mb-1">CPU</span>
+              <span id="val-cpu" class="font-mono text-[12px] md:text-[14px] font-bold w-full text-center text-slate-500">0.00%</span>
+            </div>
+            <div class="flex flex-col items-center py-2.5 px-1 stat-divider border-r border-slate-700/40">
+              <span class="text-[8px] text-slate-500 uppercase font-black tracking-widest mb-1">RAM</span>
+              <span id="val-ram" class="font-mono text-[12px] md:text-[14px] font-bold w-full text-center text-slate-500">0MiB</span>
+            </div>
+            <div class="flex flex-col items-center py-2.5 px-1">
+              <span class="text-[8px] text-slate-500 uppercase font-black tracking-widest mb-1">DISK</span>
+              <span id="val-disk" class="font-mono text-[12px] md:text-[14px] font-bold w-full text-center text-slate-500">0MiB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom tap indicator -->
+        <div class="absolute bottom-0 left-1 right-1 h-px bg-gradient-to-r from-transparent via-slate-600/30 to-transparent group-hover:via-blue-500/30 transition-all"></div>
+      </div>
+    </div>
+
+  </div><!-- end dash-tab-servers -->
+
+  <!-- TAB: PROFILE -->
+  <div id="dash-tab-profile" class="hidden tab-fade-in">
+    <div class="bg-[#141d2e] rounded-2xl border border-slate-700/50 shadow-lg p-5 mb-4">
+      <h2 class="text-sm font-black mb-4 border-b border-slate-700/50 pb-3 flex items-center gap-2 text-slate-300 uppercase tracking-wider">
+        <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        Profil Akun
+      </h2>
+      <div class="flex items-center gap-4 mb-5 p-3.5 bg-slate-800/50 rounded-xl border border-slate-700/50">
+        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white font-black text-lg shrink-0 shadow-lg shadow-blue-900/40" id="profile-avatar-letter">?</div>
+        <div>
+          <div id="profile-username-display" class="text-white font-black text-base">-</div>
+          <div id="profile-email-display" class="text-slate-400 text-xs mt-0.5">-</div>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="block text-[10px] font-black text-slate-500 mb-1.5 uppercase tracking-wider">Username</label>
+        <div id="profile-username-box" class="w-full bg-slate-900/60 p-3 rounded-xl border border-slate-700/60 text-slate-300 font-mono text-sm cursor-default select-all">-</div>
+      </div>
+      <div>
+        <label class="block text-[10px] font-black text-slate-500 mb-1.5 uppercase tracking-wider">Email</label>
+        <div id="profile-email-box" class="w-full bg-slate-900/60 p-3 rounded-xl border border-slate-700/60 text-slate-300 font-mono text-sm cursor-default select-all">-</div>
+      </div>
+    </div>
+
+    <div class="bg-[#141d2e] rounded-2xl border border-slate-700/50 shadow-lg p-5 mb-4">
+      <h2 class="text-sm font-black mb-4 border-b border-slate-700/50 pb-3 flex items-center gap-2 text-slate-300 uppercase tracking-wider">
+        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+        Ganti Password
+      </h2>
+      <div class="mb-3">
+        <label class="block text-[10px] font-black text-slate-500 mb-1.5 uppercase tracking-wider">Password Lama</label>
+        <input type="password" id="old-password" placeholder="••••••••" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+      </div>
+      <div class="mb-3">
+        <label class="block text-[10px] font-black text-slate-500 mb-1.5 uppercase tracking-wider">Password Baru</label>
+        <input type="password" id="new-password" placeholder="••••••••" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+      </div>
+      <div class="mb-5">
+        <label class="block text-[10px] font-black text-slate-500 mb-1.5 uppercase tracking-wider">Konfirmasi Password Baru</label>
+        <input type="password" id="confirm-password" placeholder="••••••••" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+      </div>
+      <button onclick="changePassword()" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-[0.98] py-3 rounded-xl font-black text-sm shadow transition text-white">SIMPAN PASSWORD</button>
+    </div>
+
+    <div class="bg-[#141d2e] rounded-2xl border border-slate-700/50 shadow-lg p-5">
+      <h2 class="text-sm font-black mb-3 border-b border-slate-700/50 pb-3 flex items-center gap-2 text-slate-300 uppercase tracking-wider">
+        <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        Danger Zone
+      </h2>
+      <p class="text-slate-400 text-xs mb-4">Area berbahaya. Harap berhati-hati.</p>
+      <div class="border border-red-900/40 bg-red-900/10 rounded-xl p-4">
+        <h3 class="text-red-400 font-bold text-sm mb-1.5 flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          Hapus Akun
+        </h3>
+        <p class="text-xs text-slate-400 mb-4">Semua server, file, dan data akan <b class="text-red-400">dihapus permanen</b> dan tidak bisa dikembalikan.</p>
+        <button onclick="deleteAccountDashboard()" class="w-full bg-red-600 hover:bg-red-500 active:scale-[0.98] py-2.5 px-4 rounded-xl font-bold text-sm shadow transition text-white">HAPUS AKUN PERMANEN</button>
+      </div>
+    </div>
+  </div><!-- end dash-tab-profile -->
+
+</div><!-- end max-w -->
+
+<script>
+(function(){
+ var t = localStorage.getItem('dashTab');
+ if (t === 'profile') {
+  document.getElementById('dash-tab-servers').classList.add('hidden');
+  document.getElementById('dash-tab-profile').classList.remove('hidden');
+  const btnS = document.getElementById('tab-btn-servers');
+  const btnP = document.getElementById('tab-btn-profile');
+  btnS.className = 'flex-1 py-2 text-sm font-bold rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center justify-center gap-2';
+  btnP.className = 'flex-1 py-2 text-sm font-bold rounded-lg bg-blue-600 text-white transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-900/30';
+  document.getElementById('normal-action-btns').classList.add('hidden');
+ }
+})();
+</script>
+
+<!-- MODALS -->
+<div id="createServerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 tab-fade-in backdrop-blur-sm">
+  <div class="bg-[#1a2540] w-full max-w-sm p-6 rounded-2xl border border-slate-700/60 shadow-2xl relative">
+    <button onclick="document.getElementById('createServerModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-500 hover:text-white font-black text-xl transition">✕</button>
+    <h3 class="text-lg font-black text-white mb-5 flex items-center gap-2">
+      <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+      Buat Server Baru
+    </h3>
+    <div class="mb-5">
+      <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Nama Server</label>
+      <input type="text" id="newServerName" placeholder="Contoh: Survival_MC" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+      <p class="text-[11px] text-slate-500 mt-2">Huruf, angka, strip (-), underscore (_)</p>
+    </div>
+    <div class="flex gap-3">
+      <button onclick="document.getElementById('createServerModal').classList.add('hidden')" class="flex-1 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white py-3 rounded-xl font-bold text-sm transition">Batal</button>
+      <button onclick="executeCreateServer()" class="flex-1 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white py-3 rounded-xl font-bold text-sm transition shadow-lg shadow-blue-500/20">Buat</button>
+    </div>
+  </div>
+</div>
+
+<div id="deleteServerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 tab-fade-in backdrop-blur-sm">
+  <div class="bg-[#1a2540] w-full max-w-sm p-6 rounded-2xl border border-red-500/40 shadow-[0_0_40px_rgba(220,38,38,0.15)] text-center relative">
+    <span class="text-4xl mb-3 block">🗑️</span>
+    <h3 class="text-xl font-black text-red-400 mb-2">Hapus Server?</h3>
+    <p class="text-slate-300 text-sm mb-3">Server yang akan dihapus:</p>
+    <div id="deleteServerNameDisplay" class="text-white font-mono bg-slate-900 p-3 rounded-xl border border-slate-700/60 mb-3 max-h-32 overflow-y-auto text-sm text-left"></div>
+    <p class="text-red-400 text-xs font-bold mb-5 bg-red-500/10 p-2 rounded-xl border border-red-500/20">Tindakan ini permanen. Seluruh file akan dihapus!</p>
+    <div class="flex gap-3">
+      <button onclick="document.getElementById('deleteServerModal').classList.add('hidden')" class="flex-1 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white py-3 rounded-xl font-bold text-sm transition">Batal</button>
+      <button onclick="executeDeleteServer()" class="flex-1 bg-red-600 hover:bg-red-500 active:scale-95 text-white py-3 rounded-xl font-bold text-sm transition shadow-lg shadow-red-500/20">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<div id="deleteAccountModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div class="bg-[#1a2540] w-full max-w-sm rounded-2xl border border-red-500/40 shadow-2xl overflow-hidden">
+    <div class="px-6 pt-6 pb-5">
+      <div class="flex flex-col items-center text-center gap-2 mb-5">
+        <div class="w-14 h-14 rounded-2xl bg-red-500/15 border border-red-500/40 flex items-center justify-center text-2xl">🗑️</div>
+        <div>
+          <h3 class="text-white font-black text-lg">Hapus Akun Permanen?</h3>
+          <p class="text-slate-400 text-xs mt-1">Tindakan ini <b class="text-red-400">tidak bisa dibatalkan</b></p>
+        </div>
+      </div>
+      <div class="bg-red-500/10 border border-red-500/30 rounded-xl px-4 py-3 mb-5 text-sm text-red-300 text-center">
+        Semua server, file, dan data game kamu akan <b>musnah selamanya</b>.
+      </div>
+      <div class="flex gap-3">
+        <button onclick="closeDeleteAccountModal()" class="flex-1 bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-200 font-bold py-3 rounded-xl transition text-sm">Batal</button>
+        <button onclick="confirmDeleteAccount()" class="flex-1 bg-red-600 hover:bg-red-500 active:scale-95 text-white font-bold py-3 rounded-xl transition text-sm">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="fixed top-4 right-4 z-[100] space-y-1.5 w-72"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+let serverCards = {};
+let serverStatsCache = {};
+let isDeleteMode = false;
+let selectedServersForDelete = new Set();
+let serverOnlineStatus = {};
+let serverStartTimes = {};
+
+const formatMBToPtero = (mb) => { if (!mb || mb === 0) return '0MiB'; if (mb >= 1024) return parseFloat((mb / 1024).toFixed(2)) + 'GiB'; return parseFloat(mb.toFixed(2)) + 'MiB'; };
+const formatBytes = (bytes) => { if (!+bytes) return '0B'; const k = 1024, sizes = ['B', 'KB', 'MB', 'GB', 'TB'], i = Math.floor(Math.log(bytes) / Math.log(k)); return `${parseFloat((bytes / Math.pow(k, i)).toFixed(2))}${sizes[i]}`; };
+const formatLimitMB = (mb) => { if (!mb) return '?'; if (mb >= 1024) return parseFloat((mb / 1024).toFixed(2)) + 'GiB'; return mb + 'MiB'; };
+let serverLimits = {};
+
+const STATUS_CLS = {
+ offline: 'text-[9px] font-black px-2 py-1 rounded-lg border bg-slate-700/60 text-slate-400 border-slate-600/50 uppercase tracking-widest whitespace-nowrap flex-shrink-0',
+ starting: 'text-[9px] font-black px-2 py-1 rounded-lg border bg-yellow-500/20 text-yellow-400 border-yellow-500/40 uppercase tracking-widest whitespace-nowrap flex-shrink-0',
+ online: 'text-[9px] font-black px-2 py-1 rounded-lg border bg-green-500/20 text-green-400 border-green-500/40 uppercase tracking-widest whitespace-nowrap flex-shrink-0',
+ installing: 'text-[9px] font-black px-2 py-1 rounded-lg border bg-blue-500/20 text-blue-400 border-blue-500/40 uppercase tracking-widest whitespace-nowrap flex-shrink-0 animate-pulse',
+};
+const STATUS_LINE_CLS = {
+ offline: "absolute left-0 top-0 bottom-0 w-1 bg-slate-600 transition-all duration-500",
+ installing: "absolute left-0 top-0 bottom-0 w-1 bg-blue-500 shadow-[0_0_12px_rgba(59,130,246,0.5)] transition-all duration-500",
+};
+const ICON_BG_CLS = {
+ offline: "w-10 h-10 bg-slate-800 rounded-xl flex items-center justify-center text-slate-400 border border-slate-700 flex-shrink-0 transition-all shadow-inner",
+ installing: "w-10 h-10 bg-blue-500/20 rounded-xl flex items-center justify-center text-blue-400 border border-blue-500/30 flex-shrink-0 transition-all shadow-inner",
+};
+
+function showToast(message, type = 'success') {
+ const container = document.getElementById('toast-container');
+ if (!container) return;
+ if (container.children.length >= 3) container.removeChild(container.lastChild);
+ let cleanMsg = message.replace(/^[^\x20-\x7E\xA0-\uD7FF\uE000-\uFFFD]+\s*/u, '').trim();
+ const isSuccess = type === 'success', isWarning = type === 'warning';
+ const borderColor = isSuccess ? 'border-green-500/40' : isWarning ? 'border-yellow-500/40' : 'border-red-500/40';
+ const iconBg = isSuccess ? 'bg-green-500/20 text-green-400' : isWarning ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400';
+ const barColor = isSuccess ? 'bg-green-500' : isWarning ? 'bg-yellow-500' : 'bg-red-500';
+ const icon = isSuccess ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>';
+ const toast = document.createElement('div');
+ toast.className = `relative bg-[#1e293b] border ${borderColor} text-white px-3 py-2.5 rounded-xl flex items-center gap-2.5 shadow-2xl shadow-black/40 backdrop-blur-sm overflow-hidden`;
+ toast.style.cssText = 'animation:toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1);';
+ toast.innerHTML = `<div class="w-6 h-6 rounded-full ${iconBg} flex items-center justify-center font-black text-sm flex-shrink-0">${icon}</div><span class="text-[12px] font-semibold leading-snug flex-1">${cleanMsg}</span><button class="text-slate-500 hover:text-white transition text-base leading-none flex-shrink-0 ml-0.5">×</button><div class="absolute bottom-0 left-0 h-[2px] ${barColor} toast-bar rounded-full" style="width:100%;transition:width 4s linear;"></div>`;
+ container.insertBefore(toast, container.firstChild);
+ requestAnimationFrame(() => { requestAnimationFrame(() => { const bar = toast.querySelector('.toast-bar'); if (bar) bar.style.width = '0%'; }); });
+ const autoRemove = setTimeout(() => { toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); }, 4200);
+ toast.querySelector('button').addEventListener('click', () => { clearTimeout(autoRemove); toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); });
+}
+
+function toggleDeleteMode() {
+ isDeleteMode = !isDeleteMode; selectedServersForDelete.clear();
+ document.getElementById('normal-action-btns').classList.toggle('hidden');
+ document.getElementById('delete-action-btns').classList.toggle('hidden');
+ updateBulkDeleteBtn();
+ Object.values(serverCards).forEach(card => {
+  const cbContainer = card.querySelector('.delete-checkbox-container');
+  const cb = card.querySelector('input[type="checkbox"]');
+  if (isDeleteMode) { cbContainer.classList.remove('hidden'); cb.checked = false; card.classList.add('hover:border-red-500/50'); card.classList.remove('card-glow'); }
+  else { cbContainer.classList.add('hidden'); card.classList.remove('border-red-500/50', 'bg-red-900/10'); card.classList.add('card-glow'); }
+ });
+}
+
+function toggleServerSelection(name, card) {
+ const cb = card.querySelector('input[type="checkbox"]');
+ if (selectedServersForDelete.has(name)) { selectedServersForDelete.delete(name); card.classList.remove('border-red-500/50', 'bg-red-900/10'); cb.checked = false; }
+ else { selectedServersForDelete.add(name); card.classList.add('border-red-500/50', 'bg-red-900/10'); cb.checked = true; }
+ updateBulkDeleteBtn();
+}
+
+function updateBulkDeleteBtn() {
+ const btn = document.getElementById('btn-confirm-bulk');
+ btn.innerText = ` Hapus (${selectedServersForDelete.size})`;
+ btn.disabled = selectedServersForDelete.size === 0;
+}
+
+function confirmBulkDelete() {
+ if (selectedServersForDelete.size === 0) return;
+ const listNames = Array.from(selectedServersForDelete).map(n => `• ${n}`).join('<br>');
+ document.getElementById('deleteServerNameDisplay').innerHTML = listNames;
+ document.getElementById('deleteServerModal').classList.remove('hidden');
+}
+
+async function executeDeleteServer() {
+ document.getElementById('deleteServerModal').classList.add('hidden');
+ const servers = Array.from(selectedServersForDelete);
+ for (const name of servers) { try { await fetch('/api/delete-server', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName: name }) }); } catch (e) {} }
+ showToast('Server berhasil diproses!'); toggleDeleteMode(); fetchServersList();
+}
+
+async function selectServerAction(serverName) {
+ if (isDeleteMode) { toggleServerSelection(serverName, serverCards[serverName]); return; }
+ try {
+  const res = await fetch('/api/select-server', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName }) });
+  if (res.ok) { const data = await res.json(); window.location.href = data.id ? ('/server/' + data.id + '/console') : '/panel'; }
+ } catch (e) {}
+}
+
+const valCls = 'font-mono text-[12px] md:text-[14px] font-bold w-full text-center';
+
+async function fetchServersList() {
+ try {
+  document.getElementById('loading-indicator').classList.remove('hidden');
+  const listContainer = document.getElementById('server-list');
+  const template = document.getElementById('server-card-template');
+  Array.from(listContainer.children).forEach(child => { if (child.id !== 'loading-indicator' && child.id !== 'server-card-template') child.remove(); });
+  serverCards = {};
+  const res = await fetch('/api/servers-list?t=' + Date.now());
+  if (res.status === 401) return window.location.href = "/";
+  const servers = await res.json();
+  document.getElementById('loading-indicator').classList.add('hidden');
+  if (servers.length === 0) {
+   listContainer.innerHTML += `<div class="text-center py-16 border-2 border-dashed border-slate-700/40 rounded-2xl bg-slate-800/10"><p class="text-slate-400 font-bold text-base mb-2">Belum ada server</p><p class="text-slate-500 text-sm">Tap tombol + di atas untuk buat server baru</p></div>`;
+   return;
+  }
+  servers.forEach(srv => {
+   if (srv.srvLimits) serverLimits[srv.name] = srv.srvLimits;
+   const clone = template.cloneNode(true);
+   clone.id = `card-${srv.name}`;
+   clone.classList.remove('hidden');
+   clone.querySelector('#server-name').innerText = srv.name;
+   const diskVal = formatBytes(srv.diskUsed);
+   const cached = serverStatsCache[srv.name];
+   const statusEl = clone.querySelector('#val-status');
+   if (cached && cached.online) {
+    clone.querySelector('#status-line').className = "absolute left-0 top-0 bottom-0 w-1 bg-[#10b981] shadow-[0_0_12px_rgba(16,185,129,0.5)] transition-all duration-500";
+    clone.querySelector('.icon-bg-container').className = "w-10 h-10 bg-green-600/20 rounded-xl flex items-center justify-center text-green-400 border border-green-500/30 flex-shrink-0 transition-all shadow-inner";
+    clone.querySelector('#val-cpu').className = valCls + ' text-slate-400'; clone.querySelector('#val-cpu').innerText = cached.cpu;
+    clone.querySelector('#val-ram').className = valCls + ' text-slate-400'; clone.querySelector('#val-ram').innerText = cached.ram;
+    clone.querySelector('#val-disk').className = valCls + ' text-slate-400'; clone.querySelector('#val-disk').innerText = cached.disk;
+    if (statusEl) { statusEl.className = STATUS_CLS.online; statusEl.innerText = 'Online'; }
+   } else {
+    clone.querySelector('#val-cpu').className = valCls + ' text-slate-500'; clone.querySelector('#val-cpu').innerText = '0.00%';
+    clone.querySelector('#val-ram').className = valCls + ' text-slate-500'; clone.querySelector('#val-ram').innerText = '0MiB';
+    clone.querySelector('#val-disk').className = valCls + ' text-slate-500'; clone.querySelector('#val-disk').innerText = diskVal;
+    if (srv.isInstalling) {
+     clone.querySelector('#status-line').className = STATUS_LINE_CLS.installing;
+     clone.querySelector('.icon-bg-container').className = ICON_BG_CLS.installing;
+     if (statusEl) { statusEl.className = STATUS_CLS.installing; statusEl.innerText = 'Installing...'; }
+    } else if (statusEl) { statusEl.className = STATUS_CLS.offline; statusEl.innerText = 'Offline'; }
+   }
+   clone.onclick = () => selectServerAction(srv.name);
+   listContainer.appendChild(clone);
+   serverCards[srv.name] = clone;
+   if (srv.installId) {
+    let dismissed = false;
+    try { dismissed = localStorage.getItem(termDismissKey(srv.name, srv.installId)) === '1'; } catch (e) {}
+    installTerms[srv.name] = { id: srv.installId, lines: srv.installLog || [], progress: srv.installProgress || null, finished: !!srv.installFinished, error: !!srv.installError, dismissed };
+   }
+   if (installTerms[srv.name]) renderTerm(srv.name);
+  });
+ } catch (err) { document.getElementById('loading-indicator').classList.add('hidden'); }
+}
+
+function showCreateServerModal() {
+ document.getElementById('newServerName').value = '';
+ document.getElementById('createServerModal').classList.remove('hidden');
+ document.getElementById('newServerName').focus();
+}
+
+async function executeCreateServer() {
+ const name = document.getElementById('newServerName').value.trim();
+ if (!name || !/^[a-zA-Z0-9_-]+$/.test(name)) return showToast('Nama tidak valid!', 'error');
+ document.getElementById('createServerModal').classList.add('hidden');
+ try {
+  const res = await fetch('/api/create-server', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName: name }) });
+  if (res.ok) { showToast('Server berhasil dibuat!'); fetchServersList(); }
+  else { const data = await res.json().catch(() => ({})); showToast(data.error || 'Gagal membuat server', 'error'); }
+ } catch (e) { showToast('Error jaringan', 'error'); }
+}
+
+fetchServersList();
+
+(async () => {
+ try {
+  const res = await fetch('/api/whoami');
+  if (res.ok) {
+   const data = await res.json();
+   if (data.isAdmin) { document.getElementById('admin-btn').classList.remove('hidden'); }
+   const uname = data.username || '-', email = data.email || '-';
+   const letter = uname.charAt(0).toUpperCase();
+   const el = (id) => document.getElementById(id);
+   if (el('profile-avatar-letter')) el('profile-avatar-letter').innerText = letter;
+   if (el('profile-username-display')) el('profile-username-display').innerText = uname;
+   if (el('profile-email-display')) el('profile-email-display').innerText = email;
+   if (el('profile-username-box')) el('profile-username-box').innerText = uname;
+   if (el('profile-email-box')) el('profile-email-box').innerText = email;
+  }
+ } catch(e) {}
+})();
+
+function switchDashTab(tab) {
+ const isServers = tab === 'servers';
+ localStorage.setItem('dashTab', tab);
+ document.getElementById('dash-tab-servers').classList.toggle('hidden', !isServers);
+ document.getElementById('dash-tab-profile').classList.toggle('hidden', isServers);
+ const btnS = document.getElementById('tab-btn-servers');
+ const btnP = document.getElementById('tab-btn-profile');
+ const active = 'flex-1 py-2 text-sm font-bold rounded-lg bg-blue-600 text-white transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-900/30';
+ const inactive = 'flex-1 py-2 text-sm font-bold rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center justify-center gap-2';
+ btnS.className = isServers ? active : inactive;
+ btnP.className = !isServers ? active : inactive;
+ document.getElementById('normal-action-btns').classList.toggle('hidden', !isServers);
+}
+
+async function changePassword() {
+ const oldPass = document.getElementById('old-password').value.trim();
+ const newPass = document.getElementById('new-password').value.trim();
+ const confirmPass = document.getElementById('confirm-password').value.trim();
+ if (!oldPass || !newPass || !confirmPass) return showToast('Semua kolom wajib diisi!', 'error');
+ if (newPass !== confirmPass) return showToast('Password baru tidak cocok!', 'error');
+ if (newPass.length < 6) return showToast('Password baru minimal 6 karakter!', 'error');
+ try {
+  const res = await fetch('/api/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass }) });
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) { showToast('Password berhasil diubah!'); document.getElementById('old-password').value = ''; document.getElementById('new-password').value = ''; document.getElementById('confirm-password').value = ''; }
+  else { showToast(data.error || 'Gagal mengubah password', 'error'); }
+ } catch(e) { showToast('Koneksi Error', 'error'); }
+}
+
+function deleteAccountDashboard() { const m = document.getElementById('deleteAccountModal'); if (m) m.classList.remove('hidden'); }
+function closeDeleteAccountModal() { const m = document.getElementById('deleteAccountModal'); if (m) m.classList.add('hidden'); }
+async function confirmDeleteAccount() {
+ closeDeleteAccountModal();
+ try { const res = await fetch('/api/delete-account', { method: 'POST' }); if (res.ok) { window.location.href = '/'; } else { showToast('Gagal menghapus akun', 'error'); } }
+ catch(e) { showToast('Koneksi Error', 'error'); }
+}
+
+// ===== Mini terminal Reinstall (per kartu server) =====
+// Muncul otomatis saat Reinstall Server berjalan. Kalau selesai tanpa error, hilang sendiri
+// setelah beberapa detik. Kalau ada error, tetap tampil sampai ditutup (tombol X).
+const installTerms = {};
+const TERM_MAX_LINES = 300;
+function ansiToHtml(input) {
+ const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+ let s = String(input).replace(/\x1b\[[0-9;?]*[A-Za-ln-z]/g, '').replace(/\r(?!\n)/g, '');
+ const re = /\x1b\[([0-9;]*)m/g;
+ const NAMED = { 31: '#f87171', 32: '#4ade80', 33: '#facc15', 34: '#60a5fa', 35: '#c084fc', 36: '#22d3ee', 37: '#e2e8f0', 90: '#64748b' };
+ let color = null, bold = false, out = '', last = 0, m;
+ const span = (txt) => {
+  if (!txt) return '';
+  if (!color && !bold) return esc(txt);
+  return '<span style="' + (color ? 'color:' + color + ';' : '') + (bold ? 'font-weight:800;' : '') + '">' + esc(txt) + '</span>';
+ };
+ while ((m = re.exec(s)) !== null) {
+  out += span(s.slice(last, m.index)); last = re.lastIndex;
+  const codes = m[1] === '' ? [0] : m[1].split(';').map(Number);
+  for (let i = 0; i < codes.length; i++) {
+   const c = codes[i];
+   if (c === 0) { color = null; bold = false; }
+   else if (c === 1) bold = true;
+   else if (c === 22) bold = false;
+   else if (c === 39) color = null;
+   else if (NAMED[c]) color = NAMED[c];
+   else if (c === 38 && codes[i + 1] === 2) { color = 'rgb(' + (codes[i + 2] | 0) + ',' + (codes[i + 3] | 0) + ',' + (codes[i + 4] | 0) + ')'; i += 4; }
+   else if (c === 38 && codes[i + 1] === 5) { i += 2; }
+  }
+ }
+ out += span(s.slice(last));
+ return out;
+}
+function setProg(el, text) {
+ const p = el.querySelector('.it-prog');
+ if (p) { p.textContent = text || ''; p.style.color = '#93c5fd'; }
+ let bar = el.querySelector('.it-bar');
+ if (!bar) {
+  bar = document.createElement('div');
+  bar.className = 'it-bar';
+  bar.style.cssText = 'height:3px;background:rgba(51,65,85,.6);display:none';
+  bar.innerHTML = '<div class="it-barfill" style="height:100%;width:0%;background:linear-gradient(90deg,#2563eb,#60a5fa);transition:width .4s ease"></div>';
+  el.appendChild(bar);
+ }
+ const m = /\((\d{1,3})%\)/.exec(text || '');
+ if (m) { bar.style.display = 'block'; bar.firstChild.style.width = Math.min(100, parseInt(m[1], 10)) + '%'; }
+ else bar.style.display = 'none';
+}
+function termDismissKey(name, id) { return 'instdis:' + name + ':' + id; }
+function removeTermEl(name) {
+ const card = serverCards[name];
+ const el = card && card.querySelector('.install-term');
+ if (el) el.remove();
+}
+function dismissTerm(name) {
+ const t = installTerms[name];
+ if (t) { t.dismissed = true; try { localStorage.setItem(termDismissKey(name, t.id), '1'); } catch (e) {} }
+ removeTermEl(name);
+}
+function updateTermHeader(name) {
+ const t = installTerms[name];
+ const card = serverCards[name];
+ const el = card && card.querySelector('.install-term');
+ if (!t || !el) return;
+ const dot = el.querySelector('.it-dot'), txt = el.querySelector('.it-title-text'), title = el.querySelector('.it-title'), close = el.querySelector('.it-close');
+ let c = 'text-blue-400', d = 'bg-blue-400 animate-pulse', label = 'Reinstall log - berjalan';
+ if (t.finished && t.error) { c = 'text-red-400'; d = 'bg-red-400'; label = 'Reinstall selesai - ada error'; }
+ else if (!t.finished && t.error) { c = 'text-red-400'; d = 'bg-red-400 animate-pulse'; label = 'Reinstall berjalan - ada error'; }
+ else if (t.finished) { c = 'text-green-400'; d = 'bg-green-400'; label = 'Reinstall selesai'; }
+ title.className = 'it-title text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5 ' + c;
+ dot.className = 'it-dot w-1.5 h-1.5 rounded-full ' + d;
+ txt.textContent = label;
+ close.classList.toggle('hidden', !t.finished);
+}
+function termEl(name, create) {
+ const card = serverCards[name];
+ if (!card) return null;
+ let el = card.querySelector('.install-term');
+ if (!el && create) {
+  el = document.createElement('div');
+  el.className = 'install-term rounded-xl border border-slate-700/60 bg-[#0a0f1a] overflow-hidden cursor-default';
+  el.innerHTML = '<div class="flex items-center justify-between px-3 py-1.5 border-b border-slate-700/50 bg-slate-900/60">' +
+   '<span class="it-title text-[9px] font-black uppercase tracking-widest text-blue-400 flex items-center gap-1.5"><span class="it-dot w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span><span class="it-title-text">Reinstall log</span></span>' +
+   '<button type="button" class="it-close hidden text-slate-500 hover:text-slate-200 text-[12px] font-black leading-none px-1.5 py-0.5" aria-label="Tutup log">&#10005;</button></div>' +
+   '<pre class="it-body select-text font-mono text-[10px] leading-[1.5] text-slate-300 px-3 py-2 m-0 max-h-40 overflow-y-auto whitespace-pre-wrap break-words"><span class="it-lines"></span><span class="it-prog" style="color:#22d3ee"></span></pre>';
+  el.addEventListener('click', (e) => e.stopPropagation());
+  el.querySelector('.it-close').addEventListener('click', (e) => { e.stopPropagation(); dismissTerm(name); });
+  const wrap = card.querySelector('div.flex-col.gap-3');
+  (wrap || card).appendChild(el);
+ }
+ return el;
+}
+function renderTerm(name) {
+ const t = installTerms[name];
+ if (!t || t.dismissed) { removeTermEl(name); return; }
+ const el = termEl(name, true);
+ if (!el) return;
+ el.querySelector('.it-lines').innerHTML = t.lines.map((l) => '<span>' + ansiToHtml(l) + '</span>').join('');
+ setProg(el, t.progress);
+ updateTermHeader(name);
+ const body = el.querySelector('.it-body');
+ body.scrollTop = body.scrollHeight;
+}
+function getTerm(name, id) {
+ let t = installTerms[name];
+ if (!t || (id && t.id !== id)) {
+  t = installTerms[name] = { id: id || Date.now(), lines: [], progress: null, finished: false, error: false, dismissed: false };
+ }
+ return t;
+}
+socket.on('dashboard_install_start', (d) => {
+ installTerms[d.serverName] = { id: d.installId, lines: [], progress: null, finished: false, error: false, dismissed: false };
+ renderTerm(d.serverName);
+});
+socket.on('dashboard_install_log', (d) => {
+ const t = getTerm(d.serverName, d.installId);
+ if (t.dismissed) return;
+ if (d.line != null) {
+  t.lines.push(d.line);
+  while (t.lines.length > TERM_MAX_LINES) t.lines.shift();
+  if (/\x1b\[31m/.test(d.line)) t.error = true;
+  t.progress = null;
+ }
+ if (d.progress != null) t.progress = d.progress;
+ const el = termEl(d.serverName, false);
+ if (!el) { renderTerm(d.serverName); return; }
+ const body = el.querySelector('.it-body');
+ const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 24;
+ if (d.line != null) {
+  el.querySelector('.it-lines').insertAdjacentHTML('beforeend', '<span>' + ansiToHtml(d.line) + '</span>');
+  const kids = el.querySelector('.it-lines').children;
+  while (kids.length > TERM_MAX_LINES) kids[0].remove();
+ }
+ setProg(el, t.progress);
+ updateTermHeader(d.serverName);
+ if (atBottom) body.scrollTop = body.scrollHeight;
+});
+socket.on('dashboard_install_done', (d) => {
+ const t = getTerm(d.serverName, d.installId);
+ t.finished = true; t.error = !!d.error; t.progress = null;
+ if (!termEl(d.serverName, false) && !t.dismissed) renderTerm(d.serverName);
+ updateTermHeader(d.serverName);
+ const prog = termEl(d.serverName, false);
+ if (prog) setProg(prog, '');
+ if (!t.error) {
+  const id = t.id;
+  setTimeout(() => { const cur = installTerms[d.serverName]; if (cur && cur.id === id && cur.finished && !cur.error) removeTermEl(d.serverName); }, 8000);
+ }
+});
+
+function _applyStats(data) {
+ const isOnline = !!data.isOnline;
+ const cpuNumber = Number(data.cpu);
+ const cpuVal = (Number.isFinite(cpuNumber) ? cpuNumber : 0).toFixed(2) + '%';
+ const ramVal = formatMBToPtero(data.ramMB);
+ const card = serverCards[data.serverName];
+ if (card && card.isConnected) {
+  // Elemen kartu yang tidak tersedia tidak boleh memutus handler statistik live.
+  const setCardClass = (selector, className) => {
+   const el = card.querySelector(selector);
+   if (el) el.className = className;
+  };
+  const setCardText = (selector, value, className) => {
+   const el = card.querySelector(selector);
+   if (!el) return;
+   if (className) el.className = className;
+   el.textContent = value;
+  };
+  const statusLine = card.querySelector('#status-line');
+  const iconBg = card.querySelector('.icon-bg-container');
+  const statusEl = card.querySelector('#val-status');
+  if (isOnline) {
+   if (data.status === 'starting' || data.state === 'starting') {
+    if (statusLine) statusLine.className = "absolute left-0 top-0 bottom-0 w-1 bg-yellow-400 shadow-[0_0_12px_rgba(234,179,8,0.5)] transition-all duration-500";
+    if (iconBg) iconBg.className = "w-10 h-10 bg-yellow-500/20 rounded-xl flex items-center justify-center text-yellow-400 border border-yellow-500/30 flex-shrink-0 transition-all shadow-inner";
+    if (statusEl) { statusEl.className = STATUS_CLS.starting; statusEl.textContent = 'Starting...'; }
+   } else {
+    if (statusLine) statusLine.className = "absolute left-0 top-0 bottom-0 w-1 bg-[#10b981] shadow-[0_0_12px_rgba(16,185,129,0.5)] transition-all duration-500";
+    if (iconBg) iconBg.className = "w-10 h-10 bg-green-600/20 rounded-xl flex items-center justify-center text-green-400 border border-green-500/30 flex-shrink-0 transition-all shadow-inner";
+    if (statusEl) { statusEl.className = STATUS_CLS.online; statusEl.textContent = 'Online'; }
+   }
+   setCardText('#val-cpu', cpuVal, valCls + ' text-slate-400');
+   setCardText('#val-ram', ramVal, valCls + ' text-slate-400');
+   setCardClass('#val-disk', valCls + ' text-slate-400');
+  } else {
+   const isInstalling = data.status === 'installing';
+   if (statusLine) statusLine.className = isInstalling ? STATUS_LINE_CLS.installing : STATUS_LINE_CLS.offline;
+   if (iconBg) iconBg.className = isInstalling ? ICON_BG_CLS.installing : ICON_BG_CLS.offline;
+   if (statusEl) {
+    statusEl.className = isInstalling ? STATUS_CLS.installing : STATUS_CLS.offline;
+    statusEl.textContent = isInstalling ? 'Installing...' : 'Offline';
+   }
+   setCardText('#val-cpu', '0.00%', valCls + ' text-slate-500');
+   setCardText('#val-ram', '0MiB', valCls + ' text-slate-500');
+   setCardClass('#val-disk', valCls + ' text-slate-500');
+  }
+ }
+ const diskEl = serverCards[data.serverName] ? serverCards[data.serverName].querySelector('#val-disk') : null;
+ serverStatsCache[data.serverName] = { cpu: isOnline ? cpuVal : '0.00%', ram: isOnline ? ramVal : '0MiB', disk: diskEl ? diskEl.innerText : '0 B', online: isOnline };
+}
+socket.on('dashboard_stats', _applyStats);
+
+// ===== Angka CPU / RAM / Disk tetap hidup =====
+// 1) Disk: sebelumnya hanya diisi sekali saat halaman dimuat, jadi tidak pernah berubah. Sekarang disegarkan berkala.
+// 2) CPU / RAM / status: dikirim lewat soket. Kalau soket macet diam-diam (tidak ada data > 6 detik padahal ada server
+//    yang menyala), sambungan dibuat ulang otomatis. Juga disambung ulang saat layar kembali aktif.
+let _lastStatsAt = Date.now();
+const _dbg = { ev: 0, rest: 0, restLive: false, restErr: '', lastCpu: '-', lastRam: '-', tap: 0, on: false, tt: null };
+socket.on('dashboard_stats', (d) => { _lastStatsAt = Date.now(); _dbg.ev++; _dbg.lastCpu = d.cpu; _dbg.lastRam = Math.round((d.ramMB || 0) * 100) / 100; });
+socket.on('connect', () => { _lastStatsAt = Date.now(); });
+
+function _anyServerRunning() {
+ return Object.keys(serverCards).some(n => { const el = serverCards[n].querySelector('#val-status'); const t = el ? el.innerText : ''; return t === 'Online' || t === 'Starting...'; });
+}
+function _kickSocket() {
+ try { if (socket.connected) socket.disconnect(); socket.connect(); } catch (e) {}
+ _lastStatsAt = Date.now();
+}
+setInterval(() => {
+ if (document.hidden) return;
+ if (!socket.connected && !socket.active) { try { socket.connect(); } catch (e) {} return; }
+ if (Date.now() - _lastStatsAt > 6000 && _anyServerRunning()) _kickSocket();
+}, 3000);
+document.addEventListener('visibilitychange', () => {
+ if (document.hidden) return;
+ if (!socket.connected) { try { socket.connect(); } catch (e) {} }
+ else if (Date.now() - _lastStatsAt > 6000 && _anyServerRunning()) _kickSocket();
+ _pollDisk();
+});
+
+let _diskPolling = false;
+async function _pollDisk() {
+ if (_diskPolling || document.hidden || isDeleteMode) return;
+ _diskPolling = true;
+ try {
+  const res = await fetch('/api/servers-list?t=' + Date.now());
+  if (!res.ok) { _dbg.restErr = 'HTTP ' + res.status; return; }
+  const list = await res.json();
+  if (!Array.isArray(list)) return;
+  _dbg.rest++; _dbg.restLive = list.some(s => s.liveCpu !== undefined);
+  const socketStale = Date.now() - _lastStatsAt > 2500;
+  list.forEach(srv => {
+   const card = serverCards[srv.name];
+   if (!card) return;
+   const diskEl = card.querySelector('#val-disk');
+   if (diskEl) {
+    const v = formatBytes(srv.diskUsed);
+    if (diskEl.innerText !== v) diskEl.innerText = v;
+    if (serverStatsCache[srv.name]) serverStatsCache[srv.name].disk = v;
+   }
+   if (srv.srvLimits) serverLimits[srv.name] = srv.srvLimits;
+   // Cadangan CPU / RAM / status: dipakai hanya kalau soket sedang tidak mengirim data
+   if (socketStale && srv.liveCpu !== undefined) {
+    _applyStats({ serverName: srv.name, cpu: srv.liveCpu, ramMB: srv.liveRamMB, isOnline: !!srv.liveOnline,
+     status: srv.liveOnline ? (srv.liveStarting ? 'starting' : 'running') : (srv.liveInstalling ? 'installing' : 'offline') });
+   }
+  });
+ } catch (e) { _dbg.restErr = String((e && e.message) || e); } finally { _diskPolling = false; }
+}
+setInterval(_pollDisk, 3000);
+
+// ===== Diagnosa live (ketuk label "Panel V29" 5x untuk menampilkan / menyembunyikan) =====
+(function () {
+ let box = null;
+ function render() {
+  if (!_dbg.on) return;
+  if (!box) {
+   box = document.createElement('div');
+   box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:rgba(2,6,23,.94);border:1px solid #334155;border-radius:10px;padding:8px 10px;font:11px/1.5 monospace;color:#cbd5e1;white-space:pre-wrap;pointer-events:none';
+   document.body.appendChild(box);
+  }
+  const tr = (socket.io && socket.io.engine && socket.io.engine.transport && socket.io.engine.transport.name) || '-';
+  const age = ((Date.now() - _lastStatsAt) / 1000).toFixed(1);
+  box.textContent = 'DIAGNOSA LIVE\nsoket: ' + (socket.connected ? 'tersambung' : 'TERPUTUS') + ' (' + tr + ')\nevent masuk: ' + _dbg.ev + ' | terakhir ' + age + ' dtk lalu\nnilai soket: cpu ' + _dbg.lastCpu + ' | ram ' + _dbg.lastRam + '\nREST: ' + _dbg.rest + 'x | field live: ' + (_dbg.restLive ? 'ada' : 'TIDAK ADA') + (_dbg.restErr ? ' | err ' + _dbg.restErr : '');
+ }
+ setInterval(render, 500);
+ document.addEventListener('click', (e) => {
+  const p = e.target && e.target.closest ? e.target.closest('p') : null;
+  if (!p || !/panel v\d+/i.test(p.innerText || '')) return;
+  _dbg.tap++; clearTimeout(_dbg.tt); _dbg.tt = setTimeout(() => { _dbg.tap = 0; }, 1500);
+  if (_dbg.tap >= 5) { _dbg.tap = 0; _dbg.on = !_dbg.on; if (!_dbg.on && box) { box.remove(); box = null; } render(); }
+ });
+})();
+
+// Link download APK (raw GitHub). Isi dengan link file APK kamu, contoh:
+// https://raw.githubusercontent.com/USER/REPO/refs/heads/main/ManzPanel.apk
+const APK_URL = 'https://github.com/manz4vps/manz-panel-releases/releases/latest/download/Manz4Panel.apk';
+const installBtn = document.getElementById('pwa-install-btn');
+// Di dalam aplikasi APK, banner download tidak ditampilkan.
+try { if (window.parent !== window && window.parent.__M) { const apkBanner = document.getElementById('pwa-install-banner'); if (apkBanner) apkBanner.remove(); } } catch (e) {}
+if (installBtn) {
+ installBtn.addEventListener('click', () => {
+  if (!APK_URL) { showToast('Link download APK belum diisi.', 'error'); return; }
+  const a = document.createElement('a');
+  a.href = APK_URL; a.download = 'ManzPanel.apk'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+ });
+}
+
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }); }
+
+const _urlTab = new URLSearchParams(window.location.search).get('tab');
+if (_urlTab === 'profile') { switchDashTab('profile'); }
+</script>
+</body>
+</html>

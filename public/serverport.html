@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id" style="background-color:#0f172a">
+<head>
+  <meta charset="UTF-8">
+  <style>html,body{background-color:#0f172a !important;}</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="color-scheme" content="dark">
+  <title>Allocations — Manz4vps Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/panel-common.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { background: #0f172a; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; }
+
+    /* Topbar */
+    .adm-topbar {
+      background: rgba(6,9,15,0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(30,41,59,0.8);
+    }
+
+    /* Animations */
+    @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes toastIn  { from { opacity:0; transform:translateX(100%) scale(.9); } to { opacity:1; transform:translateX(0) scale(1); } }
+    @keyframes toastOut { from { opacity:1; transform:translateX(0) scale(1); } to { opacity:0; transform:translateX(100%) scale(.9); } }
+    @keyframes pulseLive { 0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.5);} 50%{box-shadow:0 0 0 5px rgba(52,211,153,0);} }
+    .live-dot { animation: pulseLive 2.2s ease-in-out infinite; }
+
+    /* Pterodactyl-style card */
+    .ptero-card {
+      background: #1a2234;
+      border: 1px solid rgba(51,65,85,0.6);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .ptero-card-header {
+      background: #1e2d45;
+      border-bottom: 1px solid rgba(51,65,85,0.6);
+      padding: 14px 20px;
+    }
+    .ptero-card-header h2 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #e2e8f0;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    /* Table */
+    .ptero-table { width: 100%; border-collapse: collapse; }
+    .ptero-table th {
+      background: #111827;
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      padding: 10px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(51,65,85,0.5);
+    }
+    .ptero-table td {
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(30,41,59,0.6);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    .ptero-table tr:last-child td { border-bottom: none; }
+    .ptero-table tbody tr { transition: background .12s; }
+    .ptero-table tbody tr:hover { background: rgba(255,255,255,0.025); }
+
+    /* Form fields */
+    .ptero-label { font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; display: block; }
+    .ptero-input {
+      width: 100%;
+      background: #111827;
+      border: 1px solid rgba(51,65,85,0.7);
+      color: #e2e8f0;
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 5px;
+      outline: none;
+      transition: border-color .15s;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .ptero-input::placeholder { color: #475569; }
+    .ptero-input:focus { border-color: #3b82f6; }
+    .ptero-hint { font-size: 11px; color: #475569; margin-top: 5px; line-height: 1.5; }
+
+    /* Tag box (Pterodactyl-style multi-chip input) */
+    .tag-box {
+      min-height: 40px;
+      background: #111827;
+      border: 1px solid rgba(51,65,85,0.7);
+      border-radius: 5px;
+      padding: 5px 8px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+      cursor: text;
+      transition: border-color .15s;
+    }
+    .tag-box:focus-within { border-color: #3b82f6; }
+    .tag-box input {
+      background: none; border: none; outline: none; color: #e2e8f0;
+      font-size: 13px; min-width: 42px; width: 76px !important;
+      max-width: 100%; flex: 0 1 76px; padding: 2px 4px;
+      font-family: monospace; box-sizing: border-box;
+    }
+    .tag-box input::placeholder { color: #475569; }
+
+    /* IP dan alias: beri ruang input yang cukup dan biarkan melebar
+       mengisi sisa baris; input port multi-tag tetap memakai ukuran ringkas. */
+    #ip-tag-box input,
+    #alias-tag-box input,
+    #port-tag-box input {
+      width: auto !important;
+      min-width: 140px;
+      max-width: 100%;
+      flex: 1 1 180px;
+      text-align: left;
+      direction: ltr;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+
+
+    /* IP chip (blue) — in tag-box input */
+    .ptero-ip-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(30,58,138,0.45); border: 1px solid rgba(59,130,246,0.4);
+      color: #93c5fd; font-family: monospace; font-size: 12px; font-weight: 700;
+      padding: 3px 8px 3px 10px; border-radius: 4px;
+    }
+    .ptero-ip-chip button { background: none; border: none; color: #60a5fa; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 1px; }
+    .ptero-ip-chip button:hover { color: #fff; }
+
+    /* Alias chip (amber ⚡) — in tag-box input and table */
+    .ptero-alias-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(120,53,15,0.4); border: 1px solid rgba(245,158,11,0.4);
+      color: #fcd34d; font-family: monospace; font-size: 12px; font-weight: 700;
+      padding: 3px 8px 3px 10px; border-radius: 4px;
+    }
+    .ptero-alias-chip button { background: none; border: none; color: #f59e0b; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 1px; }
+    .ptero-alias-chip button:hover { color: #fff; }
+    .ptero-alias-chip .bolt { font-size: 11px; }
+
+    /* IP chip in TABLE (no × button, just display) */
+    .tbl-ip-chip {
+      display: inline-flex; align-items: center;
+      background: rgba(30,58,138,0.35); border: 1px solid rgba(59,130,246,0.3);
+      color: #93c5fd; font-family: monospace; font-size: 12px; font-weight: 700;
+      padding: 3px 10px; border-radius: 4px; white-space: nowrap;
+    }
+
+    /* Alias chip in TABLE */
+    .tbl-alias-chip {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(120,53,15,0.35); border: 1px solid rgba(245,158,11,0.3);
+      color: #fcd34d; font-family: monospace; font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 4px; white-space: nowrap;
+    }
+
+    /* Port chip (blue) — multi-tag */
+    .ptero-port-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(30,58,138,0.45); border: 1px solid rgba(59,130,246,0.4);
+      color: #93c5fd; font-family: monospace; font-size: 12px; font-weight: 700;
+      padding: 3px 8px 3px 10px; border-radius: 4px;
+    }
+    .ptero-port-chip button { background: none; border: none; color: #60a5fa; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 1px; }
+    .ptero-port-chip button:hover { color: #fff; }
+
+    /* Stat bars */
+    .stat-card {
+      background: #1a2234;
+      border: 1px solid rgba(51,65,85,0.5);
+      border-radius: 6px;
+      padding: 14px 18px 16px;
+      position: relative; overflow: hidden;
+    }
+    .stat-card::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; }
+    .stat-blue::after  { background: linear-gradient(90deg,#2563eb,#60a5fa); }
+    .stat-green::after { background: linear-gradient(90deg,#059669,#34d399); }
+    .stat-amber::after { background: linear-gradient(90deg,#d97706,#fbbf24); }
+
+    /* Responsive layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 900px) {
+      .main-grid { grid-template-columns: 1fr 340px; align-items: start; }
+    }
+    @media (orientation: landscape) and (max-width: 1100px) {
+      .main-grid { grid-template-columns: 1fr 300px; align-items: start; }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    input:focus, select:focus { outline: none; }
+
+    /* Alias inline input di tabel — klik langsung edit, blur = auto-save */
+    .alias-inline-input {
+      background: #111827;
+      border: 1px solid rgba(51,65,85,0.7);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-family: monospace;
+      padding: 6px 12px;
+      border-radius: 5px;
+      outline: none;
+      transition: border-color .15s, background .15s;
+      width: 100%;
+      min-width: 70px;
+    }
+    .alias-inline-input::placeholder { color: #475569; }
+    .alias-inline-input:hover { border-color: rgba(59,130,246,0.5); }
+    .alias-inline-input:focus { border-color: #3b82f6; background: #0d1424; }
+
+    .adm-drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);z-index:60;opacity:0;pointer-events:none;transition:opacity .22s}
+    .adm-drawer{position:fixed;z-index:61;inset:0 auto 0 0;width:min(86vw,310px);background:#0b1220;border-right:1px solid rgba(51,65,85,.7);transform:translateX(-105%);transition:transform .24s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:18px 14px;box-shadow:20px 0 60px rgba(0,0,0,.35)}
+    body.drawer-open .adm-drawer{transform:translateX(0)} body.drawer-open .adm-drawer-backdrop{opacity:1;pointer-events:auto}
+    .adm-nav-link{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border-radius:11px;color:#94a3b8;font-size:12px;font-weight:750;text-align:left;transition:background .15s,color .15s}
+    .adm-nav-link:hover,.adm-nav-link.active{background:rgba(30,41,59,.75);color:#e2e8f0}
+    .adm-nav-link.active{box-shadow:inset 2px 0 #60a5fa}
+    .adm-nav-link svg{width:17px;height:17px;flex-shrink:0}
+  </style>
+</head>
+<body>
+
+<!-- ═══ TOPBAR ═══ -->
+<header class="adm-topbar sticky top-0 z-30">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button type="button" onclick="toggleAdminDrawer(true)" aria-label="Buka menu admin" class="w-9 h-9 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/60 text-slate-300 flex items-center justify-center flex-shrink-0 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="relative flex-shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.14 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/></svg>
+        </div>
+        <span class="live-dot absolute -top-0.5 -right-0.5 w-2 h-2 bg-emerald-400 rounded-full border border-[#06090f]"></span>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1 text-[10px] text-slate-600 font-semibold">
+          <span>Manz4vps</span>
+          <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+          <span class="text-red-400 font-bold">Admin</span>
+          <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+          <span class="text-amber-400 font-bold">Allocations</span>
+        </div>
+        <p class="text-[13px] font-black text-white leading-none">Kelola IP &amp; Port</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="loadAllocationsAdmin()" title="Refresh" class="w-8 h-8 rounded-lg bg-slate-800/60 hover:bg-slate-700 border border-slate-700/50 text-slate-400 hover:text-white flex items-center justify-center transition active:scale-95">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      </button>
+      <button onclick="window.location.href='/dashboard'" class="h-8 px-3 rounded-lg bg-slate-800/60 hover:bg-slate-700 border border-slate-700/50 text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Dashboard</button>
+    </div>
+  </div>
+</header>
+
+
+<div class="adm-drawer-backdrop" onclick="toggleAdminDrawer(false)"></div>
+<aside class="adm-drawer" id="admin-drawer" aria-label="Navigasi admin" aria-hidden="true">
+  <div class="flex items-center justify-between gap-3 px-2 pb-5 border-b border-slate-800/80">
+    <div><p class="text-[10px] uppercase tracking-[.2em] text-slate-500 font-black">Manz4VPS</p><p class="text-sm text-white font-black mt-1">Admin Navigation</p></div>
+    <button type="button" onclick="toggleAdminDrawer(false)" aria-label="Tutup menu" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white">×</button>
+  </div>
+  <p class="text-[9px] uppercase tracking-[.18em] text-slate-600 font-black px-3 mt-5 mb-2">Menu utama</p>
+  <nav class="space-y-1">
+    <a class="adm-nav-link" href="/admin/resourcevps"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" stroke-width="2"/><path stroke-width="2" stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>Resource VPS</a>
+    <a class="adm-nav-link" href="/admin/ringkasan"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2"/></svg>Ringkasan</a>
+    <a class="adm-nav-link" href="/admin/manajemenuser"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M10 11a4 4 0 100-8 4 4 0 000 8z"/></svg>Manajemen User</a>
+    <a class="adm-nav-link" href="/admin/pengaturan"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3"/></svg>Pengaturan</a>
+    <a class="adm-nav-link active" href="/admin/serverport"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8a15 15 0 0118 0M6 11a10 10 0 0112 0m-9 3a5 5 0 016 0m-3 4h.01"/></svg>Kelola IP &amp; Port</a>
+  </nav>
+  <div class="mt-auto p-3 rounded-xl bg-[#141d2e] border border-slate-800/70"><p class="text-[10px] text-slate-500">Panel administrasi</p><p class="text-xs text-slate-300 font-bold mt-1">Manz4VPS Management</p></div>
+</aside>
+
+<!-- ═══ PAGE ═══ -->
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+  <!-- Stats -->
+  <div class="grid grid-cols-3 gap-3">
+    <div class="stat-card stat-blue">
+      <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Total</p>
+      <p class="text-3xl font-black text-white tabular-nums leading-none" id="stat-total">—</p>
+    </div>
+    <div class="stat-card stat-green">
+      <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Kosong</p>
+      <p class="text-3xl font-black text-emerald-400 tabular-nums leading-none" id="stat-free">—</p>
+    </div>
+    <div class="stat-card stat-amber">
+      <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Dipakai</p>
+      <p class="text-3xl font-black text-amber-400 tabular-nums leading-none" id="stat-used">—</p>
+    </div>
+  </div>
+
+  <!-- Main 2-column grid -->
+  <div class="main-grid">
+
+    <!-- ── KIRI: Tabel Existing Allocations ── -->
+    <div class="ptero-card">
+      <div class="ptero-card-header flex items-center justify-between gap-3">
+        <h2>Existing Allocations</h2>
+        <span id="alloc-admin-summary" class="text-[10px] text-slate-500 font-semibold normal-case tracking-normal"></span>
+      </div>
+
+      <!-- Table: tampil di semua ukuran layar -->
+      <div class="overflow-x-auto">
+        <table class="ptero-table" style="table-layout:auto;width:100%;">
+
+          <thead>
+            <tr>
+              <th>
+                <div class="flex items-center gap-1.5">
+                  IP Address
+                  <button onclick="toggleDeleteMode()" id="btn-toggle-del"
+                    class="inline-flex items-center justify-center w-5 h-5 rounded bg-red-600 hover:bg-red-500 text-white transition active:scale-95 shadow flex-shrink-0"
+                    title="Toggle mode hapus">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14"/></svg>
+                  </button>
+                </div>
+              </th>
+              <th>IP Alias</th>
+              <th>Port</th>
+              <th>Assigned To</th>
+            </tr>
+          </thead>
+          <tbody id="alloc-admin-list-table">
+            <tr><td colspan="4" class="text-center text-slate-500 text-xs py-10">Memuat...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile card list (tersembunyi, tabel dipakai semua ukuran) -->
+      <div class="hidden" id="alloc-admin-list-mobile"></div>
+    </div>
+
+    <!-- ── KANAN: Assign New Allocations ── -->
+    <div class="ptero-card self-start">
+      <div class="ptero-card-header">
+        <h2>Assign New Allocations</h2>
+      </div>
+      <div class="p-5 space-y-4">
+
+        <!-- IP Address -->
+        <div>
+          <label class="ptero-label">IP Address</label>
+          <div class="tag-box" id="ip-tag-box" onclick="document.getElementById('alloc-add-ip').focus()">
+            <span id="ip-tag-display" class="hidden ptero-ip-chip">
+              <span id="ip-tag-text"></span>
+              <button type="button" onclick="clearIpTag(event)">×</button>
+            </span>
+            <input type="text" id="alloc-add-ip" placeholder="" onkeydown="handleIpKeydown(event)" oninput="handleIpInput(this)">
+          </div>
+          <p class="ptero-hint">Enter an IP address to assign ports to here.</p>
+        </div>
+
+        <!-- IP Alias -->
+        <div>
+          <label class="ptero-label">IP Alias</label>
+          <div class="tag-box" id="alias-tag-box" onclick="document.getElementById('alloc-add-alias').focus()">
+            <span id="alias-tag-display" class="hidden ptero-ip-chip">
+              <span id="alias-tag-text"></span>
+              <button type="button" onclick="clearAliasTag(event)">×</button>
+            </span>
+            <input type="text" id="alloc-add-alias" placeholder=""
+              onkeydown="handleAliasKeydown(event)" oninput="handleAliasInput(this)">
+          </div>
+          <p class="ptero-hint">If you would like to assign a default alias to these allocations enter it here.</p>
+        </div>
+
+        <!-- Ports (multi-tag) -->
+        <div>
+          <label class="ptero-label">Ports</label>
+          <div class="tag-box" id="port-tag-box" onclick="document.getElementById('alloc-add-range').focus()">
+            <span id="port-tags-container" style="display:contents"></span>
+            <input type="text" id="alloc-add-range" inputmode="text" autocomplete="off"
+              autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=""
+              onkeydown="handlePortKeydown(event)" oninput="handlePortInput(this)">
+          </div>
+          <p class="ptero-hint">Port valid: <strong class="text-slate-400">1–65535</strong>. Contoh: <code class="text-slate-400">25565</code> atau range <code class="text-slate-400">25500-25510</code>. Pisahkan dengan koma atau spasi.</p>
+        </div>
+
+        <button onclick="addAllocationRange()" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-black text-sm py-2.5 rounded-md transition shadow-lg shadow-emerald-600/20">
+          Submit
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /main-grid -->
+</div>
+
+<!-- ═══ MODAL: KONFIRMASI HAPUS SATU ═══ -->
+<div id="modal-del-one" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div class="bg-[#1a2234] w-full max-w-sm rounded-xl border border-red-500/40 shadow-2xl overflow-hidden fade-in">
+    <div class="px-6 pt-6 pb-5">
+      <div class="flex flex-col items-center text-center gap-3 mb-5">
+        <div class="w-12 h-12 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center">
+          <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </div>
+        <div>
+          <h3 class="text-white font-black text-base">Hapus Allocation?</h3>
+          <p class="text-slate-400 text-xs mt-1">Alokasi berikut akan dihapus dari pool:</p>
+          <p class="text-red-300 font-mono font-black text-sm mt-1.5" id="del-one-label">—</p>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="document.getElementById('modal-del-one').classList.add('hidden')"
+          class="flex-1 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white font-bold py-2.5 rounded-lg transition text-sm">Batal</button>
+        <button onclick="executeDeleteOne()"
+          class="flex-1 bg-red-600 hover:bg-red-500 active:scale-95 text-white font-bold py-2.5 rounded-lg transition text-sm shadow-lg shadow-red-600/20">Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: KONFIRMASI HAPUS SEMUA KOSONG ═══ -->
+<div id="modal-del-all" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div class="bg-[#1a2234] w-full max-w-sm rounded-xl border border-red-500/40 shadow-2xl overflow-hidden fade-in">
+    <div class="px-6 pt-6 pb-5">
+      <div class="flex flex-col items-center text-center gap-3 mb-5">
+        <div class="w-12 h-12 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center">
+          <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </div>
+        <div>
+          <h3 class="text-white font-black text-base">Hapus Semua yang Kosong?</h3>
+          <p class="text-slate-400 text-xs mt-1">Sebanyak <span id="del-all-count" class="text-red-300 font-black">0</span> alokasi yang tidak dipakai akan dihapus permanen.</p>
+          <div class="mt-3 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2">
+            <p class="text-amber-300 text-[11px] font-bold">⚡ Port yang sedang dipakai server tidak akan tersentuh.</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="document.getElementById('modal-del-all').classList.add('hidden')"
+          class="flex-1 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white font-bold py-2.5 rounded-lg transition text-sm">Batal</button>
+        <button onclick="executeDeleteAllFree()"
+          class="flex-1 bg-red-600 hover:bg-red-500 active:scale-95 text-white font-bold py-2.5 rounded-lg transition text-sm shadow-lg shadow-red-600/20">Ya, Hapus Semua</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SELECTION ACTION BAR ═══ -->
+<div id="del-sel-bar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 fade-in">
+  <div class="flex items-center gap-3 bg-[#1a2234] border border-red-500/40 rounded-2xl px-4 py-2.5 shadow-2xl shadow-black/60">
+    <span class="text-xs text-slate-400 font-semibold whitespace-nowrap"><span id="del-sel-count" class="text-red-300 font-black">0</span> dipilih</span>
+    <div class="w-px h-4 bg-slate-700"></div>
+    <button onclick="selectAllFreeAllocs()" id="btn-select-all"
+      class="text-xs text-slate-300 hover:text-white transition font-semibold whitespace-nowrap">Pilih Semua</button>
+    <div class="w-px h-4 bg-slate-700"></div>
+    <button onclick="confirmDeleteSelected()"
+      class="flex items-center gap-1.5 bg-red-600 hover:bg-red-500 active:scale-95 text-white text-xs font-black px-3 py-1.5 rounded-lg transition shadow-lg shadow-red-600/25">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      Hapus Pilihan
+    </button>
+    <button onclick="toggleDeleteMode()"
+      class="text-xs text-slate-500 hover:text-white transition font-semibold">Batal</button>
+  </div>
+</div>
+
+<!-- ═══ MODAL: KONFIRMASI HAPUS BULK ═══ -->
+<div id="modal-del-bulk" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div class="bg-[#1a2234] w-full max-w-sm rounded-xl border border-red-500/40 shadow-2xl overflow-hidden fade-in">
+    <div class="px-6 pt-6 pb-5">
+      <div class="flex flex-col items-center text-center gap-3 mb-5">
+        <div class="w-12 h-12 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center">
+          <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </div>
+        <div>
+          <h3 class="text-white font-black text-base">Hapus Alokasi Terpilih?</h3>
+          <p class="text-slate-400 text-xs mt-1">Sebanyak <span id="del-bulk-count" class="text-red-300 font-black">0</span> alokasi yang dipilih akan dihapus permanen.</p>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="document.getElementById('modal-del-bulk').classList.add('hidden')"
+          class="flex-1 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white font-bold py-2.5 rounded-lg transition text-sm">Batal</button>
+        <button onclick="executeDeleteSelected()"
+          class="flex-1 bg-red-600 hover:bg-red-500 active:scale-95 text-white font-bold py-2.5 rounded-lg transition text-sm shadow-lg shadow-red-600/20">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container" class="fixed top-4 right-4 z-[100] space-y-1.5 w-72 flex flex-col gap-1.5 pointer-events-none"></div>
+
+<script src="/serverport.js?v=20261119"></script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function (err) {
+        console.warn('PWA cache registration failed:', err);
+      });
+    });
+  }
+</script>
+
+</body>
+</html>
