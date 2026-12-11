@@ -34,6 +34,9 @@ jobs:
         with:
           python-version: '3.x'
 
+      - name: Gabung panel ke index.html
+        run: python3 build-apk.py
+
       - name: Generate MANZ4VPS Icon
         run: |
           pip install Pillow
