@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Buat ulang app/src/main/assets/www/index.html dari folder public/ (file panel)."""
+import json, re, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+PUB = ROOT / 'public'
+OUT = ROOT / 'app/src/main/assets/www/index.html'
+PAGES = {n: n for n in ['login', 'dashboard', 'panel', 'admin-resourcevps', 'admin-ringkasan',
+         'admin-manajemenuser', 'admin-pengaturan', 'serverport', 'manageuser']}
+ASSETS = ['panel-common.js', 'panel.css', 'panel.js', 'console.js', 'filemanager.js', 'admin.js', 'serverport.js']
+
+def read(name):
+    p = PUB / name
+    if not p.exists():
+        sys.exit(f'GAGAL: public/{name} tidak ada')
+    return p.read_text(encoding='utf-8')
+
+def konversi(s):
+    """Ubah kode web jadi versi APK."""
+    s = re.sub(r'\bwindow\.location\b', '__LOC', s)
+    s = re.sub(r'(?<![\w.$\'"-])location(?=\.(?:href|pathname|search|hash|origin|host|hostname|protocol|reload|replace|assign)\b)', '__LOC', s)
+    s = re.sub(r'(?<![\w.$])(?:window\.)?history(?=\.(?:pushState|replaceState|state)\b)', '__HIST', s)
+    s = re.sub(r'(?<![\w.$])io\((?=\)|\{)', '__io(', s)
+    s = s.replace('navigator.serviceWorker.register(', '__noSW(')
+    return s
+
+def halaman(h):
+    h = re.sub(r'<link rel="manifest"[^>]*>', '', h)
+    h = h.replace('<link rel="prefetch" href="/panel.css">', '<style>/*@A:panel.css*/</style>')
+    h = re.sub(r'<link rel="(?:prefetch|preload)" href="/[^"]*\.js"[^>]*>', '', h)
+    h = h.replace('<script src="/socket.io/socket.io.js"></script>', '')
+    # panel.html: pemuat CSS & JS dinamis diganti isi file langsung
+    h = re.sub(r'<script>\s*const cssLink\b.*?</script>', '<style>/*@A:panel.css*/</style>', h, flags=re.S)
+    h = re.sub(r'<script>\s*const autoVersion\b.*?</script>',
+               '<script>const autoVersion=0;</script><script>/*@A:panel.js*/</script>'
+               '<script>/*@A:console.js*/</script><script>/*@A:filemanager.js*/</script>', h, flags=re.S)
+    h = re.sub(r'<script src="/([\w.\-]+\.js)(?:\?[^"]*)?"></script>', r'<script>/*@A:\1*/</script>', h)
+    sisa = re.findall(r'(?:src|href)="/[\w.\-]+\.(?:js|css)[^"]*"', h)
+    if sisa:
+        sys.exit(f'GAGAL: file lokal belum ikut digabung: {sisa}')
+    return konversi(h)
+
+def main():
+    if not PUB.is_dir():
+        print('SKIP: folder public/ belum ada, index.html dipakai apa adanya')
+        return
+    html = OUT.read_text(encoding='utf-8')
+    m = re.search(r'(<script type="application/json" id="D">)(.*?)(</script>)', html, re.S)
+    if not m:
+        sys.exit('GAGAL: blok data tidak ditemukan di index.html')
+    data = json.loads(m.group(2))
+    data['pages'] = {k: halaman(read(f'{v}.html')) for k, v in PAGES.items()}
+    data['assets'] = {a: konversi(read(a)) for a in ASSETS}
+    for k, h in data['pages'].items():
+        for a in re.findall(r'/\*@A:([\w.\-]+)\*/', h):
+            if a not in data['assets']:
+                sys.exit(f'GAGAL: halaman {k} butuh {a}, tambahkan ke ASSETS')
+    blob = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    OUT.write_text(html[:m.start(2)] + blob + html[m.end(2):], encoding='utf-8')
+    print(f'OK: index.html dibuat ({OUT.stat().st_size // 1024} KB)')
+
+if __name__ == '__main__':
+    main()
