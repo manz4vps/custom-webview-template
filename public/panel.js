@@ -253,7 +253,52 @@ function showToast(message, type = 'success') {
  const autoRemove = setTimeout(() => { toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); }, 4200);
  toast.querySelector('button').addEventListener('click', () => { clearTimeout(autoRemove); toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); });
 }
-function copyIp() { const ipEl = document.getElementById('stat-ip-text'); if(!ipEl) return; const ipText = ipEl.innerText; if (!ipText || ipText === 'Memuat...' || ipText === 'Offline') return; if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(ipText).then(() => showToast(' IP disalin', 'success')).catch(err => {}); } else { let textArea = document.createElement("textarea"); textArea.value = ipText; textArea.style.position = "fixed"; textArea.style.opacity = "0"; document.body.appendChild(textArea); textArea.focus(); textArea.select(); try { if (document.execCommand('copy')) showToast(' IP disalin', 'success'); } catch (err) {} document.body.removeChild(textArea); } }
+async function copyIp() {
+ const ipEl = document.getElementById('stat-ip-text');
+ if (!ipEl) return;
+ const ipText = String(ipEl.innerText || ipEl.textContent || '').trim();
+ if (!ipText || ipText === 'Memuat...' || ipText === 'Offline' || ipText === 'IP belum tersedia') return;
+ let copied = false;
+
+ // Coba clipboard modern terlebih dahulu; Android WebView kadang menolak
+ // Clipboard API walaupun objek navigator.clipboard tersedia.
+ try {
+   if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+     await navigator.clipboard.writeText(ipText);
+     copied = true;
+   }
+ } catch (e) {}
+
+ // Fallback untuk WebView/HTTP atau saat izin Clipboard API ditolak.
+ if (!copied) {
+   let textArea = document.createElement('textarea');
+   textArea.value = ipText;
+   textArea.setAttribute('readonly', '');
+   textArea.setAttribute('aria-hidden', 'true');
+   textArea.style.position = 'fixed';
+   textArea.style.left = '-9999px';
+   textArea.style.top = '0';
+   textArea.style.width = '1px';
+   textArea.style.height = '1px';
+   textArea.style.opacity = '0';
+   document.body.appendChild(textArea);
+   try {
+     textArea.focus();
+     textArea.select();
+     textArea.setSelectionRange(0, textArea.value.length);
+     copied = !!document.execCommand('copy');
+   } catch (e) {
+     copied = false;
+   }
+   textArea.remove();
+ }
+
+ if (copied) {
+   showToast('IP berhasil disalin', 'success');
+ } else {
+   showToast('Gagal menyalin IP. Tekan lama alamat untuk menyalin.', 'error');
+ }
+}
 let _dropdownScrollHandler = null;
 function toggleMenu(event, menuId) {
   event.stopPropagation();
@@ -1253,6 +1298,7 @@ function showTab(tab, addToHistory = true, forceRefresh = false) {
   document.getElementById(id)?.classList.add('hidden');
  });
 
+ document.documentElement.classList.toggle('editor-open', tab === 'edit' && !!parent.__M); // khusus APK
  const tabContainer = document.getElementById('main-tab-container');
  if (tabContainer) {
   if (tab === 'files' || tab === 'edit') {

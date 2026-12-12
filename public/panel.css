@@ -95,3 +95,10 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 @keyframes ttChev{0%,100%{transform:translateX(0)}50%{transform:translateX(-3px)}}
 @keyframes ttGlow{0%,100%{border-color:rgba(71,85,105,.8)}50%{border-color:rgba(59,130,246,.95);box-shadow:-5px 0 24px rgba(0,0,0,.6),0 0 14px rgba(59,130,246,.45)}}
 @media (prefers-reduced-motion:reduce){#uploadToggleTab.tt-active .tt-up,#uploadToggleTab.tt-active .tt-down,#uploadToggleTab.tt-active .tt-chev,#uploadToggleTab.tt-active>div{animation:none}}
+/* ===== Editor Text layar penuh (khusus APK): kotak editor memenuhi layar sampai bawah, tidak bisa digeser,
+   menu bawah (rumah / profil / garis 3) disembunyikan. Memakai inset (bukan vh) jadi ikut menyesuaikan zoom. ===== */
+html.editor-open,html.editor-open body{overflow:hidden !important}
+html.editor-open #fileEditor{position:fixed !important;inset:0;z-index:850;width:100% !important;height:100% !important;min-height:0 !important;box-sizing:border-box;padding:12px 14px;overflow:hidden;overscroll-behavior:contain;background:#0f172a}
+html.editor-open #fileEditor .gap-5{gap:12px}
+html.editor-open #fileEditor .mb-5{margin-bottom:12px}
+html.editor-open #mobileDock{display:none !important}

@@ -280,7 +280,7 @@
   </div>
  </aside>
 
- <div class="lg:hidden fixed bottom-20 left-1/2 transform -translate-x-1/2 z-[900] flex items-center gap-10">
+ <div id="mobileDock" class="lg:hidden fixed bottom-20 left-1/2 transform -translate-x-1/2 z-[900] flex items-center gap-10">
  <button onclick="window.location.href='/dashboard'" class="w-16 h-16 flex items-center justify-center text-slate-400 hover:text-white bg-[#111827] border border-slate-700/80 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.8)] transition active:scale-90 hover:border-slate-500" title="Dashboard">
  <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
  </button>
@@ -795,6 +795,33 @@
  </div>
  <button onclick="saveSettings(false, false)" class="w-full mt-5 bg-blue-600 hover:bg-blue-500 py-3.5 rounded-lg font-black text-base shadow transition active:scale-[0.98] text-white"> SIMPAN PENGATURAN</button>
  </div>
+ <div id="zoom-card" class="bg-[#1e293b] rounded-xl border border-slate-700 shadow-lg tab-fade-in overflow-hidden mb-5" style="display:none">
+  <div class="px-5 py-3 border-b border-slate-700 bg-slate-800/60"><h3 class="text-sm font-black text-white uppercase tracking-wide">Zoom Tampilan</h3></div>
+  <div class="p-5">
+   <p class="text-xs text-slate-400 leading-relaxed">Perkecil atau perbesar ukuran tampilan aplikasi. Pengaturan ini hanya berlaku di aplikasi ini dan tersimpan otomatis.</p>
+   <div class="flex items-center gap-3 mt-4">
+    <button id="zoom-out" type="button" class="w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 text-white text-3xl font-black active:scale-95 transition disabled:opacity-40" aria-label="Perkecil">−</button>
+    <div class="flex-1 text-center"><div id="zoom-val" class="text-2xl font-black text-white">100%</div><div class="text-[10px] font-black text-slate-500 uppercase tracking-wider mt-0.5">Ukuran tampilan</div></div>
+    <button id="zoom-in" type="button" class="w-14 h-14 rounded-xl bg-slate-800 border border-slate-700 text-white text-3xl font-black active:scale-95 transition disabled:opacity-40" aria-label="Perbesar">+</button>
+   </div>
+   <button id="zoom-reset" type="button" class="w-full mt-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2.5 rounded-lg font-bold text-sm text-slate-200 active:scale-[0.98] transition">Atur ulang (100%)</button>
+  </div>
+ </div>
+ <script>(function(){
+  var M=null;try{M=parent.__M;}catch(e){}
+  var card=document.getElementById('zoom-card');
+  if(!M||!M.setScale||!card)return;
+  card.style.display='';
+  var val=document.getElementById('zoom-val'),bo=document.getElementById('zoom-out'),bi=document.getElementById('zoom-in'),br=document.getElementById('zoom-reset');
+  var STEP=0.05,MIN=0.5,MAX=1.5;
+  function cur(){return M.getScale?M.getScale():1;}
+  function paint(){var s=cur();val.textContent=Math.round(s*100)+'%';bo.disabled=s<=MIN+0.001;bi.disabled=s>=MAX-0.001;}
+  function set(s){M.setScale(s);paint();setTimeout(paint,800);}
+  bo.onclick=function(){set(cur()-STEP);};
+  bi.onclick=function(){set(cur()+STEP);};
+  br.onclick=function(){set(1);};
+  paint();
+ })();</script>
  <div class="bg-[#1e293b] rounded-xl border border-slate-700 shadow-lg tab-fade-in overflow-hidden mb-5">
   <div class="px-5 py-3 border-b border-slate-700 bg-slate-800/60"><h3 class="text-sm font-black text-white uppercase tracking-wide">Reinstall Server</h3></div>
   <div class="p-5">
