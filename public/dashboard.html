@@ -4,7 +4,7 @@
  <meta charset="UTF-8">
  <style>html,body{background-color:#0f172a !important;}</style>
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>Dashboard - Manz4vps Panel V29</title>
+ <title data-pv="Dashboard - Manz4vps Panel V">Dashboard - Manz4vps Panel</title>
  <link rel="manifest" href="/manifest.json">
  <meta name="theme-color" content="#0f172a">
  <meta name="color-scheme" content="dark">
@@ -54,7 +54,7 @@
         </span>
         Manz4vps
       </h1>
-      <p class="text-[10px] text-slate-500 uppercase tracking-widest font-bold ml-9">Panel V29</p>
+      <p class="text-[10px] text-slate-500 uppercase tracking-widest font-bold ml-9" data-pv="Panel V">Panel</p>
     </div>
 
     <div class="flex items-center gap-1.5" id="normal-action-btns">
@@ -815,7 +815,7 @@ async function _pollDisk() {
 }
 setInterval(_pollDisk, 3000);
 
-// ===== Diagnosa live (ketuk label "Panel V29" 5x untuk menampilkan / menyembunyikan) =====
+// ===== Diagnosa live (ketuk label "Panel V..." 5x untuk menampilkan / menyembunyikan) =====
 (function () {
  let box = null;
  function render() {
@@ -858,5 +858,6 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navi
 const _urlTab = new URLSearchParams(window.location.search).get('tab');
 if (_urlTab === 'profile') { switchDashTab('profile'); }
 </script>
+<script src="/version.js"></script>
 </body>
 </html>
