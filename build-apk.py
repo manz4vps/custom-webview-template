@@ -8,7 +8,7 @@ PUB = ROOT / 'public'
 OUT = ROOT / 'app/src/main/assets/www/index.html'
 PAGES = {n: n for n in ['login', 'dashboard', 'panel', 'admin-resourcevps', 'admin-ringkasan',
          'admin-manajemenuser', 'admin-pengaturan', 'serverport', 'manageuser']}
-ASSETS = ['panel-common.js', 'panel.css', 'panel.js', 'console.js', 'filemanager.js', 'admin.js', 'serverport.js']
+ASSETS = ['panel-common.js', 'panel.css', 'panel.js', 'console.js', 'filemanager.js', 'admin.js', 'serverport.js', 'version.js']
 
 def read(name):
     p = PUB / name
@@ -42,9 +42,6 @@ def halaman(h):
     return konversi(h)
 
 def main():
-    if not PUB.is_dir():
-        print('SKIP: folder public/ belum ada, index.html dipakai apa adanya')
-        return
     html = OUT.read_text(encoding='utf-8')
     m = re.search(r'(<script type="application/json" id="D">)(.*?)(</script>)', html, re.S)
     if not m:
