@@ -231,6 +231,9 @@
     .adm-nav-link.active{box-shadow:inset 2px 0 #60a5fa}
     .adm-nav-link svg{width:17px;height:17px;flex-shrink:0}
   </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/smooth.css">
 </head>
 <body>
@@ -273,19 +276,22 @@
 
 <div class="adm-drawer-backdrop" onclick="toggleAdminDrawer(false)"></div>
 <aside class="adm-drawer" id="admin-drawer" aria-label="Navigasi admin" aria-hidden="true">
-  <div class="flex items-center justify-between gap-3 px-2 pb-5 border-b border-slate-800/80">
-    <div><p class="text-[10px] uppercase tracking-[.2em] text-slate-500 font-black">Manz4VPS</p><p class="text-sm text-white font-black mt-1">Admin Navigation</p></div>
-    <button type="button" onclick="toggleAdminDrawer(false)" aria-label="Tutup menu" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white">×</button>
+  <div class="adm-d-head">
+    <div class="adm-d-brand">
+      <div class="adm-d-logo"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg></div>
+      <div><h1>Manz4vps</h1><div class="adm-d-sub" data-pv="Panel V">Panel</div></div>
+    </div>
+    <button onclick="toggleAdminDrawer(false)" aria-label="Tutup menu" class="adm-d-close"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
   </div>
-  <p class="text-[9px] uppercase tracking-[.18em] text-slate-600 font-black px-3 mt-5 mb-2">Menu utama</p>
-  <nav class="space-y-1">
+  <nav class="adm-d-nav">
+    <p class="adm-d-label">Menu</p>
     <a class="adm-nav-link" href="/admin/resourcevps"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" stroke-width="2"/><path stroke-width="2" stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>Resource VPS</a>
     <a class="adm-nav-link" href="/admin/ringkasan"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2"/></svg>Ringkasan</a>
     <a class="adm-nav-link" href="/admin/manajemenuser"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M10 11a4 4 0 100-8 4 4 0 000 8z"/></svg>Manajemen User</a>
     <a class="adm-nav-link" href="/admin/pengaturan"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3"/></svg>Pengaturan</a>
     <a class="adm-nav-link active" href="/admin/serverport"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8a15 15 0 0118 0M6 11a10 10 0 0112 0m-9 3a5 5 0 016 0m-3 4h.01"/></svg>Kelola IP &amp; Port</a>
   </nav>
-  <div class="mt-auto p-3 rounded-xl bg-[#141d2e] border border-slate-800/70"><p class="text-[10px] text-slate-500">Panel administrasi</p><p class="text-xs text-slate-300 font-bold mt-1">Manz4VPS Management</p></div>
+  <div class="adm-d-foot"><button class="adm-nav-link adm-logout" onclick="window.location.href='/logout'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Logout</button></div>
 </aside>
 
 <!-- ═══ PAGE ═══ -->
@@ -508,5 +514,6 @@
   }
 </script>
 
+<script src="/version.js"></script>
 </body>
 </html>

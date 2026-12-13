@@ -32,4 +32,24 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
+
+  // Browser saja: ambil halaman tujuan lebih dulu supaya pindah halaman terasa instan.
+  // (Di APK perpindahan sudah ditangani aplikasi tanpa loading.)
+  function prefetchPages() {
+    try {
+      if (window.parent !== window) return;
+      if (window.AndroidApp || !HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return;
+      var here = location.pathname.replace(/\/$/, '');
+      var list = ['/dashboard'];
+      if (here.indexOf('/admin') === 0) list = list.concat(['/admin/resourcevps', '/admin/ringkasan', '/admin/manajemenuser', '/admin/pengaturan', '/admin/serverport']);
+      list = list.filter(function (p) { return p !== here; });
+      if (!list.length) return;
+      var s = document.createElement('script');
+      s.type = 'speculationrules';
+      s.textContent = JSON.stringify({ prefetch: [{ source: 'list', urls: list, eagerness: 'moderate' }] });
+      document.head.appendChild(s);
+    } catch (e) {}
+  }
+  if (document.readyState === 'complete') setTimeout(prefetchPages, 300);
+  else window.addEventListener('load', function () { setTimeout(prefetchPages, 300); });
 })();

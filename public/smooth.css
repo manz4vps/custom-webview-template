@@ -1,7 +1,7 @@
 /* ============================================================
    SMOOTH.CSS — penghalus tampilan (tingkat: halus)
-   Hanya mengubah rasa visual: transisi lembut, bayangan tipis,
-   munculnya halaman dan dialog. Warna dan tata letak TIDAK diubah.
+   Hanya mengubah rasa visual: transisi lembut, munculnya halaman
+   dan dialog. Warna dan tata letak TIDAK diubah.
    Semua selector memakai :where() (specificity 0) sehingga kelas
    Tailwind atau gaya halaman yang sudah ada tetap menang.
    ============================================================ */
@@ -22,7 +22,7 @@ html {
 
 /* Perubahan warna/bayangan pada elemen interaktif terasa lembut */
 :where(button, a, input, select, textarea, summary, label, [role="button"], [role="tab"]) {
-  transition-property: background-color, border-color, color, box-shadow, opacity, scale, filter;
+  transition-property: background-color, border-color, color, opacity, scale;
   transition-duration: .2s;
   transition-timing-function: cubic-bezier(.4, 0, .2, 1);
 }
@@ -36,11 +36,6 @@ html {
 /* Fokus input yang lebih lembut (warna ikut warna bawaan browser/halaman) */
 :where(input, select, textarea):focus { outline: none; }
 :where(input, select, textarea):focus-visible { box-shadow: 0 0 0 3px rgba(96, 165, 250, .18); }
-
-/* Kartu besar: bayangan sangat tipis supaya terasa sedikit terangkat */
-:where([class*="rounded-2xl"], [class*="rounded-3xl"]) {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .10), 0 10px 28px -14px rgba(0, 0, 0, .40);
-}
 
 /* Halaman masuk dengan fade tipis */
 @keyframes smPageIn { from { opacity: 0; } to { opacity: 1; } }
@@ -60,3 +55,78 @@ html {
     transition-duration: .001ms !important;
   }
 }
+
+/* ============================================================
+   RINGAN: matikan semua blur latar (backdrop-filter) di seluruh panel.
+   Efek ini berat untuk GPU HP dan bikin lag; latar gelap tetap dipakai.
+   ============================================================ */
+*, *::before, *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* Cahaya biru besar di halaman login: blur 120px diganti gradasi radial yang murah */
+[class*="blur-[120px]"] {
+  filter: none !important;
+  background: radial-gradient(circle, rgba(37, 99, 235, .22) 0%, rgba(37, 99, 235, 0) 68%) !important;
+}
+
+/* ============================================================
+   SIDEBAR ADMIN — disamakan dengan sidebar console (panel server)
+   ============================================================ */
+.adm-drawer-backdrop { background: rgba(0, 0, 0, .8); }
+.adm-drawer {
+  width: 260px; max-width: 86vw; padding: 0;
+  background: #111827;
+  border-right: 1px solid rgba(30, 41, 59, .6);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, .45);
+  transition: transform .3s cubic-bezier(.4, 0, .2, 1);
+}
+@media (min-width: 900px) { .adm-drawer { width: 260px; } }
+.adm-d-head { display: flex; align-items: center; justify-content: space-between; padding: 20px; border-bottom: 1px solid rgba(30, 41, 59, .6); flex-shrink: 0; }
+.adm-d-brand { display: flex; align-items: center; gap: 12px; user-select: none; }
+.adm-d-logo { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 10px 15px -3px rgba(30, 58, 138, .4); }
+.adm-d-logo svg { width: 20px; height: 20px; color: #fff; }
+.adm-d-brand h1 { margin: 0; font-size: 16px; font-weight: 900; line-height: 1.25; letter-spacing: .025em; color: #fff; }
+.adm-d-sub { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #64748b; }
+.adm-d-close { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 8px; color: #64748b; }
+.adm-d-close:hover { color: #fff; background: #334155; }
+.adm-d-close svg { width: 16px; height: 16px; }
+.adm-d-nav { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 16px 12px; overflow-y: auto; }
+.adm-d-label { margin: 0 0 4px; padding: 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #475569; }
+.adm-nav-link { padding: 12px; gap: 12px; border-radius: 8px; border: 1px solid transparent; font-size: 15px; font-weight: 600; color: #94a3b8; }
+.adm-nav-link:hover { background: rgba(30, 41, 59, .7); color: #f1f5f9; box-shadow: none; }
+.adm-nav-link.active { background: rgba(37, 99, 235, .15); color: #60a5fa; border-color: rgba(59, 130, 246, .2); box-shadow: none; }
+.adm-nav-link svg { width: 20px; height: 20px; }
+.adm-nav-link:hover svg { color: #60a5fa; }
+.adm-d-foot { padding: 12px; border-top: 1px solid rgba(30, 41, 59, .6); flex-shrink: 0; }
+.adm-logout { color: #64748b; }
+.adm-logout:hover { background: rgba(239, 68, 68, .1); color: #f87171; }
+.adm-logout:hover svg { color: #f87171; }
+
+/* ============================================================
+   FONT MODERN: Inter (teks) dan JetBrains Mono (terminal).
+   Halaman sebelumnya sudah memintanya tapi tidak pernah memuatnya.
+   ============================================================ */
+html, body {
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+  font-feature-settings: 'cv11', 'ss03';
+}
+
+/* Sudut sedikit lebih bulat supaya terasa lebih lembut (ukuran dan tata letak tetap) */
+.rounded-lg  { border-radius: .625rem !important; }
+.rounded-xl  { border-radius: .9rem !important; }
+.rounded-2xl { border-radius: 1.15rem !important; }
+
+/* Pindah halaman di browser: tampilan lama bertahan lalu memudar halus ke yang baru */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+
+/* Ganti tab di halaman server: isi tab muncul dengan fade + naik tipis */
+@keyframes smTab { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+#console-view, #files-view, #versions-view, #plugins-view, #mods-view,
+#network-view, #startup-view, #settings-view, #fileEditor {
+  animation: smTab .24s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+
+/* Bagian di halaman admin juga muncul halus */
+.adm-section { animation: smTab .26s cubic-bezier(.2, .8, .2, 1) backwards; }
