@@ -130,3 +130,13 @@ html, body {
 
 /* Bagian di halaman admin juga muncul halus */
 .adm-section { animation: smTab .26s cubic-bezier(.2, .8, .2, 1) backwards; }
+
+/* ============================================================
+   FONT TERMINAL: JetBrains Mono untuk terminal, input monospace, dan editor
+   (sebelumnya terminal memakai font monospace bawaan HP).
+   ============================================================ */
+.font-mono, #terminal, #terminal *, .CodeMirror, .CodeMirror * {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace !important;
+  font-variant-ligatures: none;
+}
+#terminal { line-height: 1.45 !important; font-weight: 400; }
