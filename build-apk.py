@@ -8,7 +8,7 @@ PUB = ROOT / 'public'
 OUT = ROOT / 'app/src/main/assets/www/index.html'
 PAGES = {n: n for n in ['login', 'dashboard', 'panel', 'admin-resourcevps', 'admin-ringkasan',
          'admin-manajemenuser', 'admin-pengaturan', 'serverport', 'manageuser']}
-ASSETS = ['panel-common.js', 'panel.css', 'panel.js', 'console.js', 'filemanager.js', 'admin.js', 'serverport.js', 'version.js']
+ASSETS = ['panel-common.js', 'panel.css', 'panel.js', 'console.js', 'filemanager.js', 'admin.js', 'serverport.js', 'version.js', 'smooth.css']
 
 def read(name):
     p = PUB / name
@@ -30,6 +30,7 @@ def halaman(h):
     h = h.replace('<link rel="prefetch" href="/panel.css">', '<style>/*@A:panel.css*/</style>')
     h = re.sub(r'<link rel="(?:prefetch|preload)" href="/[^"]*\.js"[^>]*>', '', h)
     h = h.replace('<script src="/socket.io/socket.io.js"></script>', '')
+    h = h.replace('<link rel="stylesheet" href="/smooth.css">', '<style>/*@A:smooth.css*/</style>')
     # panel.html: pemuat CSS & JS dinamis diganti isi file langsung
     h = re.sub(r'<script>\s*const cssLink\b.*?</script>', '<style>/*@A:panel.css*/</style>', h, flags=re.S)
     h = re.sub(r'<script>\s*const autoVersion\b.*?</script>',
