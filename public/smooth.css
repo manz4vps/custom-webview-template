@@ -1,0 +1,62 @@
+/* ============================================================
+   SMOOTH.CSS — penghalus tampilan (tingkat: halus)
+   Hanya mengubah rasa visual: transisi lembut, bayangan tipis,
+   munculnya halaman dan dialog. Warna dan tata letak TIDAK diubah.
+   Semua selector memakai :where() (specificity 0) sehingga kelas
+   Tailwind atau gaya halaman yang sudah ada tetap menang.
+   ============================================================ */
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, .28) transparent;
+}
+
+/* Scrollbar tipis dan halus (hanya tampilan, bukan perilaku scroll) */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, .28); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, .45); }
+
+/* Perubahan warna/bayangan pada elemen interaktif terasa lembut */
+:where(button, a, input, select, textarea, summary, label, [role="button"], [role="tab"]) {
+  transition-property: background-color, border-color, color, box-shadow, opacity, scale, filter;
+  transition-duration: .2s;
+  transition-timing-function: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* Tekan tombol terasa empuk (pakai properti scale, tidak mengganggu transform bawaan) */
+:where(button:not(:disabled):active, [role="button"]:active) {
+  scale: .985;
+}
+:where(button:disabled) { cursor: not-allowed; }
+
+/* Fokus input yang lebih lembut (warna ikut warna bawaan browser/halaman) */
+:where(input, select, textarea):focus { outline: none; }
+:where(input, select, textarea):focus-visible { box-shadow: 0 0 0 3px rgba(96, 165, 250, .18); }
+
+/* Kartu besar: bayangan sangat tipis supaya terasa sedikit terangkat */
+:where([class*="rounded-2xl"], [class*="rounded-3xl"]) {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .10), 0 10px 28px -14px rgba(0, 0, 0, .40);
+}
+
+/* Halaman masuk dengan fade tipis */
+@keyframes smPageIn { from { opacity: 0; } to { opacity: 1; } }
+:where(body) { animation: smPageIn .22s ease-out backwards; }
+
+/* Dialog / lapisan penuh layar muncul dengan fade + zoom sangat kecil */
+@keyframes smFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes smPopIn { from { opacity: 0; scale: .97; } to { opacity: 1; scale: 1; } }
+:where(.fixed.inset-0:not(.hidden)) { animation: smFadeIn .18s ease-out backwards; }
+:where(.fixed.inset-0:not(.hidden) > div:first-child) { animation: smPopIn .22s cubic-bezier(.2, .8, .2, 1) backwards; }
+
+/* Hormati pengaturan "kurangi animasi" di HP */
+@media (prefers-reduced-motion: reduce) {
+  :where(*, *::before, *::after) {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
