@@ -45,7 +45,7 @@ let allUsers = [];
         '/admin/manajemenuser': 'section-users',
         '/admin/pengaturan': 'section-settings'
       };
-      const activeSection = routeToSection[window.location.pathname] || 'section-resource';
+      const activeSection = (document.body && document.body.dataset.admSection) || routeToSection[window.location.pathname] || 'section-resource';
       document.querySelectorAll('.adm-section').forEach(section => {
         section.style.display = section.id === activeSection ? '' : 'none';
       });

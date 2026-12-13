@@ -33,6 +33,19 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
 
+  // Font dimuat SETELAH halaman selesai, supaya tidak menunda window.onload (sinyal lemot).
+  function loadFonts() {
+    try {
+      if (document.getElementById('pv-fonts')) return;
+      var l = document.createElement('link');
+      l.id = 'pv-fonts'; l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap';
+      document.head.appendChild(l);
+    } catch (e) {}
+  }
+  if (document.readyState === 'complete') loadFonts();
+  else window.addEventListener('load', loadFonts);
+
   // Browser saja: ambil halaman tujuan lebih dulu supaya pindah halaman terasa instan.
   // (Di APK perpindahan sudah ditangani aplikasi tanpa loading.)
   function prefetchPages() {
