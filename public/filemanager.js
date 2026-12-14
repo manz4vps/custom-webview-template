@@ -967,7 +967,7 @@ function renderFileListHTML(files, dir, listElement) {
   const fileDateStr = formatFileDate(file.date);
   const sizeHtml = file.size ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-700/70 text-slate-300 font-mono border border-slate-600/40 whitespace-nowrap">${file.size}</span>` : '';
   htmlBuffer += `
-  <li onclick="${action}" class="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-slate-700/40 border-b border-slate-700/40 last:border-0 transition-all duration-150 group relative" style="border-left:3px solid transparent" onmouseenter="this.style.borderLeftColor='#3b82f6'" onmouseleave="this.style.borderLeftColor=selectedFiles.has('${file.path}')?'#3b82f6':'transparent'">
+  <li onclick="if(fmRowClick(event,this))return; ${action}" class="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-slate-700/40 border-b border-slate-700/40 last:border-0 transition-all duration-150 group relative" style="border-left:3px solid transparent" onmouseenter="this.style.borderLeftColor='#3b82f6'" onmouseleave="this.style.borderLeftColor=selectedFiles.has('${file.path}')?'#3b82f6':'transparent'">
    <input type="checkbox" value="${file.path}" class="file-checkbox hidden" onclick="event.stopPropagation(); toggleSelect(this.value)">
    <span class="fm-ico shrink-0 cursor-pointer" onclick="event.stopPropagation(); toggleSelect(this.previousElementSibling.value)">${iconSvg}</span>
    <span class="flex-grow text-slate-100 text-sm truncate min-w-0 font-medium">${file.name}</span>
@@ -2723,19 +2723,20 @@ if (document.readyState === 'loading') {
 
 
 // =====================================================================
-// MODE POTONG (pindah file ala Pterodactyl)
-// Pilih file -> tekan Move -> buka folder tujuan seperti biasa -> tekan
-// "Pindahkan ke sini". Baris yang dipotong diberi warna oranye.
+// MODE POTONG / SALIN (ala file manager Android / Pterodactyl)
+// 1) Tekan ikon file untuk memilih (baris berwarna biru).
+// 2) Tekan lama file -> menu aksi: Download, Salin, Potong, Archive, Hapus. Ketuk bagian lain baris -> menu Pilih semua / Batalkan / Balikkan.
+// 3) Potong/Salin -> buka folder tujuan seperti biasa -> tekan "Pindahkan/Tempel di sini".
+// Titik tiga di kanan tiap baris tetap ada.
 // =====================================================================
 let cutItems = [];
 let cutFromDir = '';
+let clipMode = 'cut';
 
+// Setelah Potong/Salin tidak ada warna khusus: pilihan biru langsung hilang, status ditampilkan di bar bawah.
 function cutRenderStyle() {
-  let st = document.getElementById('cutStyle');
-  if (!cutItems.length) { if (st) st.remove(); return; }
-  if (!st) { st = document.createElement('style'); st.id = 'cutStyle'; document.head.appendChild(st); }
-  const sel = cutItems.map(p => 'li:has(> input.file-checkbox[value="' + String(p).replace(/["\\]/g, '\\$&') + '"])').join(',');
-  st.textContent = sel + '{background:rgba(180,83,9,.22)!important;box-shadow:inset 3px 0 0 #f59e0b}';
+  const st = document.getElementById('cutStyle');
+  if (st) st.remove();
 }
 
 window.cutBarSync = function (tab) {
@@ -2745,20 +2746,24 @@ window.cutBarSync = function (tab) {
   bar.classList.toggle('hidden', !(cutItems.length > 0 && onFiles));
 };
 
-window.startCutMode = function () {
+function startClip(mode) {
   if (!selectedFiles.size) return;
+  clipMode = mode;
   cutItems = Array.from(selectedFiles);
   cutFromDir = currentPath;
   selectedFiles.clear();
-  document.querySelectorAll('.file-checkbox').forEach(c => { c.checked = false; });
   updateDeleteButton();
   cutRenderStyle();
   const lb = document.getElementById('cutBarLabel');
-  if (lb) lb.textContent = cutItems.length + ' item dipotong';
+  if (lb) lb.textContent = cutItems.length + (mode === 'copy' ? ' item disalin' : ' item dipotong');
+  const pl = document.getElementById('cutPasteLabel');
+  if (pl) pl.textContent = mode === 'copy' ? 'Tempel di sini' : 'Pindahkan ke sini';
   window.cutBarSync('files');
-  if (typeof showToast === 'function') showToast('Buka folder tujuan, lalu tekan "Pindahkan ke sini"');
-};
-// Tombol Move di toolbar dan menu titik tiga sekarang masuk ke mode potong
+  if (typeof showToast === 'function') showToast(mode === 'copy' ? 'Buka folder tujuan, lalu tekan "Tempel di sini"' : 'Buka folder tujuan, lalu tekan "Pindahkan ke sini"');
+}
+window.startCutMode = function () { startClip('cut'); };
+window.startCopyMode = function () { startClip('copy'); };
+// Tombol Move di toolbar dan menu titik tiga masuk ke mode potong
 window.showMoveModal = window.startCutMode;
 
 window.cancelCutMode = function (silent) {
@@ -2766,18 +2771,19 @@ window.cancelCutMode = function (silent) {
   cutFromDir = '';
   cutRenderStyle();
   window.cutBarSync();
-  if (!silent && typeof showToast === 'function') showToast('Pemotongan dibatalkan', 'warning');
+  if (!silent && typeof showToast === 'function') showToast(clipMode === 'copy' ? 'Penyalinan dibatalkan' : 'Pemotongan dibatalkan', 'warning');
 };
 
 window.cutPasteHere = async function () {
   if (!cutItems.length) return;
-  if (currentPath === cutFromDir) {
+  const isCopy = clipMode === 'copy';
+  if (!isCopy && currentPath === cutFromDir) {
     if (typeof showToast === 'function') showToast('Buka folder tujuan yang berbeda dulu', 'warning');
     return;
   }
   for (const p of cutItems) {
     if (currentPath === p || currentPath.startsWith(p + '/')) {
-      if (typeof showToast === 'function') showToast('Tidak bisa memindah folder ke dalam dirinya sendiri', 'error');
+      if (typeof showToast === 'function') showToast('Tidak bisa ' + (isCopy ? 'menyalin' : 'memindah') + ' folder ke dalam dirinya sendiri', 'error');
       return;
     }
   }
@@ -2785,7 +2791,7 @@ window.cutPasteHere = async function () {
   if (btn) btn.disabled = true;
   if (window.startProgress) window.startProgress();
   try {
-    const res = await fetch('/api/move', {
+    const res = await fetch(isCopy ? '/api/copy' : '/api/move', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items: cutItems, destination: currentPath })
@@ -2800,9 +2806,9 @@ window.cutPasteHere = async function () {
       cutRenderStyle();
       window.cutBarSync();
       await loadFiles(currentPath, false);
-      if (typeof showToast === 'function') showToast(data.message || 'File berhasil dipindah');
+      if (typeof showToast === 'function') showToast(data.message || (isCopy ? 'File berhasil disalin' : 'File berhasil dipindah'));
     } else if (typeof showToast === 'function') {
-      showToast(data.message || 'Gagal memindah file', 'error');
+      showToast(data.message || (isCopy ? 'Gagal menyalin file' : 'Gagal memindah file'), 'error');
     }
   } catch (e) {
     if (typeof showToast === 'function') showToast('Error jaringan', 'error');
@@ -2811,3 +2817,149 @@ window.cutPasteHere = async function () {
     if (window.finishProgress) window.finishProgress();
   }
 };
+
+// ---------- Menu aksi untuk file yang sudah dipilih ----------
+function fmCloseMenu() {
+  const m = document.getElementById('fmCtxMenu');
+  if (m) m.remove();
+}
+window.fmCloseMenu = fmCloseMenu;
+
+const _FM_ICO = {
+  dl: '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>',
+  copy: '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path stroke-linecap="round" d="M5 15V6a2 2 0 012-2h9"/></svg>',
+  cut: '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path stroke-linecap="round" d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>',
+  zip: '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>',
+  ren: '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>',
+  del: '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>',
+  clr: '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>',
+  all: '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 12.5l3 3 5-6"/></svg>',
+  none: '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>',
+  inv: '<svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.2 14.6L6.6 12.4l1.4-1.4 2.8 2.8 5.2-5.2 1.4 1.4-6.6 6.6z"/></svg>'
+};
+
+function fmOpenMenu(title, items, ev) {
+  fmCloseMenu();
+  const m = document.createElement('div');
+  m.id = 'fmCtxMenu';
+  if (title) {
+    const hd = document.createElement('div');
+    hd.className = 'hd';
+    hd.textContent = title;
+    m.appendChild(hd);
+  }
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    if (it[3]) b.className = 'danger';
+    b.innerHTML = _FM_ICO[it[0]] + '<span>' + it[1] + '</span>';
+    b.addEventListener('click', e => { e.stopPropagation(); fmCloseMenu(); it[2](); });
+    m.appendChild(b);
+  });
+  document.body.appendChild(m);
+  const r = m.getBoundingClientRect();
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const x = (ev && ev.clientX) || vw / 2, y = (ev && ev.clientY) || vh / 2;
+  m.style.left = Math.max(8, Math.min(x, vw - r.width - 8)) + 'px';
+  m.style.top = Math.max(8, (y + r.height + 8 > vh) ? y - r.height : y) + 'px';
+}
+
+// Menu aksi (tekan lama): Download, Salin, Potong, Archive, Ubah nama, Hapus
+function fmShowMenu(ev) {
+  const n = selectedFiles.size;
+  if (!n) return;
+  const entries = getSelectedFileEntries();
+  const hasRegular = entries.some(e => e.isDirectory || !isArchivePath(e.path));
+  const items = [
+    ['dl', 'Download', () => downloadSelectedFiles()],
+    ['copy', 'Salin', () => startCopyMode()],
+    ['cut', 'Potong', () => startCutMode()]
+  ];
+  if (hasRegular) items.push(['zip', 'Archive', () => showArchiveModal()]);
+  // Extract hanya muncul kalau SEMUA yang dipilih adalah file archive (zip dkk).
+  // Kalau campuran (file/folder + zip) Extract disembunyikan.
+  const onlyArchives = entries.length > 0 && entries.every(e => !e.isDirectory && isArchivePath(e.path));
+  if (onlyArchives) items.push(['zip', 'Extract', () => entries.forEach(e => executeExtract(e.path))]);
+  if (n === 1) items.push(['ren', 'Ubah nama', () => openRenameModal(entries[0].path, entries[0].name)]);
+  items.push(['del', 'Hapus', () => deleteSelectedMulti(), true]);
+  items.push(['clr', 'Batal pilih', () => { selectedFiles.clear(); updateDeleteButton(); }]);
+  fmOpenMenu(n + ' dipilih', items, ev);
+}
+
+// Menu pilihan (ketuk baris di luar ikon saat ada file terpilih), seperti ZArchiver
+function fmShowSelMenu(ev) {
+  const boxes = () => Array.from(document.querySelectorAll('.file-checkbox'));
+  fmOpenMenu('Pilih', [
+    ['all', 'Pilih semua', () => { boxes().forEach(cb => selectedFiles.add(cb.value)); updateDeleteButton(); }],
+    ['none', 'Batalkan pemilihan', () => { selectedFiles.clear(); updateDeleteButton(); }],
+    ['inv', 'Membalikkan pilihan', () => {
+      boxes().forEach(cb => { if (selectedFiles.has(cb.value)) selectedFiles.delete(cb.value); else selectedFiles.add(cb.value); });
+      updateDeleteButton();
+    }]
+  ], ev);
+}
+
+// Dipanggil dari onclick baris (setelah ada file terpilih), seperti ZArchiver:
+//  - memilih file HANYA lewat ikon file (ketuk ikon = pilih / lepas)
+//  - ketuk baris yang BELUM terpilih -> menu pilihan: Pilih semua / Batalkan pemilihan / Membalikkan pilihan
+//  - ketuk baris yang SUDAH terpilih -> menu aksi: Download, Salin, Potong, Archive, Ubah nama, Hapus (Extract hanya jika semua zip)
+//  - tekan lama baris mana pun -> baris ikut terpilih lalu menu aksi (Salin, Potong, Hapus, dst) muncul
+let _lpTimer = null, _lpStart = null, _lpFired = false;
+window.fmRowClick = function (ev, li) {
+  if (_lpFired) { _lpFired = false; return true; }   // klik susulan setelah tekan lama diabaikan
+  if (!selectedFiles.size) return false;
+  const cb = li.querySelector(':scope > input.file-checkbox');
+  if (!cb) return false;
+  if (selectedFiles.has(cb.value)) fmShowMenu(ev);   // baris sudah terpilih -> Salin/Potong/Ubah nama/Hapus (+Extract jika zip semua)
+  else fmShowSelMenu(ev);                            // baris belum terpilih -> Pilih semua / Batalkan / Balikkan
+  return true;
+};
+
+function _fmRowOf(target) {
+  const li = target && target.closest ? target.closest('li') : null;
+  return (li && li.querySelector(':scope > input.file-checkbox')) ? li : null;
+}
+document.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const li = _fmRowOf(e.target);
+  if (!li || (e.target.closest && e.target.closest('button'))) return;
+  clearTimeout(_lpTimer);
+  _lpStart = { x: e.clientX, y: e.clientY };
+  _lpTimer = setTimeout(() => {
+    _lpTimer = null;
+    const cb = li.querySelector(':scope > input.file-checkbox');
+    if (!cb) return;
+    _lpFired = true;
+    setTimeout(() => { _lpFired = false; }, 800);
+    if (!selectedFiles.has(cb.value)) toggleSelect(cb.value);
+    fmShowMenu({ clientX: _lpStart.x, clientY: _lpStart.y });
+    try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) { /* abaikan */ }
+  }, 450);
+});
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { clearTimeout(_lpTimer); _lpTimer = null; }, true));
+document.addEventListener('pointermove', e => {
+  if (_lpTimer && _lpStart && Math.hypot(e.clientX - _lpStart.x, e.clientY - _lpStart.y) > 10) { clearTimeout(_lpTimer); _lpTimer = null; }
+}, { passive: true });
+// Tekan lama jangan memunculkan menu bawaan browser/WebView
+document.addEventListener('contextmenu', e => { if (_fmRowOf(e.target)) e.preventDefault(); });
+
+document.addEventListener('click', e => {
+  const m = document.getElementById('fmCtxMenu');
+  if (m && !m.contains(e.target) && !_lpFired) fmCloseMenu();
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fmCloseMenu(); });
+window.addEventListener('scroll', fmCloseMenu, { passive: true });
+
+// Tekan lama pada baris file tidak boleh memilih teks (dan memunculkan "Ketuk untuk melihat hasil penelusuran" di Chrome)
+(function () {
+  if (!document.getElementById('fmNoSelect')) {
+    const st = document.createElement('style');
+    st.id = 'fmNoSelect';
+    st.textContent = 'li:has(> input.file-checkbox), li:has(> input.file-checkbox) *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}';
+    document.head.appendChild(st);
+  }
+  document.addEventListener('selectstart', e => {
+    const t = e.target && (e.target.nodeType === 1 ? e.target : e.target.parentElement);
+    if (_fmRowOf(t)) e.preventDefault();
+  });
+})();

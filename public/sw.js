@@ -2,7 +2,7 @@
 // Cache aset statis agar kunjungan berikutnya dan perpindahan halaman lebih cepat.
 // Halaman HTML, API, autentikasi, dan Socket.IO TIDAK disimpan agar data akun selalu fresh.
 
-const CACHE_NAME = 'manz4vps-static-v27';
+const CACHE_NAME = 'manz4vps-static-v29';
 const PRECACHE = [
   '/panel.css',
   '/panel.js',
@@ -83,21 +83,26 @@ self.addEventListener('fetch', event => {
 
   if (!isStaticAsset) return;
 
+  const sameOrigin = url.origin === self.location.origin;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request);
-    if (cached) return cached;
-
-    try {
-      const response = await fetch(request);
-      // Cache respons sukses, termasuk CDN cross-origin bertipe opaque.
-      if (response.ok || response.type === 'opaque') {
-        try { await cache.put(request, response.clone()); } catch (_) {}
-      }
-      return response;
-    } catch (error) {
-      if (cached) return cached;
-      return new Response('', { status: 503, statusText: 'Asset unavailable offline' });
+    // Aset satu domain: tampil langsung dari cache, lalu diperbarui di belakang layar
+    // (stale-while-revalidate), supaya perubahan file tidak tertahan di cache selamanya.
+    const refresh = (sameOrigin ? fetch(request, { cache: 'no-cache' }) : fetch(request))
+      .then(async response => {
+        // Cache respons sukses, termasuk CDN cross-origin bertipe opaque.
+        if (response.ok || response.type === 'opaque') {
+          try { await cache.put(request, response.clone()); } catch (_) {}
+        }
+        return response;
+      })
+      .catch(() => null);
+    if (cached) {
+      if (sameOrigin) event.waitUntil(refresh);
+      return cached;
     }
+    const response = await refresh;
+    return response || new Response('', { status: 503, statusText: 'Asset unavailable offline' });
   })());
 });
