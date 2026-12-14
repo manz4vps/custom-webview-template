@@ -432,6 +432,16 @@ window.editorAction = async function(action) {
  }
 };
 
+// Samakan tampilan semua baris (centang tersembunyi, border, warna ikon) dengan selectedFiles
+function syncRowSelection() {
+ document.querySelectorAll('.file-checkbox').forEach(cb => {
+  const on = selectedFiles.has(cb.value);
+  cb.checked = on;
+  const li = cb.closest('li');
+  if (li) { li.classList.toggle('fm-sel', on); li.style.borderLeftColor = on ? '#3b82f6' : 'transparent'; }
+ });
+}
+
 function updateRowBorder(filePath, selected) {
  const cb = document.querySelector(`.file-checkbox[value="${CSS.escape(filePath)}"]`);
  if (cb) { const li = cb.closest('li'); if (li) li.style.borderLeftColor = selected ? '#3b82f6' : 'transparent'; }
@@ -473,6 +483,7 @@ function getSelectedFileEntries() {
 }
 
 function updateDeleteButton() { 
+ syncRowSelection();
  const bar = document.getElementById('pteroFloatingBar'); if(!bar) return; 
  const count = selectedFiles.size; 
  if (count > 0) { 
@@ -957,8 +968,8 @@ function renderFileListHTML(files, dir, listElement) {
   const sizeHtml = file.size ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-700/70 text-slate-300 font-mono border border-slate-600/40 whitespace-nowrap">${file.size}</span>` : '';
   htmlBuffer += `
   <li onclick="${action}" class="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-slate-700/40 border-b border-slate-700/40 last:border-0 transition-all duration-150 group relative" style="border-left:3px solid transparent" onmouseenter="this.style.borderLeftColor='#3b82f6'" onmouseleave="this.style.borderLeftColor=selectedFiles.has('${file.path}')?'#3b82f6':'transparent'">
-   <input type="checkbox" value="${file.path}" class="file-checkbox w-4 h-4 rounded cursor-pointer accent-blue-500 shrink-0 opacity-100 sm:opacity-40 sm:group-hover:opacity-100 transition-opacity" onclick="event.stopPropagation(); toggleSelect(this.value)">
-   ${iconSvg}
+   <input type="checkbox" value="${file.path}" class="file-checkbox hidden" onclick="event.stopPropagation(); toggleSelect(this.value)">
+   <span class="fm-ico shrink-0 cursor-pointer" onclick="event.stopPropagation(); toggleSelect(this.previousElementSibling.value)">${iconSvg}</span>
    <span class="flex-grow text-slate-100 text-sm truncate min-w-0 font-medium">${file.name}</span>
    <div class="flex items-center shrink-0 gap-2.5">
     ${sizeHtml}
@@ -2709,3 +2720,94 @@ if (document.readyState === 'loading') {
  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup, { once: true });
  else setup();
 })();
+
+
+// =====================================================================
+// MODE POTONG (pindah file ala Pterodactyl)
+// Pilih file -> tekan Move -> buka folder tujuan seperti biasa -> tekan
+// "Pindahkan ke sini". Baris yang dipotong diberi warna oranye.
+// =====================================================================
+let cutItems = [];
+let cutFromDir = '';
+
+function cutRenderStyle() {
+  let st = document.getElementById('cutStyle');
+  if (!cutItems.length) { if (st) st.remove(); return; }
+  if (!st) { st = document.createElement('style'); st.id = 'cutStyle'; document.head.appendChild(st); }
+  const sel = cutItems.map(p => 'li:has(> input.file-checkbox[value="' + String(p).replace(/["\\]/g, '\\$&') + '"])').join(',');
+  st.textContent = sel + '{background:rgba(180,83,9,.22)!important;box-shadow:inset 3px 0 0 #f59e0b}';
+}
+
+window.cutBarSync = function (tab) {
+  const bar = document.getElementById('cutBar');
+  if (!bar) return;
+  const onFiles = (tab === undefined) ? true : (tab === 'files');
+  bar.classList.toggle('hidden', !(cutItems.length > 0 && onFiles));
+};
+
+window.startCutMode = function () {
+  if (!selectedFiles.size) return;
+  cutItems = Array.from(selectedFiles);
+  cutFromDir = currentPath;
+  selectedFiles.clear();
+  document.querySelectorAll('.file-checkbox').forEach(c => { c.checked = false; });
+  updateDeleteButton();
+  cutRenderStyle();
+  const lb = document.getElementById('cutBarLabel');
+  if (lb) lb.textContent = cutItems.length + ' item dipotong';
+  window.cutBarSync('files');
+  if (typeof showToast === 'function') showToast('Buka folder tujuan, lalu tekan "Pindahkan ke sini"');
+};
+// Tombol Move di toolbar dan menu titik tiga sekarang masuk ke mode potong
+window.showMoveModal = window.startCutMode;
+
+window.cancelCutMode = function (silent) {
+  cutItems = [];
+  cutFromDir = '';
+  cutRenderStyle();
+  window.cutBarSync();
+  if (!silent && typeof showToast === 'function') showToast('Pemotongan dibatalkan', 'warning');
+};
+
+window.cutPasteHere = async function () {
+  if (!cutItems.length) return;
+  if (currentPath === cutFromDir) {
+    if (typeof showToast === 'function') showToast('Buka folder tujuan yang berbeda dulu', 'warning');
+    return;
+  }
+  for (const p of cutItems) {
+    if (currentPath === p || currentPath.startsWith(p + '/')) {
+      if (typeof showToast === 'function') showToast('Tidak bisa memindah folder ke dalam dirinya sendiri', 'error');
+      return;
+    }
+  }
+  const btn = document.getElementById('cutPasteBtn');
+  if (btn) btn.disabled = true;
+  if (window.startProgress) window.startProgress();
+  try {
+    const res = await fetch('/api/move', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: cutItems, destination: currentPath })
+    });
+    let data = {};
+    try { data = await res.json(); } catch (e) { /* respons bukan JSON */ }
+    if (res.ok) {
+      delete folderCache[cutFromDir];
+      delete folderCache[currentPath];
+      cutItems = [];
+      cutFromDir = '';
+      cutRenderStyle();
+      window.cutBarSync();
+      await loadFiles(currentPath, false);
+      if (typeof showToast === 'function') showToast(data.message || 'File berhasil dipindah');
+    } else if (typeof showToast === 'function') {
+      showToast(data.message || 'Gagal memindah file', 'error');
+    }
+  } catch (e) {
+    if (typeof showToast === 'function') showToast('Error jaringan', 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+    if (window.finishProgress) window.finishProgress();
+  }
+};

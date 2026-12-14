@@ -1292,6 +1292,7 @@ async function resetCustomStartup() {
 
 function showTab(tab, addToHistory = true, forceRefresh = false) {
  if (window.startProgress) window.startProgress();
+ if (typeof cutBarSync === 'function') cutBarSync(tab);
 
  // Tutup semua modal saat ganti tab supaya ga ngikut ke tab lain
  ['pluginInstallModal','modInstallModal','genericModal','installConfirmModal','installWipeConfirmModal'].forEach(id => {

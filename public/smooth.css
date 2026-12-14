@@ -140,3 +140,13 @@ html, body {
   font-variant-ligatures: none;
 }
 #terminal { line-height: 1.45 !important; font-weight: 400; }
+
+/* ============================================================
+   FILE MANAGER: pilih file dengan menekan ikonnya (checkbox per baris disembunyikan).
+   Ikon dibesarkan; file terpilih berwarna biru, file yang dipotong berwarna oranye.
+   ============================================================ */
+li .fm-ico > div { width: 2.5rem; height: 2.5rem; border-radius: .75rem; transition: background-color .15s ease, border-color .15s ease, color .15s ease, scale .12s ease; }
+li .fm-ico > div svg { width: 1.25rem; height: 1.25rem; }
+li .fm-ico:active > div { scale: .9; }
+li.fm-sel { background-color: rgba(37, 99, 235, .12); }
+li.fm-sel .fm-ico > div { background-color: #2563eb; border-color: #3b82f6; color: #fff; }
