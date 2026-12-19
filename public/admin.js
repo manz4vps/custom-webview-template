@@ -1,23 +1,6 @@
 let allUsers = [];
 
 
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      if (container.children.length >= 5) container.removeChild(container.lastChild);
-      const isSuccess = type === 'success', isWarning = type === 'warning';
-      const borderColor = isSuccess ? 'border-green-500/40' : isWarning ? 'border-yellow-500/40' : 'border-red-500/40';
-      const iconBg = isSuccess ? 'bg-green-500/20 text-green-400' : isWarning ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400';
-      const barColor = isSuccess ? 'bg-green-500' : isWarning ? 'bg-yellow-500' : 'bg-red-500';
-      const icon = isSuccess ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>';
-      const toast = document.createElement('div');
-      toast.className = `relative bg-[#1e293b] border ${borderColor} text-white px-4 py-3 rounded-2xl flex items-center gap-3 shadow-2xl shadow-black/40 overflow-hidden`;
-      toast.style.animation = 'toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1)';
-      toast.innerHTML = `<div class="w-7 h-7 rounded-full ${iconBg} flex items-center justify-center font-black text-sm flex-shrink-0">${icon}</div><span class="text-[13px] font-semibold leading-snug flex-1">${message}</span><button class="text-slate-500 hover:text-white transition text-xl leading-none flex-shrink-0 ml-1">×</button><div class="absolute bottom-0 left-0 h-[2px] ${barColor} toast-bar rounded-full" style="width:100%;transition:width 4s linear;"></div>`;
-      container.insertBefore(toast, container.firstChild);
-      requestAnimationFrame(() => { requestAnimationFrame(() => { const bar = toast.querySelector('.toast-bar'); if (bar) bar.style.width = '0%'; }); });
-      const autoRemove = setTimeout(() => { toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); }, 4200);
-      toast.querySelector('button').addEventListener('click', () => { clearTimeout(autoRemove); toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); });
-    }
 
     function toggleAdminDrawer(force) {
       const open = typeof force === 'boolean' ? force : !document.body.classList.contains('drawer-open');
@@ -33,7 +16,7 @@ let allUsers = [];
     };
     function adminNavigate(id) {
       const route = ADMIN_SECTION_ROUTES[id];
-      if (route) window.location.href = route;
+      if (route) { document.documentElement.classList.add('adm-navigating'); window.location.href = route; }
       toggleAdminDrawer(false);
     }
 
@@ -803,9 +786,9 @@ let allUsers = [];
     function openCreateServerModal() {
       document.getElementById('cs-server-name').value = '';
       document.getElementById('cs-engine').value = 'java';
-      document.getElementById('cs-ram').value = '3072';
-      document.getElementById('cs-cpu').value = '200';
-      document.getElementById('cs-disk').value = '10240';
+      document.getElementById('cs-ram').value = '2048';
+      document.getElementById('cs-cpu').value = '100';
+      document.getElementById('cs-disk').value = '5120';
       const errEl = document.getElementById('cs-error');
       const resEl = document.getElementById('cs-result');
       errEl.classList.add('hidden'); errEl.textContent = '';
@@ -815,8 +798,85 @@ let allUsers = [];
       const btn = document.getElementById('cs-btn');
       btn.textContent = 'Buat Server'; btn.disabled = false;
       csRenderUserList();
+      csUpdateEgg();
       document.getElementById('modal-create-server').classList.remove('hidden');
       setTimeout(() => document.getElementById('cs-server-name').focus(), 100);
+    }
+
+    /* ----- Pilihan egg: software, versi, Java ----- */
+    const csVersionCache = {};
+    let csEggRequest = 0;
+
+    function csEnsureEggFields() {
+      if (document.getElementById('cs-egg-fields')) return;
+      const cls = 'w-full bg-slate-900 p-3 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition text-sm';
+      const field = (id, label) => `<div id="${id}-wrap"><label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wide">${label}</label><select id="${id}" class="${cls}"></select></div>`;
+      const engine = document.getElementById('cs-engine');
+      engine.parentElement.insertAdjacentHTML('afterend', `<div id="cs-egg-fields" class="space-y-3">${field('cs-software', 'Software')}${field('cs-version', 'Versi')}${field('cs-java', 'Versi Java')}</div>`);
+      engine.addEventListener('change', csUpdateEgg);
+      document.getElementById('cs-software').addEventListener('change', csLoadVersions);
+      // Modal jadi lebih tinggi, jadi harus bisa di-scroll di HP.
+      const box = document.getElementById('modal-create-server').firstElementChild;
+      box.style.maxHeight = '90vh';
+      box.style.overflowY = 'auto';
+    }
+
+    function csFill(id, items) {
+      document.getElementById(id).innerHTML = items.map(([value, text]) => `<option value="${value}">${text}</option>`).join('');
+    }
+
+    function csUpdateEgg() {
+      csEnsureEggFields();
+      const isJava = document.getElementById('cs-engine').value === 'java';
+      document.getElementById('cs-software-wrap').classList.toggle('hidden', !isJava);
+      document.getElementById('cs-java-wrap').classList.toggle('hidden', !isJava);
+      if (isJava) {
+        csFill('cs-software', [['paper', 'PaperMC (Ringan)'], ['purpur', 'Purpur'], ['fabric', 'Fabric (Mod Loader)'], ['vanilla', 'Vanilla (Mojang)']]);
+        csLoadJava();
+      }
+      csLoadVersions();
+    }
+
+    async function csLoadJava() {
+      let list = [25, 21, 17, 8];
+      csFill('cs-java', [['auto', 'Otomatis (sesuai versi MC)'], ...list.map(v => [v, 'Java ' + v])]);
+      try {
+        const data = await (await fetch('/api/version-catalog')).json();
+        if (data.javaLts?.length) {
+          const picked = document.getElementById('cs-java').value;
+          csFill('cs-java', [['auto', 'Otomatis (sesuai versi MC)'], ...data.javaLts.map(v => [v, 'Java ' + v])]);
+          document.getElementById('cs-java').value = picked;
+        }
+      } catch (e) {}
+    }
+
+    async function csFetchMcVersions(software) {
+      if (csVersionCache[software]) return csVersionCache[software];
+      const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(); return r.json(); };
+      let list;
+      if (software === 'paper') list = Object.values((await get('https://fill.papermc.io/v3/projects/paper')).versions).flat();
+      else if (software === 'purpur') list = (await get('https://api.purpurmc.org/v2/purpur')).versions;
+      else if (software === 'fabric') list = (await get('https://meta.fabricmc.net/v2/versions/game')).filter(v => v.stable).map(v => v.version);
+      else list = (await get('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json')).versions.filter(v => v.type === 'release').map(v => v.id);
+      list = list.filter(v => /^\d+(\.\d+)+$/.test(v))
+        .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+      return (csVersionCache[software] = list);
+    }
+
+    async function csLoadVersions() {
+      const request = ++csEggRequest;
+      const engine = document.getElementById('cs-engine').value;
+      const later = ['', 'Pasang nanti'];
+      if (engine === 'node') return csFill('cs-version', [...['24', '22', '20', '18', '16', '23', '21', '19', '14'].map(v => [v, 'Node.js ' + v]), later]);
+      if (engine === 'python') return csFill('cs-version', [...['3.13', '3.14', '3.12', '3.11', '3.15'].map(v => [v, 'Python ' + v]), later]);
+      csFill('cs-version', [['', 'Memuat versi...']]);
+      try {
+        const list = await csFetchMcVersions(document.getElementById('cs-software').value);
+        if (request !== csEggRequest) return;
+        csFill('cs-version', [...list.map(v => [v, v]), later]);
+      } catch (e) {
+        if (request === csEggRequest) csFill('cs-version', [['', 'Gagal memuat versi (pasang nanti)']]);
+      }
     }
 
     function closeCreateServerModal() {
@@ -873,18 +933,21 @@ let allUsers = [];
       const ram = document.getElementById('cs-ram').value;
       const cpu = document.getElementById('cs-cpu').value;
       const disk = document.getElementById('cs-disk').value;
+      const software = document.getElementById('cs-software').value;
+      const version = document.getElementById('cs-version').value;
+      const javaVersion = document.getElementById('cs-java').value;
       btn.textContent = 'Membuat...'; btn.disabled = true;
       try {
         const res = await fetch('/api/admin/create-server-for-users', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ serverName, usernames: Array.from(csSelectedUsers), engine, ram, cpu, disk })
+          body: JSON.stringify({ serverName, usernames: Array.from(csSelectedUsers), engine, ram, cpu, disk, software, version, javaVersion })
         });
         const data = await res.json();
         if (res.ok) {
           const successList = data.results.filter(r => r.success);
           const failList = data.results.filter(r => !r.success);
           resEl.innerHTML = [
-            ...successList.map(r => `<div class="text-green-400">✓ ${r.username} — server "${serverName}" dibuat</div>`),
+            ...successList.map(r => `<div class="text-green-400">✓ ${r.username} — server "${serverName}" dibuat${data.installing ? ', sedang diinstall' : ''}</div>`),
             ...failList.map(r => `<div class="text-red-400">✗ ${r.username} — ${r.error}</div>`)
           ].join('');
           resEl.classList.remove('hidden');

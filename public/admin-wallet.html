@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id" style="background-color:#0f172a">
+<head>
+  <meta charset="UTF-8">
+  <style>html,body{background-color:#0f172a !important;}</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="color-scheme" content="dark">
+  <title>Kelola Wallet — Manz4VPS Admin</title>
+  <script>/* Cache CSS Tailwind: kunjungan berikutnya tampil langsung, script Tailwind tidak lagi menahan render */
+(function(){var k='twcss:v1:'+location.pathname,c=null;try{c=localStorage.getItem(k)}catch(e){}
+if(c){var s=document.createElement('style');s.setAttribute('data-twc','');s.textContent=c;document.head.appendChild(s);var t=document.createElement('script');t.src='https://cdn.tailwindcss.com';t.async=true;document.head.appendChild(t)}else{document.write('<script src="https://cdn.tailwindcss.com"><\/script>')}
+function sv(){try{var b='',a=document.querySelectorAll('style'),i,x;for(i=0;i<a.length;i++){if(a[i].hasAttribute('data-twc'))continue;x=a[i].textContent||'';if(x.indexOf('tailwindcss v')>-1&&x.length>b.length)b=x}if(b.length>2000&&b.length<900000&&(!c||b.length>=c.length*.5))localStorage.setItem(k,b)}catch(e){}}
+addEventListener('load',function(){setTimeout(sv,1500)});addEventListener('pagehide',sv)})();</script>
+  <script src="/panel-common.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { background: #0f172a; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; min-height: 100vh; }
+
+    /* --- Preserve old class aliases used by JS/modals --- */
+    .bg-panel { background-color: #1e293b; }
+    .bg-panel-2 { background-color: #141d2e; }
+
+    /* --- Animations --- */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-spin-pro { animation: spin 0.85s linear infinite; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(28px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .slide-up { animation: slideUp 0.22s cubic-bezier(0.34,1.2,0.64,1); }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(100%) scale(0.9); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(100%) scale(0.9); } }
+    @keyframes pulseLive { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(52,211,153,0.5);} 50%{opacity:.7;box-shadow:0 0 0 5px rgba(52,211,153,0);} }
+    .live-dot { animation: pulseLive 2.2s ease-in-out infinite; }
+    @keyframes pulseRed { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.4);} 50%{box-shadow:0 0 0 5px rgba(239,68,68,0);} }
+
+    /* --- Modal / tab helpers --- */
+    .tab-btn { transition: all 0.12s; border-bottom: 2px solid transparent; }
+    .tab-btn.active { border-bottom-color: #3b82f6; color: #93c5fd; }
+    .tab-btn:not(.active) { color: #64748b; }
+    .tab-btn:not(.active):hover { color: #94a3b8; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    input[type=number]::-webkit-inner-spin-button { opacity: 0.4; }
+
+    /* --- Server rows inside modal --- */
+    .server-row { transition: background 0.12s; }
+    .server-row:hover { background: rgba(30,41,59,0.7); }
+    .server-row.selected { background: rgba(239,68,68,0.06); border-color: rgba(239,68,68,0.25) !important; }
+    .srv-checkbox { accent-color: #ef4444; width: 15px; height: 15px; cursor: pointer; flex-shrink: 0; }
+
+    /* ============================================================
+       PREMIUM ADMIN UI — Design tokens
+    ============================================================ */
+    /* Topbar */
+    .adm-topbar {
+      background: rgba(6,9,15,0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(30,41,59,0.8);
+    }
+
+    /* Stat cards */
+    .adm-stat {
+      background: #0b1220;
+      border: 1px solid rgba(30,41,59,0.9);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      transition: border-color .2s, transform .15s;
+    }
+    .adm-stat::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+    }
+    .adm-stat.blue::before  { background: linear-gradient(90deg, #2563eb, #60a5fa); }
+    .adm-stat.violet::before { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+    .adm-stat.green::before  { background: linear-gradient(90deg, #059669, #34d399); }
+    .adm-stat.gray::before   { background: linear-gradient(90deg, #334155, #64748b); }
+    .adm-stat:hover { border-color: rgba(59,130,246,.3); transform: translateY(-2px); }
+
+    /* Section cards */
+    .adm-card {
+      background: #0b1220;
+      border: 1px solid rgba(30,41,59,0.9);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .adm-card-header {
+      border-bottom: 1px solid rgba(30,41,59,0.8);
+      padding: 14px 20px;
+    }
+
+    /* Resource sub-cards */
+    .res-box {
+      background: #060c18;
+      border: 1px solid rgba(30,41,59,0.7);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    /* User rows */
+    .user-row {
+      border-bottom: 1px solid rgba(20,30,50,0.8);
+      transition: background .15s;
+    }
+    .user-row:last-child { border-bottom: none; }
+    .user-row:hover { background: rgba(15,28,46,0.6); }
+
+    /* Settings toggle */
+    .adm-toggle-track { background: #1e293b; }
+    .adm-toggle-track.on { background: #059669; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+
+    /* Input focus ring */
+    input:focus, select:focus, textarea:focus { outline: none; }
+
+    /* Admin navigation drawer — existing palette preserved */
+    .adm-drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);z-index:60;opacity:0;pointer-events:none;transition:opacity .22s}
+    .adm-drawer{position:fixed;z-index:61;inset:0 auto 0 0;width:min( min(86vw,310px),310px);background:#0b1220;border-right:1px solid rgba(51,65,85,.7);transform:translateX(-105%);transition:transform .24s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:18px 14px;box-shadow:20px 0 60px rgba(0,0,0,.35)}
+    body.drawer-open .adm-drawer{transform:translateX(0)} body.drawer-open .adm-drawer-backdrop{opacity:1;pointer-events:auto}
+    .adm-nav-link{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border-radius:11px;color:#94a3b8;font-size:12px;font-weight:750;text-align:left;transition:background .15s,color .15s}
+    .adm-nav-link:hover,.adm-nav-link.active{background:rgba(30,41,59,.75);color:#e2e8f0}
+    .adm-nav-link.active{box-shadow:inset 2px 0 #60a5fa}
+    .adm-nav-link svg{width:17px;height:17px;flex-shrink:0}
+    .adm-chart-wrap{background:#060c18;border:1px solid rgba(30,41,59,.7);border-radius:13px;padding:12px;min-width:0}
+    #resource-chart{display:block;width:100%;height:170px}
+    .adm-month-bar{height:7px;border-radius:99px;background:#1e293b;overflow:hidden}
+    .adm-month-bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#60a5fa)}
+    .adm-section{scroll-margin-top:76px}
+    @media(min-width:900px){.adm-drawer{width:290px}}
+  </style>
+<link rel="stylesheet" href="/smooth.css">
+<link rel="stylesheet" href="/admin-ui.css">
+<script src="/notify.js"></script>
+</head>
+<body>
+
+<!-- ═══ TOPBAR ═══ -->
+<header class="adm-topbar sticky top-0 z-30">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+
+    <!-- Menu + Brand -->
+    <div class="flex items-center gap-3 min-w-0">
+      <button type="button" onclick="toggleAdminDrawer(true)" aria-label="Buka menu admin" class="w-9 h-9 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/60 text-slate-300 flex items-center justify-center flex-shrink-0 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="relative flex-shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center">
+          <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        </div>
+        <span class="live-dot absolute -top-0.5 -right-0.5 w-2 h-2 bg-emerald-400 rounded-full border border-[#06090f]"></span>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1 text-[10px] text-slate-600 font-semibold">
+          <span>Manz4vps</span>
+          <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+          <span class="text-red-400 font-bold">Admin</span>
+        </div>
+        <p class="text-[13px] font-black text-white leading-none">Kelola Wallet</p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-2">
+      <button onclick="loadData()" title="Refresh" class="w-8 h-8 rounded-lg bg-slate-800/60 hover:bg-slate-700 border border-slate-700/50 text-slate-400 hover:text-white flex items-center justify-center transition active:scale-95">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      </button>
+      <button onclick="window.location.href='/dashboard'" class="h-8 px-3 rounded-lg bg-slate-800/60 hover:bg-slate-700 border border-slate-700/50 text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Dashboard
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="adm-drawer-backdrop" onclick="toggleAdminDrawer(false)"></div>
+<aside class="adm-drawer" aria-label="Navigasi admin" aria-hidden="true" id="admin-drawer">
+  <div class="adm-d-head">
+    <div class="adm-d-brand">
+      <div class="adm-d-logo"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg></div>
+      <div><h1>Manz4vps</h1><div class="adm-d-sub" data-pv="Panel V">Panel</div></div>
+    </div>
+    <button onclick="toggleAdminDrawer(false)" aria-label="Tutup menu" class="adm-d-close"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+  </div>
+  <nav class="adm-d-nav">
+    <p class="adm-d-label">Menu</p>
+    <button class="adm-nav-link" data-target="section-resource" onclick="adminNavigate('section-resource',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" stroke-width="2"/><path stroke-width="2" stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>Resource VPS</button>
+    <button class="adm-nav-link" data-target="section-overview" onclick="adminNavigate('section-overview',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2"/></svg>Ringkasan</button>
+    <button class="adm-nav-link" data-target="section-users" onclick="adminNavigate('section-users',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M10 11a4 4 0 100-8 4 4 0 000 8zm8-7.5a4 4 0 010 7.75"/></svg>Manajemen User</button>
+    <button class="adm-nav-link" onclick="toggleAdminDrawer(false);document.documentElement.classList.add('adm-navigating');window.location.href='/admin/store'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>Kelola Store</button>
+    <button class="adm-nav-link active" onclick="toggleAdminDrawer(false);document.documentElement.classList.add('adm-navigating');window.location.href='/admin/wallet'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h12a2 2 0 012 2v2M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-3M3 7h16a2 2 0 012 2v2m0 0h-4a2 2 0 100 4h4v-4z"/></svg>Kelola Wallet</button>
+    <button class="adm-nav-link" data-target="section-settings" onclick="adminNavigate('section-settings',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3m15.36-6.36l-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0l-1.42-1.42M7.06 7.06L5.64 5.64"/></svg>Pengaturan</button>
+    <button class="adm-nav-link" onclick="toggleAdminDrawer(false);document.documentElement.classList.add('adm-navigating');window.location.href='/admin/serverport'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8a15 15 0 0118 0M6 11a10 10 0 0112 0m-9 3a5 5 0 016 0m-3 4h.01"/></svg>Kelola IP &amp; Port</button>
+  </nav>
+  <div class="adm-d-foot"><button class="adm-nav-link adm-logout" onclick="window.location.href='/logout'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Logout</button></div>
+</aside>
+
+<!-- ═══ PAGE CONTENT ═══ -->
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-4">
+<div class="adm-page-hero">
+  <div class="relative z-10"><span class="adm-eyebrow"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Wallet management</span>
+    <h1 class="text-xl sm:text-2xl font-black text-white mt-3">Kelola Wallet</h1>
+    <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">Lihat credits yang dimiliki tiap user, beri atau kurangi credits, atur reward AFK, dan buat kupon.</p></div>
+</div>
+<div class="adm-stats-strip">
+  <div class="adm-stats-item amber"><div class="adm-stats-label"><span class="adm-stats-icon">◉</span><span>Credits Beredar</span></div><p id="ws-total" class="adm-stats-value">&mdash;</p><span class="adm-stats-caption">Semua user</span></div>
+  <div class="adm-stats-item blue"><div class="adm-stats-label"><span class="adm-stats-icon">♙</span><span>User</span></div><p id="ws-users" class="adm-stats-value">&mdash;</p><span class="adm-stats-caption">Total akun</span></div>
+  <div class="adm-stats-item green"><div class="adm-stats-label"><span class="adm-stats-icon">●</span><span>Punya Credits</span></div><p id="ws-holders" class="adm-stats-value">&mdash;</p><span class="adm-stats-caption">Saldo di atas 0</span></div>
+</div>
+<div class="adm-card">
+  <div class="adm-card-header flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div><h2 class="text-sm font-black text-white">Credits User</h2><p class="text-[10px] text-slate-500 mt-0.5">Diurutkan dari credits terbanyak. Ketuk user untuk mengatur credits-nya.</p></div>
+    <input id="wl-search" oninput="renderUsers()" placeholder="Cari user..." class="w-full sm:w-52 bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-700 focus:border-blue-600/50 transition">
+  </div>
+  <div id="wl-list"><p class="text-xs text-slate-600 p-4">Memuat...</p></div>
+</div>
+<div class="adm-card">
+  <div class="adm-card-header"><h2 class="text-sm font-black text-white">Beri / Kurangi Credits</h2><p class="text-[10px] text-slate-500 mt-0.5">Isi jumlah negatif (misal -20) untuk mengurangi. Saldo tidak bisa di bawah 0.</p></div>
+  <div class="p-4 sm:p-5">
+    <div class="grid grid-cols-5 gap-2">
+      <input id="wl-user" list="wl-users" placeholder="Username" autocomplete="off" class="col-span-3 bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-blue-600/50 transition"><datalist id="wl-users"></datalist>
+      <input id="wl-amount" type="number" step="0.01" inputmode="decimal" placeholder="Jumlah" class="col-span-2 bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-blue-600/50 transition">
+    </div>
+    <button id="wl-btn" onclick="adjustCoins()" class="w-full mt-2 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-[0.98] text-white text-sm font-black transition disabled:opacity-50">Terapkan</button>
+  </div>
+</div>
+<div class="adm-card">
+  <div class="adm-card-header"><h2 class="text-sm font-black text-white">Reset Resource User</h2><p class="text-[10px] text-slate-500 mt-0.5">Sekali ketuk: semua resource beli/kupon user (RAM, CPU, Disk, Port, Slot) kembali ke awal, berlaku juga untuk admin. Berlaku di server setelah restart. Credits tidak dikembalikan.</p></div>
+  <div class="p-4 sm:p-5 space-y-3">
+    <input id="rs-user" list="wl-users" placeholder="Username" autocomplete="off" class="w-full bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-blue-600/50 transition">
+    <button id="rs-btn" onclick="resetRes()" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 active:scale-[0.98] text-white text-sm font-black transition disabled:opacity-50">Reset Resource</button>
+  </div>
+</div>
+<div class="adm-card">
+  <div class="adm-card-header"><h2 class="text-sm font-black text-white">Reward AFK</h2><p class="text-[10px] text-slate-500 mt-0.5">Credits dasar per menit untuk user yang AFK (belum dikali Party Boost).</p></div>
+  <div class="p-4 sm:p-5 space-y-3">
+    <label class="block"><span class="text-[10px] font-black text-slate-500 uppercase tracking-wider">Credits / menit</span><input id="st-afk" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1" class="mt-1.5 w-full bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-blue-600/50 transition"></label>
+    <button id="st-save" onclick="saveAfk()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-sm font-black transition disabled:opacity-50">Simpan Reward</button>
+  </div>
+</div>
+        <div class="adm-card" id="coupon-settings">
+          <div class="adm-card-header flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/15 flex items-center justify-center text-violet-400"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg></div>
+            <div><h2 class="text-sm font-black text-white">Kupon</h2><p class="text-[10px] text-slate-500 mt-0.5">Kode hadiah yang ditukar user di Wallet. Isi hadiahnya bebas diatur.</p></div>
+          </div>
+          <div class="p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block"><span class="text-[10px] font-black text-slate-500 uppercase tracking-wider">Kode <span class="text-slate-600 normal-case font-semibold">kosong = acak</span></span><input id="cp-code" type="text" maxlength="32" autocomplete="off" spellcheck="false" placeholder="MZ-XXXX-XXXX" class="mt-1.5 w-full bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white font-mono uppercase focus:border-blue-600/50 transition"></label>
+              <label class="block"><span class="text-[10px] font-black text-slate-500 uppercase tracking-wider">Batas pakai <span class="text-slate-600 normal-case font-semibold">0 = bebas</span></span><input id="cp-max" type="number" min="0" step="1" inputmode="numeric" placeholder="0" class="mt-1.5 w-full bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-blue-600/50 transition"></label>
+            </div>
+            <div>
+              <p class="text-[10px] font-black text-slate-500 uppercase tracking-wider">Isi hadiah <span class="text-slate-600 normal-case font-semibold">isi yang mau diberikan saja, sisanya kosongkan</span></p>
+              <div class="grid grid-cols-2 gap-3 mt-1.5">
+                <label class="block"><span class="text-[10px] font-bold text-amber-300/80">Credits</span><input id="cp-coins" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" class="mt-1 w-full bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-blue-600/50 transition"></label>
+                <label class="block"><span class="text-[10px] font-bold text-violet-300/80">RAM <span class="text-slate-600 font-semibold">GB</span></span><input id="cp-ram" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" class="mt-1 w-full bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-blue-600/50 transition"></label>
+                <label class="block"><span class="text-[10px] font-bold text-blue-300/80">CPU <span class="text-slate-600 font-semibold">core (1 = 100%)</span></span><input id="cp-cpu" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" class="mt-1 w-full bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-blue-600/50 transition"></label>
+                <label class="block"><span class="text-[10px] font-bold text-emerald-300/80">Disk <span class="text-slate-600 font-semibold">GB</span></span><input id="cp-disk" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" class="mt-1 w-full bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-blue-600/50 transition"></label>
+                <label class="block"><span class="text-[10px] font-bold text-amber-300/80">Port</span><input id="cp-port" type="number" min="0" step="1" inputmode="numeric" placeholder="0" class="mt-1 w-full bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-blue-600/50 transition"></label>
+                <label class="block"><span class="text-[10px] font-bold text-slate-400">Kedaluwarsa <span class="text-slate-600 font-semibold">opsional</span></span><input id="cp-exp" type="datetime-local" class="mt-1 w-full bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-blue-600/50 transition"></label>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">Contoh: isi <b class="text-slate-400">RAM 2</b> dan <b class="text-slate-400">CPU 1</b> saja untuk kupon tanpa credits, atau isi <b class="text-slate-400">Credits 50</b> saja. Satu user hanya bisa menukar satu kupon yang sama satu kali. Hadiah resource masuk ke inventori Store user.</p>
+            <button id="cp-create" onclick="createCoupon()" class="w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-500 active:scale-[0.98] text-white text-sm font-black transition disabled:opacity-50">Buat Kupon</button>
+            <div class="border-t border-slate-800/80 pt-4">
+              <div class="flex items-center justify-between gap-2"><p class="text-xs font-black text-white">Daftar Kupon <span id="cp-count" class="text-slate-500 font-bold"></span></p><button onclick="loadCoupons()" class="text-[11px] font-black text-blue-400 hover:text-blue-300 transition">Muat ulang</button></div>
+              <div id="cp-list" class="mt-3 space-y-2"><p class="text-xs text-slate-600">Memuat...</p></div>
+            </div>
+          </div>
+        </div>
+
+</div>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] space-y-1.5 w-72 flex flex-col gap-1.5"></div>
+
+<script src="/admin-shell.js?v=2"></script>
+<script>
+var users=[];
+var fmtKoin=function(n){return (Number(n)||0).toLocaleString('id-ID',{maximumFractionDigits:2});};
+async function loadUsers(){
+  try{
+    var r=await api('/api/admin/users'); if(r.status===403) return location.href='/';
+    users=Array.isArray(r.data)?r.data:[];
+    $('ws-total').textContent=fmtKoin(users.reduce(function(s,u){return s+(Number(u.coins)||0);},0));
+    $('ws-users').textContent=users.length; $('ws-holders').textContent=users.filter(function(u){return (Number(u.coins)||0)>0;}).length;
+    $('wl-users').innerHTML=users.map(function(u){return '<option value="'+esc(u.username)+'">';}).join('');
+    renderUsers();
+  }catch(e){ $('wl-list').innerHTML='<p class="text-xs text-red-400 p-4">Gagal memuat data user.</p>'; }
+}
+function renderUsers(){
+  var q=($('wl-search').value||'').toLowerCase();
+  var cmp=function(a,b){return (Number(b.coins)||0)-(Number(a.coins)||0)||String(a.username).localeCompare(String(b.username));};
+  var rank={}; users.slice().sort(cmp).forEach(function(u,i){rank[u.username]=i+1;});
+  var list=users.slice().sort(cmp).filter(function(u){return !q||u.username.toLowerCase().indexOf(q)>=0||String(u.email||'').toLowerCase().indexOf(q)>=0;});
+  if(!list.length){ $('wl-list').innerHTML='<p class="text-xs text-slate-600 p-4 text-center">Tidak ada user ditemukan.</p>'; return; }
+  $('wl-list').innerHTML=list.map(function(u){
+    var r=rank[u.username], rc=r===1?'text-amber-300':r===2?'text-slate-300':r===3?'text-orange-400':'text-slate-600', c=Number(u.coins)||0;
+    return '<div class="user-row cursor-pointer" data-user="'+esc(u.username)+'"><div class="px-5 py-3.5 flex items-center gap-3">'+
+      '<span class="w-6 text-center text-[11px] font-black tabular-nums '+rc+'">#'+r+'</span>'+
+      '<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-600/20 to-orange-600/10 border border-amber-500/20 flex items-center justify-center font-black text-amber-300 text-sm flex-shrink-0">'+esc(u.username.charAt(0).toUpperCase())+'</div>'+
+      '<div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><span class="font-black text-white text-sm">'+esc(u.username)+'</span>'+(u.isAdmin?'<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/25">ADMIN</span>':'')+'</div>'+
+      '<p class="text-[10px] text-slate-600 mt-0.5 truncate">'+esc(u.email||'')+'</p></div>'+
+      '<div class="text-right flex-shrink-0"><p class="text-sm font-black tabular-nums leading-none '+(c>0?'text-amber-300':'text-slate-600')+'">'+fmtKoin(c)+'</p><p class="text-[9px] font-bold text-slate-600 mt-1 tracking-wider">CREDITS</p></div></div></div>';
+  }).join('');
+}
+document.addEventListener('click',function(e){
+  var row=e.target.closest?e.target.closest('#wl-list [data-user]'):null; if(!row) return;
+  $('wl-user').value=row.getAttribute('data-user'); $('wl-amount').focus(); $('wl-user').scrollIntoView({behavior:'smooth',block:'center'});
+});
+async function adjustCoins(){
+  var user=($('wl-user').value||'').trim(), amt=parseFloat($('wl-amount').value);
+  if(!user||!isFinite(amt)||amt===0) return showToast('Isi username dan jumlah credits (bukan 0).','error');
+  var btn=$('wl-btn'); btn.disabled=true;
+  try{
+    var r=await api('/api/admin/wallet/adjust',{username:user,amount:amt});
+    if(r.ok&&r.data.success){ showToast(esc(user)+': '+(r.data.delta>=0?'+':'')+r.data.delta+' credits. Saldo sekarang '+r.data.coins+'.'); $('wl-amount').value=''; loadUsers(); }
+    else showToast(r.data.error||'Gagal','error');
+  }catch(e){ showToast('Gagal menyesuaikan credits','error'); }
+  btn.disabled=false;
+}
+
+async function resetRes(name){
+  var user=(name||$('rs-user').value||'').trim();
+  if(!user) return showToast('Isi username dulu.','error');
+  try{
+    var r=await api('/api/admin/users/reset-resources',{username:user});
+    if(r.ok&&r.data.success) showToast('Resource '+user+' direset ke awal.'); else showToast(r.data.error||'Gagal reset','error');
+  }catch(e){ showToast('Gagal reset resource','error'); }
+}
+async function loadAfk(){ try{ var d=await (await fetch('/api/admin/config')).json(); var s=d.store||{}; $('st-afk').value=s.afkRate===undefined?1:s.afkRate; }catch(e){} }
+async function saveAfk(){
+  var btn=$('st-save'); btn.disabled=true; var v=parseFloat($('st-afk').value);
+  try{ var r=await api('/api/admin/config',{store:{afkRate:isFinite(v)&&v>0?v:0}}); if(r.ok&&r.data.success){ showToast('Reward AFK disimpan!'); loadAfk(); } else showToast(r.data.error||'Gagal menyimpan','error'); }catch(e){ showToast('Gagal menyimpan','error'); }
+  btn.disabled=false;
+}
+window.loadData=function(){ loadUsers(); loadAfk(); if(window.loadCoupons) loadCoupons(); };
+loadUsers(); loadAfk();
+</script>
+<script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+    var STATUS = { active: ['Aktif', 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'], inactive: ['Nonaktif', 'bg-slate-700/40 text-slate-400 border-slate-600/40'], expired: ['Kedaluwarsa', 'bg-orange-500/10 text-orange-400 border-orange-500/25'], exhausted: ['Habis', 'bg-red-500/10 text-red-400 border-red-500/25'] };
+    function gb(mb) { return mb >= 1024 ? parseFloat((mb / 1024).toFixed(2)) + ' GB' : mb + ' MB'; }
+    function rewardText(c) {
+      var o = [];
+      if (c.coins > 0) o.push(c.coins + ' credits'); if (c.ram > 0) o.push(gb(c.ram) + ' RAM'); if (c.cpu > 0) o.push(parseFloat((c.cpu / 100).toFixed(2)) + ' core CPU');
+      if (c.disk > 0) o.push(gb(c.disk) + ' Disk'); if (c.port > 0) o.push(c.port + ' Port');
+      return o.join(' · ') || '-';
+    }
+    function fmtDate(ms) { try { return new Date(ms).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+    function copyText(t) {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+      return new Promise(function (ok, no) { try { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var r = document.execCommand('copy'); document.body.removeChild(a); r ? ok() : no(); } catch (e) { no(e); } });
+    }
+    async function post(url, body) { var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); var d = {}; try { d = await r.json(); } catch (e) {} return { ok: r.ok, data: d }; }
+
+    window.loadCoupons = async function () {
+      var box = $('cp-list'); if (!box) return;
+      try {
+        var r = await fetch('/api/admin/coupons', { cache: 'no-store' }), list = await r.json();
+        if (!r.ok) { box.innerHTML = '<p class="text-xs text-red-400">' + esc(list.error || 'Gagal memuat kupon.') + '</p>'; return; }
+        $('cp-count').textContent = list.length ? '(' + list.length + ')' : '';
+        if (!list.length) { box.innerHTML = '<p class="text-xs text-slate-600">Belum ada kupon. Buat satu di atas.</p>'; return; }
+        box.innerHTML = list.map(function (c) {
+          var st = STATUS[c.status] || STATUS.inactive, who = c.redeemedBy || [];
+          var uses = (c.maxUses > 0 ? c.uses + '/' + c.maxUses : c.uses + ' (tanpa batas)');
+          var info = 'Dipakai ' + uses + (c.expiresAt ? ' · s/d ' + fmtDate(c.expiresAt) : '') + (who.length ? ' · ' + esc(who.slice(0, 3).join(', ')) + (c.uses > 3 ? ' +' + (c.uses - 3) : '') : '');
+          return '<div class="rounded-xl border border-slate-800 bg-[#141d2e] p-3" data-code="' + esc(c.code) + '">' +
+            '<div class="flex items-start justify-between gap-2"><div class="min-w-0">' +
+            '<div class="flex items-center gap-2 flex-wrap"><button type="button" data-act="copy" title="Salin kode" class="font-mono font-black text-sm text-white tracking-wider hover:text-blue-300 transition">' + esc(c.code) + '</button>' +
+            '<span class="text-[9px] font-black px-1.5 py-0.5 rounded border ' + st[1] + '">' + st[0] + '</span></div>' +
+            '<p class="text-[11px] text-slate-300 mt-1.5 font-semibold">' + esc(rewardText(c)) + '</p>' +
+            '<p class="text-[10px] text-slate-600 mt-1 leading-relaxed">' + info + '</p></div>' +
+            '<div class="flex flex-col gap-1.5 flex-shrink-0">' +
+            '<button type="button" data-act="toggle" data-active="' + (c.active ? '1' : '0') + '" class="px-2.5 py-1.5 rounded-lg text-[10px] font-black border transition ' + (c.active ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300' : 'bg-emerald-600/15 hover:bg-emerald-600/30 border-emerald-500/30 text-emerald-300') + '">' + (c.active ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
+            '<button type="button" data-act="del" class="px-2.5 py-1.5 rounded-lg text-[10px] font-black border bg-red-500/10 hover:bg-red-500/25 border-red-500/30 text-red-300 transition">Hapus</button></div></div></div>';
+        }).join('');
+      } catch (e) { box.innerHTML = '<p class="text-xs text-red-400">Gagal memuat kupon.</p>'; }
+    };
+    window.createCoupon = async function () {
+      var btn = $('cp-create'), num = function (id) { var v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : 0; };
+      var exp = $('cp-exp').value ? new Date($('cp-exp').value).getTime() : null;
+      var body = { code: $('cp-code').value.trim(), maxUses: num('cp-max'), coins: num('cp-coins'), ramGB: num('cp-ram'), cpuCore: num('cp-cpu'), diskGB: num('cp-disk'), port: num('cp-port'), expiresAt: exp };
+      btn.disabled = true;
+      try {
+        var r = await post('/api/admin/coupons', body);
+        if (r.ok && r.data.success) {
+          showToast('Kupon ' + r.data.coupon.code + ' dibuat!');
+          ['cp-code', 'cp-max', 'cp-coins', 'cp-ram', 'cp-cpu', 'cp-disk', 'cp-port', 'cp-exp'].forEach(function (id) { $(id).value = ''; });
+          loadCoupons();
+        } else showToast(r.data.error || 'Gagal membuat kupon', 'error');
+      } catch (e) { showToast('Gagal membuat kupon', 'error'); }
+      btn.disabled = false;
+    };
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('#cp-list [data-act]') : null; if (!b) return;
+      var code = b.closest('[data-code]').getAttribute('data-code'), act = b.getAttribute('data-act');
+      if (act === 'copy') { copyText(code).then(function () { showToast('Kode ' + code + ' disalin'); }, function () { showToast('Gagal menyalin, salin manual', 'error'); }); }
+      else if (act === 'toggle') { post('/api/admin/coupons/toggle', { code: code, active: b.getAttribute('data-active') !== '1' }).then(function (r) { if (r.ok) loadCoupons(); else showToast(r.data.error || 'Gagal', 'error'); }); }
+      else if (act === 'del') {
+        // konfirmasi dua langkah (tanpa confirm() supaya aman juga di aplikasi APK)
+        if (b.getAttribute('data-arm') === '1') { post('/api/admin/coupons/delete', { code: code }).then(function (r) { if (r.ok) { showToast('Kupon ' + code + ' dihapus'); loadCoupons(); } else showToast(r.data.error || 'Gagal menghapus', 'error'); }); }
+        else { b.setAttribute('data-arm', '1'); b.textContent = 'Yakin hapus?'; b.className = 'px-2.5 py-1.5 rounded-lg text-[10px] font-black border bg-red-600 border-red-500 text-white transition'; setTimeout(function () { if (b.isConnected) { b.removeAttribute('data-arm'); b.textContent = 'Hapus'; b.className = 'px-2.5 py-1.5 rounded-lg text-[10px] font-black border bg-red-500/10 hover:bg-red-500/25 border-red-500/30 text-red-300 transition'; } }, 3500); }
+      }
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.loadCoupons); else window.loadCoupons();
+  })();
+</script>
+<script>
+  if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }
+</script>
+<script src="/version.js"></script>
+<script src="/admin-nav.js?v=2"></script>
+</body>
+</html>

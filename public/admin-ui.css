@@ -1,0 +1,20 @@
+/* Gaya kartu statistik & hero untuk halaman admin mandiri (Kelola Store / Kelola Wallet) */
+.adm-page-hero{position:relative;overflow:hidden;background:linear-gradient(115deg,rgba(30,41,59,.72),rgba(11,18,32,.96));border:1px solid rgba(51,65,85,.55);border-radius:18px;padding:20px}
+.adm-page-hero:after{content:"";position:absolute;width:190px;height:190px;right:-65px;top:-100px;border-radius:50%;background:rgba(59,130,246,.09);pointer-events:none}
+.adm-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border-radius:999px;background:rgba(51,65,85,.35);border:1px solid rgba(71,85,105,.45);color:#94a3b8;font-size:9px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.adm-stats-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:linear-gradient(145deg,rgba(15,23,42,.98),rgba(11,18,32,.98));border:1px solid rgba(30,41,59,.9);border-radius:17px;overflow:hidden}
+.adm-stats-item{min-width:0;padding:14px 12px 13px;position:relative}
+.adm-stats-item+.adm-stats-item{border-left:1px solid rgba(51,65,85,.42)}
+.adm-stats-item:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;opacity:.85}
+.adm-stats-item.blue:after{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+.adm-stats-item.green:after{background:linear-gradient(90deg,#059669,#34d399)}
+.adm-stats-item.amber:after{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.adm-stats-label{display:flex;align-items:center;gap:7px;color:#8492a8;font-size:9px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.adm-stats-icon{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;background:rgba(59,130,246,.10);border:1px solid rgba(59,130,246,.12);color:#60a5fa;font-size:12px;flex-shrink:0}
+.adm-stats-item.green .adm-stats-icon{background:rgba(16,185,129,.10);border-color:rgba(16,185,129,.14);color:#34d399}
+.adm-stats-item.amber .adm-stats-icon{background:rgba(245,158,11,.10);border-color:rgba(245,158,11,.14);color:#fbbf24}
+.adm-stats-value{font-size:clamp(22px,6vw,29px);font-weight:900;line-height:1.05;margin:9px 0 3px;color:#f8fafc;font-variant-numeric:tabular-nums}
+.adm-stats-item.green .adm-stats-value{color:#34d399}
+.adm-stats-item.amber .adm-stats-value{color:#fbbf24}
+.adm-stats-caption{font-size:9px;color:#64748b;line-height:1.35;display:block}
+@media(max-width:380px){.adm-stats-item{padding:12px 8px}.adm-stats-label{font-size:8px;gap:5px}.adm-stats-icon{width:23px;height:23px;border-radius:7px}}

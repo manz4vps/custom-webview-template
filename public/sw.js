@@ -1,8 +1,8 @@
-// Manz4VPS PWA Service Worker — v21
+// Manz4VPS PWA Service Worker — v22
 // Cache aset statis agar kunjungan berikutnya dan perpindahan halaman lebih cepat.
 // Halaman HTML, API, autentikasi, dan Socket.IO TIDAK disimpan agar data akun selalu fresh.
 
-const CACHE_NAME = 'manz4vps-static-v29';
+const CACHE_NAME = 'manz4vps-static-v48';
 const PRECACHE = [
   '/panel.css',
   '/panel.js',

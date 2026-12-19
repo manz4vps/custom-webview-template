@@ -63,13 +63,75 @@ if(terminal) {
  const _ansiStrip = /\x1b\[[0-9;]*m/g;
  const MAX_DOM_CHILDREN = 250;
 
+ // Server Minecraft tidak mengirim kode warna lewat pipe (bukan karena font), jadi baris tanpa ANSI diberi warna di sini
+ // meniru warna bawaan Minecraft: level log, Spark (TPS / tick / CPU / memori / disk), dan daftar plugin (/pl).
+ // Baris yang sudah berwarna dari server tidak diubah.
+ const _A = (c, t) => '\x1b[' + c + 'm' + t + '\x1b[0m';
+ // Palet bawaan Minecraft (24-bit): §a hijau, §e kuning, §c merah, §6 emas, §7 abu, §8 abu gelap
+ const _G = '38;2;85;255;85', _Y = '38;2;255;255;85', _R = '38;2;255;85;85', _GRAY = '38;2;170;170;170', _DGRAY = '38;2;85;85;85', _GOLD = '38;2;255;170;0';
+ const _lvl = (v, g, y) => v < g ? _G : (v < y ? _Y : _R);
+ const _tps = (v) => v > 18 ? _G : (v > 16 ? _Y : _R);
+ let _lastPct = 0, _plMode = false;
+ const _SIZE = '(?:[\\d.]+ ?(?:B|KB|MB|GB|TB|KiB|MiB|GiB|TiB))';
+ function colorMsg(m) {
+  // Spark: judul bagian
+  if (/^\s*(?:> )?(TPS from last|Tick durations|CPU usage from|Memory usage|Network usage|Disk usage|GC activity)/.test(m)) {
+   _plMode = false;
+   return m.replace(/^(\s*)(> )?(.*)$/, (x, sp, gt, rest) => sp + (gt ? _A(_DGRAY, '> ') : '') + _A(_GOLD, rest));
+  }
+  // Spark: TPS (5 nilai, boleh diawali *)
+  if (/^\s*\*?\d+(?:\.\d+)?(?:,\s*\*?\d+(?:\.\d+)?){2,}\s*$/.test(m))
+   return m.replace(/\*?\d+(?:\.\d+)?/g, t => _A(_tps(parseFloat(t.replace('*', ''))), t));
+  // Spark: tick durations  min/med/95%/max; ...
+  if (/^\s*\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?){3}(?:;\s*\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?){3})*\s*$/.test(m))
+   return m.replace(/\d+(?:\.\d+)?/g, t => _A(_lvl(parseFloat(t), 50, 100), t));
+  // Spark: CPU usage  20%, 20%, 20%  (system)
+  if (/^\s*\d+%(?:,\s*\d+%)*\s+\((?:system|process)\)\s*$/.test(m))
+   return m.replace(/(\d+)%/g, (t, n) => _A(_lvl(parseFloat(n), 51, 81), t)).replace(/\((system|process)\)/, _A(_GRAY, '($1)'));
+  // Spark: memori / disk  396.5 MB / 1.9 GB   (20%)
+  let mm = m.match(new RegExp('^(\\s*)(' + _SIZE + ')( / )(' + _SIZE + ')(\\s+)\\((\\d+)%\\)\\s*$'));
+  if (mm) { const p = parseFloat(mm[6]), col = _lvl(p, 65, 85); _lastPct = p; return mm[1] + _A(col, mm[2]) + _A(_GRAY, mm[3]) + mm[4] + mm[5] + _A(col, '(' + mm[6] + '%)'); }
+  // Spark: bar memori/disk  [┃┃┃┃╻╻╻╻]  (juga versi ASCII  [||||,,,,])
+  if (/^\s*\[?\s*[\u2503|]/.test(m) || /^\s*[\u2503\u257b|, ]+\]\s*$/.test(m))
+   return m.replace(/([\u2503|]+)|([\u257b,]+)|([\[\]])/g, (x, used, free, br) => _A(used ? _Y : (free ? _GRAY : _DGRAY), x));
+  // Spark: network  410.0 bytes/s / 4 pps (eth0 rx)
+  if (/^\s*[\d.]+ \S+\/s \/ \d+ pps/.test(m))
+   return m.replace(/^(\s*)([\d.]+ \S+\/s)( \/ )(\d+ pps)(.*)$/, (x, sp, a1, s1, a2, rest) => sp + _A(_G, a1) + _A(_GRAY, s1) + _A(_G, a2) + _A(_GRAY, rest));
+  // Daftar plugin (/pl)
+  if (/^[^A-Za-z]*Server Plugins \(\d+\):\s*$/.test(m)) { _plMode = false; return m; }
+  if (/^\s*Paper Plugins \(\d+\):\s*$/.test(m)) { _plMode = true; return _A('38;2;2;168;234', m); }
+  if (/^\s*Bukkit Plugins \(\d+\):\s*$/.test(m)) { _plMode = true; return _A('38;2;237;129;6', m); }
+  mm = m.match(/^(\s*(?:Plugins|Bukkit Plugins|Paper Plugins) \(\d+\):)\s*(.*)$/);
+  if (mm && mm[2]) return mm[1] + ' ' + mm[2].split(/,\s*/).map(n => _A(_G, n)).join(_A(_GRAY, ', '));
+  if (_plMode) {
+   mm = m.match(/^(\s*- )(\S.*)$/);
+   if (mm) return _A(_GRAY, mm[1]) + _A(_G, mm[2]);
+   _plMode = false;
+  }
+  if (/^\s*at [\w.$<>]+\(/.test(m) || /^\s*\.\.\. \d+ more/.test(m)) return _A(_GRAY, m);
+  if (/^(Caused by:|Exception in thread|java\.|org\.|net\.|[\w.]+Exception)/.test(m)) return _A(_R, m);
+  return m;
+ }
+ function colorizeLine(line) {
+  if (!line || line.indexOf('\x1b[') !== -1) return line;
+  const m = line.match(/^(\[\d\d:\d\d:\d\d )(INFO|WARN|ERROR|FATAL|DEBUG)(\]:)(.*)$/);
+  if (m) {
+   const lv = m[2];
+   if (lv === 'WARN') return _A(_Y, line);
+   if (lv === 'ERROR' || lv === 'FATAL') return _A(_R, line);
+   if (lv === 'DEBUG') return _A(_DGRAY, line);
+   const sp = m[4].match(/^(\s*\[\u26a1\])(.*)$/); // awalan Spark "[⚡]" dibiarkan apa adanya
+   return m[1] + lv + m[3] + (sp ? sp[1] + colorMsg(sp[2]) : colorMsg(m[4]));
+  }
+  return colorMsg(line);
+ }
  function injectGreen(raw) {
   return raw.split('\n').map(line => {
    const plain = line.replace(_ansiStrip, '');
    if (/Done \([\d.]+s\)!/.test(plain)) {
     return plain.replace(/(Done \([\d.]+s\)![^\r\n]*)/g, '\x1b[32m\x1b[1m$1\x1b[0m');
    }
-   return line;
+   return colorizeLine(line);
   }).join('\n');
  }
 

@@ -7,7 +7,11 @@
   <meta name="theme-color" content="#0f172a">
   <meta name="color-scheme" content="dark">
   <title>Kelola User — Manz4vps Admin</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script>/* Cache CSS Tailwind: kunjungan berikutnya tampil langsung, script Tailwind tidak lagi menahan render */
+(function(){var k='twcss:v1:'+location.pathname,c=null;try{c=localStorage.getItem(k)}catch(e){}
+if(c){var s=document.createElement('style');s.setAttribute('data-twc','');s.textContent=c;document.head.appendChild(s);var t=document.createElement('script');t.src='https://cdn.tailwindcss.com';t.async=true;document.head.appendChild(t)}else{document.write('<script src="https://cdn.tailwindcss.com"><\/script>')}
+function sv(){try{var b='',a=document.querySelectorAll('style'),i,x;for(i=0;i<a.length;i++){if(a[i].hasAttribute('data-twc'))continue;x=a[i].textContent||'';if(x.indexOf('tailwindcss v')>-1&&x.length>b.length)b=x}if(b.length>2000&&b.length<900000&&(!c||b.length>=c.length*.5))localStorage.setItem(k,b)}catch(e){}}
+addEventListener('load',function(){setTimeout(sv,1500)});addEventListener('pagehide',sv)})();</script>
   <script src="/panel-common.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -94,6 +98,7 @@
     input:focus, select:focus, textarea:focus { outline: none; }
   </style>
 <link rel="stylesheet" href="/smooth.css">
+<script src="/notify.js?v=4"></script>
 </head>
 <body>
 
@@ -415,23 +420,6 @@
   }
 
   /* ========== TOAST ========== */
-  function showToast(message, type = 'success') {
-    const container = document.getElementById('toast-container');
-    if (container.children.length >= 5) container.removeChild(container.lastChild);
-    const isSuccess = type === 'success', isWarning = type === 'warning';
-    const borderColor = isSuccess ? 'border-green-500/40' : isWarning ? 'border-yellow-500/40' : 'border-red-500/40';
-    const iconBg = isSuccess ? 'bg-green-500/20 text-green-400' : isWarning ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400';
-    const barColor = isSuccess ? 'bg-green-500' : isWarning ? 'bg-yellow-500' : 'bg-red-500';
-    const icon = isSuccess ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>';
-    const toast = document.createElement('div');
-    toast.className = `relative bg-[#1e293b] border ${borderColor} text-white px-4 py-3 rounded-2xl flex items-center gap-3 shadow-2xl shadow-black/40 overflow-hidden`;
-    toast.style.animation = 'toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1)';
-    toast.innerHTML = `<div class="w-7 h-7 rounded-full ${iconBg} flex items-center justify-center font-black text-sm flex-shrink-0">${icon}</div><span class="text-[13px] font-semibold leading-snug flex-1">${message}</span><button class="text-slate-500 hover:text-white transition text-xl leading-none flex-shrink-0 ml-1">×</button><div class="absolute bottom-0 left-0 h-[2px] ${barColor} toast-bar rounded-full" style="width:100%;transition:width 4s linear;"></div>`;
-    container.insertBefore(toast, container.firstChild);
-    requestAnimationFrame(() => { requestAnimationFrame(() => { const bar = toast.querySelector('.toast-bar'); if (bar) bar.style.width = '0%'; }); });
-    const autoRemove = setTimeout(() => { toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); }, 4200);
-    toast.querySelector('button').addEventListener('click', () => { clearTimeout(autoRemove); toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); });
-  }
 
   /* ========== LOAD DATA ========== */
   async function loadData() {
@@ -588,7 +576,8 @@
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>Start
             </button>
           `}
-          <button onclick="openManage('${srv.name}', ${sl.ram}, ${sl.cpu}, ${sl.disk}, '${user.username}', ${srv.isOnline}, ${sl.portLimit || 2})" title="Kelola" class="act-btn bg-blue-500/10 text-blue-400 hover:bg-blue-500 hover:text-white border-blue-500/20">
+          <button onclick="suspendServer('${srv.name}', '${user.username}', ${!srv.suspended})" class="act-btn col-span-full ${srv.suspended ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-red-500/10 text-red-400 border-red-500/20'}">${srv.suspended ? 'Buka Suspend' : 'Suspend Server'}</button>
+          <button onclick="openManage('${srv.name}', ${sl.ram}, ${sl.cpu}, ${sl.disk}, '${user.username}', ${srv.isOnline}, ${sl.portLimit || 1})" title="Kelola" class="act-btn bg-blue-500/10 text-blue-400 hover:bg-blue-500 hover:text-white border-blue-500/20">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>Kelola
           </button>
         </div>
@@ -699,7 +688,14 @@
   }
 
   /* ========== SERVER ACTIONS ========== */
-  async function startServer(serverName, ownerUsername) {
+  async function suspendServer(serverName, ownerUsername, suspended) {
+  if (!(await panelConfirm({ title: suspended ? 'Suspend server' : 'Buka suspend', message: (suspended ? 'Suspend server ' : 'Buka suspend server ') + serverName + '?', ok: suspended ? 'Suspend' : 'Buka', danger: suspended }))) return;
+  const res = await fetch('/api/admin/suspend-server', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName, ownerUsername, suspended }) });
+  if (!res.ok) return panelNotify('error', (await res.json().catch(() => ({}))).error || 'Gagal.');
+  await loadData();
+}
+
+async function startServer(serverName, ownerUsername) {
     try {
       const res = await fetch('/api/admin/start-server', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName, ownerUsername }) });
       const data = await res.json();
@@ -748,7 +744,7 @@
     document.getElementById('res-ram').value = mbToG(ram);
     document.getElementById('res-cpu').value = cpu;
     document.getElementById('res-disk').value = mbToG(disk);
-    document.getElementById('res-portlimit').value = portLimit || 2;
+    document.getElementById('res-portlimit').value = portLimit || 1;
 
     const sel = document.getElementById('copy-target-user');
     sel.innerHTML = allUsers.map(u => `<option value="${u.username}">${u.username}</option>`).join('');

@@ -234,24 +234,13 @@ function showToast(message, type = 'success') {
  if (type !== 'error') return;
  const overlay = document.getElementById('running-installer-overlay');
  if (overlay && !overlay.classList.contains('hidden')) return;
- const container = document.getElementById('toast-container');
- if (!container) return;
- if (container.children.length >= 3) container.removeChild(container.lastChild);
- let cleanMsg = message.replace(/^[^\x20-\x7E\xA0-\uD7FF\uE000-\uFFFD]+\s*/u, '').trim();
- const isSuccess = type === 'success';
- const isWarning = type === 'warning';
- const borderColor = isSuccess ? 'border-green-500/40' : isWarning ? 'border-yellow-500/40' : 'border-red-500/40';
- const iconBg = isSuccess ? 'bg-green-500/20 text-green-400' : isWarning ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400';
- const barColor = isSuccess ? 'bg-green-500' : isWarning ? 'bg-yellow-500' : 'bg-red-500';
- const icon = isSuccess ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>';
- const toast = document.createElement('div');
- toast.className = `relative bg-[#1e293b] border ${borderColor} text-white px-3 py-2.5 rounded-xl flex items-center gap-2.5 shadow-2xl shadow-black/40 backdrop-blur-sm overflow-hidden`;
- toast.style.cssText = 'animation:toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1);';
- toast.innerHTML = `<div class="w-6 h-6 rounded-full ${iconBg} flex items-center justify-center font-black text-sm flex-shrink-0">${icon}</div><span class="text-[12px] font-semibold leading-snug flex-1">${cleanMsg}</span><button onclick="this.closest('.toast-item') ? this.closest('.toast-item').remove() : this.parentElement.remove()" class="text-slate-500 hover:text-white transition text-base leading-none flex-shrink-0 ml-0.5">×</button><div class="absolute bottom-0 left-0 h-[2px] ${barColor} toast-bar rounded-full" style="width:100%;transition:width 4s linear;"></div>`;
- container.insertBefore(toast, container.firstChild);
- requestAnimationFrame(() => { requestAnimationFrame(() => { const bar = toast.querySelector('.toast-bar'); if (bar) bar.style.width = '0%'; }); });
- const autoRemove = setTimeout(() => { toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); }, 4200);
- toast.querySelector('button').addEventListener('click', () => { clearTimeout(autoRemove); toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); });
+ panelNotify('error', message);
+}
+// Status install plugin/mod selalu ditampilkan.
+const installNotes = {};
+function installStarted(filename) {
+ if (installNotes[filename]) installNotes[filename].close();
+ installNotes[filename] = panelNotify('loading', filename, 'Sedang menginstall...');
 }
 async function copyIp() {
  const ipEl = document.getElementById('stat-ip-text');
@@ -380,6 +369,16 @@ function initTermZoom() {
  if (wrapper) wrapper.style.height = termZoomLevel + 'vh';
  if (label) label.textContent = termZoomLevel + 'vh';
 }
+// Titik status di header: hijau = online, kuning = starting/installing, abu = offline
+function paintStatusDot(status, startTime) {
+ const d = document.getElementById('srv-dot'); if (!d) return;
+ let cls = 'bg-slate-500', title = 'Offline';
+ if (status === 'starting' || status === 'installing') { cls = 'bg-amber-400 animate-pulse shadow-[0_0_10px_rgba(251,191,36,0.75)]'; title = status === 'installing' ? 'Installing' : 'Starting'; }
+ else if (status === 'running' || (startTime != null && status !== 'offline' && status !== 'stopped')) { cls = 'bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.75)]'; title = 'Online'; }
+ d.className = 'w-3 h-3 rounded-full flex-shrink-0 transition-colors ' + cls;
+ d.title = title;
+}
+
 function resetStopButton() { isStoppingServer = false; const stopBtn = document.getElementById('stopBtn'); if(stopBtn) { stopBtn.innerText = "Stop"; stopBtn.classList.remove('bg-red-800', 'hover:bg-red-700'); stopBtn.classList.add('bg-red-600', 'hover:bg-red-500'); } }
 function setStopButtonKillMode() { isStoppingServer = true; const stopBtn = document.getElementById('stopBtn'); if(stopBtn) { stopBtn.innerText = "Kill"; stopBtn.classList.remove('bg-red-600', 'hover:bg-red-500'); stopBtn.classList.add('bg-red-800', 'hover:bg-red-700'); } }
 function setStopButtonEnabled(enabled) {
@@ -637,6 +636,7 @@ socket.on('stats', (data) => {
  serverStatus = data.status || (data.startTime ? 'running' : 'offline');
  const currentlyOnline = data.startTime !== null || (serverStatus !== 'offline' && serverStatus !== 'stopped');
  syncPowerButtons(serverStatus, data.startTime);
+ paintStatusDot(serverStatus, data.startTime);
  if (data.cpuLimit !== undefined && Number.isFinite(Number(data.cpuLimit))) {
    currentServerCpuLimit = Number(data.cpuLimit);
    if (cpuChart) cpuChart.options.scales.y.max = getCpuChartMax();
@@ -994,7 +994,7 @@ async function loadAllocations() {
   const res = await fetch('/api/allocations');
   if (res.status === 401) return window.location.href = '/';
   const data = await res.json();
-  const portLimit = data.portLimit || 2;
+  const portLimit = data.portLimit || 1;
   const usedCount = data.usedCount || data.allocations.length;
   // Usage banner
   if (usageBanner) {
@@ -1300,15 +1300,6 @@ function showTab(tab, addToHistory = true, forceRefresh = false) {
  });
 
  document.documentElement.classList.toggle('editor-open', tab === 'edit' && !!parent.__M); // khusus APK
- const tabContainer = document.getElementById('main-tab-container');
- if (tabContainer) {
-  if (tab === 'files' || tab === 'edit') {
-   tabContainer.classList.remove('max-w-2xl', 'mx-auto', 'md:px-12', 'md:pt-6');
-  } else {
-   tabContainer.classList.add('max-w-2xl', 'mx-auto', 'md:px-12', 'md:pt-6');
-  }
- }
-
  ['console', 'files', 'versions', 'plugins', 'mods', 'network', 'startup', 'settings', 'edit'].forEach(t => { 
  const view = document.getElementById(t === 'edit' ? 'fileEditor' : `${t}-view`); const tabBtns = document.querySelectorAll(`.tab-btn-${t}`); 
  if(view) { if (t === tab) { view.style.display = 'block'; } else { view.style.display = 'none'; } } 
@@ -1826,6 +1817,7 @@ async function pmInstallSelected() {
  }
  document.getElementById('pluginInstallModal').classList.add('hidden');
  showToast(`Memproses ${version.filename}...`);
+ installStarted(version.filename);
  socket.emit('download_plugin', version.url, version.filename);
  if (_pmInstallMeta) {
   try {
@@ -2027,6 +2019,7 @@ async function pmUpdatePlugin(oldFilename) {
  if (!upd) { showToast('Klik "Cek Update" dulu.', 'error'); return; }
  showToast(`Mengupdate ${m.title || oldFilename}...`);
  try {
+  installStarted(upd.filename);
   socket.emit('download_plugin', upd.url, upd.filename);
   if (upd.filename !== oldFilename) {
    await fetch('/api/delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ items: [`plugins/${oldFilename}`] }) });
@@ -2060,6 +2053,12 @@ socket.on('download_lock_state', (isDownloading, kind) => {
 });
 socket.on('download_success_toast', () => {}); 
 socket.on('plugin_success_toast', () => {});
+socket.on('install_result', (r) => {
+ if (installNotes[r.filename]) { installNotes[r.filename].close(); delete installNotes[r.filename]; }
+ const label = r.kind === 'mod' ? 'Mod' : 'Plugin';
+ if (r.ok) panelNotify('success', r.filename + ' terpasang. Restart server supaya aktif.', label + ' berhasil diinstall');
+ else panelNotify('error', r.error || r.filename + ' gagal diunduh.', label + ' gagal diinstall');
+});
 socket.on('mod_success_toast', () => {});
 socket.on('op_resume', (data) => {
  const t   = data.type  || 'archive';
@@ -2300,6 +2299,7 @@ async function mmInstallSelected() {
  if (!version) return;
  document.getElementById('modInstallModal').classList.add('hidden');
  showToast(`Memproses ${version.filename}...`);
+ installStarted(version.filename);
  socket.emit('download_mod', version.url, version.filename);
  if (_mmInstallMeta) {
   try {
@@ -2397,5 +2397,85 @@ function mmDeleteMod(filename) {
 }
 function deleteAccount() { document.getElementById('genericModalTitle').innerText = 'Hapus Akun Permanen?'; document.getElementById('genericModalMsg').innerHTML = 'Semua server, file, dan akun kamu akan <b>Dihapus Tanpa Sisa</b>. Yakin?'; const modal = document.getElementById('genericModal'); modal.classList.remove('hidden'); document.getElementById('genericConfirmBtn').onclick = async () => { modal.classList.add('hidden'); showToast('Sedang menghapus akun...', 'error'); try { const res = await fetch('/api/delete-account', { method: 'POST' }); if(res.ok) { window.location.href = '/'; } else { showToast('Gagal menghapus', 'error'); } } catch(e) { showToast('Koneksi Error', 'error'); } }; }
 
-function deleteCurrentServer() { document.getElementById('genericModalTitle').innerText = 'Hapus Server Ini?'; document.getElementById('genericModalMsg').innerHTML = 'Semua file dan data game server ini akan <b>Dihapus Permanen</b>. Yakin?'; const modal = document.getElementById('genericModal'); modal.classList.remove('hidden'); document.getElementById('genericConfirmBtn').onclick = async () => { modal.classList.add('hidden'); showToast('Sedang menghapus server...', 'error'); try { const res = await fetch('/api/delete-current-server', { method: 'POST' }); if(res.ok) { window.location.href = '/dashboard'; } else { showToast('Gagal menghapus server', 'error'); } } catch(e) { showToast('Koneksi Error', 'error'); } }; }
+async function deleteCurrentServer() {
+ // Konfirmasi ala Pingless: ketik nama server dulu, baru tombol "Permanently Delete" aktif.
+ let name = '', info = window.__rsInfo || null;
+ try { const r = await fetch('/api/lease', { cache: 'no-store' }); const d = await r.json(); name = d.current || ''; } catch (e) {}
+ if (!info) { try { const r = await fetch('/api/resources', { cache: 'no-store' }); if (r.ok) info = await r.json(); } catch (e) {} }
+ if (!name && info) name = info.server || '';
+ if (window.__srvDetails && window.__srvDetails.name) name = window.__srvDetails.name; // nama yang tampil di header
+ if (!name) { showToast('Gagal memuat nama server.', 'error'); return; }
+
+ const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+ const gbTxt = (v) => parseFloat(((Number(v) || 0) / 1024).toFixed(2)) + ' GB';
+ const parts = [];
+ if (info) {
+  const back = {};
+  ['ram', 'cpu', 'disk', 'port'].forEach((k) => {
+   back[k] = (info.unlimited && info.unlimited[k]) ? 0 : (info.isAdmin ? (info.bonus[k] || 0) : (k === 'port' ? Math.max(0, (info.current[k] || 0) - 1) : (info.current[k] || 0)));
+  });
+  if (back.ram > 0) parts.push('RAM (' + gbTxt(back.ram) + ')');
+  if (back.cpu > 0) parts.push('CPU (' + parseFloat(back.cpu.toFixed(2)) + '%)');
+  if (back.disk > 0) parts.push('Disk (' + gbTxt(back.disk) + ')');
+  if (back.port > 0) parts.push(back.port + ' extra port' + (back.port === 1 ? '' : 's'));
+ }
+ const refundTxt = parts.length
+  ? 'Your ' + parts.join(', ') + ', and server slot will be refunded straight back to your account pool.'
+  : 'Your server slot will be refunded straight back to your account pool.';
+
+ const old = document.getElementById('delServerModal'); if (old) old.remove();
+ const ov = document.createElement('div');
+ ov.id = 'delServerModal';
+ ov.className = 'fixed inset-0 z-[170] flex items-center justify-center p-4 bg-black/75 tab-fade-in';
+ ov.style.backdropFilter = 'blur(4px)';
+ ov.innerHTML =
+  '<div class="w-full max-w-md rounded-2xl border border-slate-700 bg-[#141a27] shadow-2xl text-white overflow-hidden">' +
+   '<div class="flex items-center justify-between px-5 py-4 border-b border-slate-700/70">' +
+    '<h3 class="text-lg font-black">Delete Server Permanently</h3>' +
+    '<button type="button" data-x class="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white rounded-full" aria-label="Close">\u2715</button>' +
+   '</div>' +
+   '<div class="p-5">' +
+    '<div class="rounded-xl border border-red-500/30 bg-red-900/25 p-4 flex gap-3">' +
+     '<svg class="w-5 h-5 text-red-300 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>' +
+     '<div class="min-w-0">' +
+      '<p class="font-bold text-red-300 text-sm">This action cannot be undone</p>' +
+      '<p class="text-sm text-slate-200 mt-2 leading-relaxed">All server files, worlds, and plugins for <b class="text-white">' + esc(name) + '</b> will be permanently deleted. ' + esc(refundTxt) + '</p>' +
+     '</div>' +
+    '</div>' +
+    '<p class="text-sm text-slate-400 mt-5">Type <b class="text-white">' + esc(name) + '</b> below to confirm deletion:</p>' +
+    '<input data-in type="text" autocomplete="off" autocapitalize="off" spellcheck="false" class="mt-2 w-full rounded-lg bg-[#0b1020] border border-slate-700 focus:border-red-500 outline-none px-4 py-3 text-sm text-white placeholder-slate-600" placeholder="' + esc(name) + '">' +
+    '<div class="flex justify-end gap-3 mt-5">' +
+     '<button type="button" data-cancel class="px-5 py-2.5 rounded-lg border border-slate-700 bg-slate-800/60 text-sm font-bold text-slate-200 hover:bg-slate-700/60">Cancel</button>' +
+     '<button type="button" data-go disabled class="px-5 py-2.5 rounded-lg bg-red-600 hover:bg-red-500 text-sm font-bold text-white inline-flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">' +
+      '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>Permanently Delete</button>' +
+    '</div>' +
+   '</div>' +
+  '</div>';
+ document.body.appendChild(ov);
+
+ const inp = ov.querySelector('[data-in]'), go = ov.querySelector('[data-go]');
+ const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
+ const onKey = (e) => { if (e.key === 'Escape') close(); };
+ document.addEventListener('keydown', onKey);
+ ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+ ov.querySelector('[data-x]').onclick = close;
+ ov.querySelector('[data-cancel]').onclick = close;
+ const matches = () => inp.value === name;
+ inp.addEventListener('input', () => { go.disabled = !matches(); });
+ inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && matches()) go.click(); });
+ go.onclick = async () => {
+  if (!matches()) return;
+  close();
+  showToast('Sedang menghapus server...', 'error');
+  try {
+   const res = await fetch('/api/delete-current-server', { method: 'POST' });
+   if (res.ok) { window.location.href = '/dashboard'; }
+   else { let m = ''; try { m = (await res.json()).error || ''; } catch (e) {} showToast(m || 'Gagal menghapus server', 'error'); }
+  } catch (e) { showToast('Koneksi Error', 'error'); }
+ };
+ setTimeout(() => { try { inp.focus(); } catch (e) {} }, 50);
+}
 document.addEventListener('DOMContentLoaded', () => { const cmdInput = document.getElementById('cmdInput'); if (cmdInput) { /* auto-scroll ke bawah saat fokus ke kolom command dihapus */ } const javaSelect = document.getElementById('set-java-version'); if (javaSelect) javaSelect.addEventListener('change', () => updateCommandPreview()); loadDynamicVersionCatalog(); setStopButtonEnabled(false); });
+
+// Server dihapus dari tab/perangkat lain: kembali ke daftar server.
+try { socket.on('server_deleted', () => { window.location.href = '/dashboard'; }); } catch (e) {}

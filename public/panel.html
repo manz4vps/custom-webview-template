@@ -100,6 +100,7 @@
  }
  </style>
 <link rel="stylesheet" href="/smooth.css">
+<script src="/notify.js?v=4"></script>
 </head>
 <body class="flex flex-col lg:flex-row min-h-screen relative bg-[#0f172a] overflow-x-hidden" onclick="if(typeof closeAllDropdowns === 'function') closeAllDropdowns()">
  
@@ -157,9 +158,13 @@
 
   <nav class="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto ptero-scrollbar" id="sidebar-nav">
    <p class="text-xs font-bold text-slate-600 uppercase tracking-widest px-3 mb-1">Menu</p>
-   <button onclick="window.location.href='/dashboard'" class="w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+   <button onclick="window.location.href='/dashboard?tab=home'" class="w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
     <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
     Home
+   </button>
+   <button onclick="window.location.href='/dashboard?tab=servers'" class="w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+    Server
    </button>
 
    <p class="text-xs font-bold text-slate-600 uppercase tracking-widest px-3 mt-4 mb-1">Server</p>
@@ -230,9 +235,13 @@
   </div>
   <nav class="flex-1 px-3 py-4 flex flex-col gap-0.5 overflow-y-auto ptero-scrollbar" onclick="closeMobileMenu()">
    <p class="text-xs font-bold text-slate-600 uppercase tracking-widest px-3 mb-1">Menu</p>
-   <button onclick="window.location.href='/dashboard'" class="w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+   <button onclick="window.location.href='/dashboard?tab=home'" class="w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
     <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
     Home
+   </button>
+   <button onclick="window.location.href='/dashboard?tab=servers'" class="w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
+    <svg class="w-5 h-5 shrink-0 group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
+    Server
    </button>
    <p class="text-xs font-bold text-slate-600 uppercase tracking-widest px-3 mt-4 mb-1">Server</p>
    <button onclick="showTab('console')" class="tab-btn-console w-full text-left px-3 py-3 rounded-lg text-slate-400 font-semibold hover:bg-slate-800/70 hover:text-slate-100 flex items-center gap-3 transition-all duration-150 text-[15px] group">
@@ -282,7 +291,7 @@
  </aside>
 
  <div id="mobileDock" class="lg:hidden fixed bottom-20 left-1/2 transform -translate-x-1/2 z-[900] flex items-center gap-10">
- <button onclick="window.location.href='/dashboard'" class="w-16 h-16 flex items-center justify-center text-slate-400 hover:text-white bg-[#111827] border border-slate-700/80 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.8)] transition active:scale-90 hover:border-slate-500" title="Dashboard">
+ <button onclick="window.location.href='/dashboard?tab=home'" class="w-16 h-16 flex items-center justify-center text-slate-400 hover:text-white bg-[#111827] border border-slate-700/80 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.8)] transition active:scale-90 hover:border-slate-500" title="Dashboard">
  <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
  </button>
  <button onclick="window.location.href='/dashboard?tab=profile'" class="w-16 h-16 flex items-center justify-center text-slate-400 hover:text-white bg-[#111827] border border-slate-700/80 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.8)] transition active:scale-90 hover:border-slate-500" title="Profil">
@@ -294,10 +303,11 @@
  </div>
 
  <main class="flex-1 flex flex-col min-w-0 min-h-screen lg:h-screen lg:overflow-y-auto relative pb-28 lg:pb-0 w-full">
- <div id="main-tab-container" class="px-4 pt-4 pb-4 lg:px-12 lg:pt-6 flex-1 w-full relative max-w-2xl mx-auto">
+ <div id="main-tab-container" class="px-4 pt-4 pb-4 lg:px-12 lg:pt-6 flex-1 w-full relative">
  
  <div id="console-view" class="hidden">
- <div class="bg-[#1e293b] rounded-xl shadow-lg border border-slate-700 overflow-hidden mb-5"><div class="p-4 bg-[#1e293b] border-b border-slate-700 flex flex-row gap-3"><button id="startBtn" class="flex-1 min-w-0 bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-lg font-bold transition shadow active:scale-[0.98] tracking-wide text-sm">Start</button><button id="restartBtn" class="flex-1 min-w-0 bg-slate-600 hover:bg-slate-500 text-white py-3 rounded-lg font-bold transition shadow active:scale-[0.98] tracking-wide text-sm">Restart</button><button id="stopBtn" class="flex-1 min-w-0 bg-red-600 hover:bg-red-500 text-white py-3 rounded-lg font-bold transition shadow active:scale-[0.98] tracking-wide text-sm">Stop</button></div><div id="terminal-wrapper" class="relative bg-[#0f172a] h-[42vh] md:h-[38vh] transition-all duration-300"><div id="terminal" class="absolute inset-0 p-4 overflow-y-auto overflow-x-hidden break-words break-all text-[11px] md:text-xs leading-tight font-mono whitespace-pre-wrap"></div><div id="term-reconnect-overlay" class="hidden absolute inset-0 z-30 bg-[#0f172a]/85 backdrop-blur-[1px] flex flex-col items-center justify-center gap-3"><div class="w-10 h-10 border-[3px] border-slate-600 border-t-blue-400 rounded-full animate-spin"></div><span class="text-xs font-semibold text-slate-300">Menghubungkan kembali ke server...</span></div><div class="absolute top-2 right-2 z-10 flex items-center gap-1 bg-slate-800/90 backdrop-blur rounded border border-slate-600 shadow-lg overflow-hidden"><button onclick="termZoom(-1)" class="text-slate-300 hover:text-white hover:bg-slate-600 transition px-2 py-1.5 text-sm font-bold leading-none" title="Perkecil Teks">−</button><span id="termZoomLabel" class="text-[10px] font-bold text-slate-400 px-1 select-none min-w-[3rem] text-center">38vh</span><button onclick="termZoom(+1)" class="text-slate-300 hover:text-white hover:bg-slate-600 transition px-2 py-1.5 text-sm font-bold leading-none" title="Perbesar Teks">+</button></div><div class="absolute bottom-4 right-6 flex flex-col gap-2 z-10"><button onclick="toggleAutoScroll()" id="btnAutoScroll" class="bg-blue-600/90 hover:bg-blue-500 text-white p-2.5 rounded shadow-lg backdrop-blur text-xs transition border border-blue-400/30" title="Toggle Auto Scroll"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg></button><button onclick="clearTerminal()" class="bg-slate-700/90 hover:bg-red-500/90 text-white p-2.5 rounded shadow-lg backdrop-blur text-xs transition border border-slate-600" title="Bersihkan Console"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button></div></div><div class="flex bg-slate-800 border-t border-slate-700 p-2 gap-2 items-center"><input type="text" id="cmdInput" name="console_input" placeholder="Type a command..." autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="send" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" aria-label="Minecraft console command" class="flex-1 bg-[#1e293b] p-3 rounded-lg outline-none text-white font-mono text-sm border border-slate-700 focus:border-blue-500 transition shadow-inner"><button onclick="cmdHistoryNav(1)" class="shrink-0 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white w-10 h-10 rounded-lg flex items-center justify-center border border-slate-600 transition" title="Perintah sebelumnya"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"></path></svg></button><button onclick="cmdHistoryNav(-1)" class="shrink-0 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white w-10 h-10 rounded-lg flex items-center justify-center border border-slate-600 transition" title="Perintah berikutnya"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg></button></div></div>
+ <div id="srv-header" class="flex items-center justify-between gap-3 mt-4 mb-4"><div class="min-w-0 flex-1"><div class="flex items-center gap-2.5"><span id="srv-dot" title="Offline" class="w-3 h-3 rounded-full flex-shrink-0 bg-slate-500 transition-colors"></span><h1 id="srv-title" class="text-2xl font-black text-white leading-tight truncate">...</h1></div><p id="srv-desc" class="hidden mt-1 text-sm text-slate-400 break-words"></p></div><div class="flex items-center gap-2 flex-shrink-0"><button id="startBtn" class="min-w-[72px] px-4 py-2.5 rounded-lg text-white text-sm font-bold tracking-wide transition shadow active:scale-[0.98] bg-blue-600 hover:bg-blue-500">Start</button><button id="restartBtn" class="min-w-[72px] px-4 py-2.5 rounded-lg text-white text-sm font-bold tracking-wide transition shadow active:scale-[0.98] bg-slate-600 hover:bg-slate-500">Restart</button><button id="stopBtn" class="min-w-[72px] px-4 py-2.5 rounded-lg text-white text-sm font-bold tracking-wide transition shadow active:scale-[0.98] bg-red-600 hover:bg-red-500">Stop</button></div></div>
+ <div class="bg-[#1e293b] rounded-xl shadow-lg border border-slate-700 overflow-hidden mb-5"><div id="terminal-wrapper" class="relative bg-[#0f172a] h-[42vh] md:h-[38vh] transition-all duration-300"><div id="terminal" class="absolute inset-0 p-4 overflow-y-auto overflow-x-hidden break-words break-all text-[11px] md:text-xs leading-tight font-mono whitespace-pre-wrap"></div><div id="term-reconnect-overlay" class="hidden absolute inset-0 z-30 bg-[#0f172a]/85 backdrop-blur-[1px] flex flex-col items-center justify-center gap-3"><div class="w-10 h-10 border-[3px] border-slate-600 border-t-blue-400 rounded-full animate-spin"></div><span class="text-xs font-semibold text-slate-300">Menghubungkan kembali ke server...</span></div><div class="absolute top-2 right-2 z-10 flex items-center gap-1 bg-slate-800/90 backdrop-blur rounded border border-slate-600 shadow-lg overflow-hidden"><button onclick="termZoom(-1)" class="text-slate-300 hover:text-white hover:bg-slate-600 transition px-2 py-1.5 text-sm font-bold leading-none" title="Perkecil Teks">−</button><span id="termZoomLabel" class="text-[10px] font-bold text-slate-400 px-1 select-none min-w-[3rem] text-center">38vh</span><button onclick="termZoom(+1)" class="text-slate-300 hover:text-white hover:bg-slate-600 transition px-2 py-1.5 text-sm font-bold leading-none" title="Perbesar Teks">+</button></div><div class="absolute bottom-4 right-6 flex flex-col gap-2 z-10"><button onclick="toggleAutoScroll()" id="btnAutoScroll" class="bg-blue-600/90 hover:bg-blue-500 text-white p-2.5 rounded shadow-lg backdrop-blur text-xs transition border border-blue-400/30" title="Toggle Auto Scroll"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg></button><button onclick="clearTerminal()" class="bg-slate-700/90 hover:bg-red-500/90 text-white p-2.5 rounded shadow-lg backdrop-blur text-xs transition border border-slate-600" title="Bersihkan Console"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button></div></div><div class="flex bg-slate-800 border-t border-slate-700 p-2 gap-2 items-center"><input type="text" id="cmdInput" name="console_input" placeholder="Type a command..." autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="send" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" aria-label="Minecraft console command" class="flex-1 bg-[#1e293b] p-3 rounded-lg outline-none text-white font-mono text-sm border border-slate-700 focus:border-blue-500 transition shadow-inner"><button onclick="cmdHistoryNav(1)" class="shrink-0 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white w-10 h-10 rounded-lg flex items-center justify-center border border-slate-600 transition" title="Perintah sebelumnya"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"></path></svg></button><button onclick="cmdHistoryNav(-1)" class="shrink-0 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white w-10 h-10 rounded-lg flex items-center justify-center border border-slate-600 transition" title="Perintah berikutnya"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg></button></div></div>
  <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 mb-6">
  <div class="bg-[#1e293b] p-3.5 md:p-4 rounded-xl border border-slate-700 shadow-lg relative overflow-hidden flex items-center gap-3 md:gap-4 select-none" oncontextmenu="return false"><div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-slate-700/40 border border-slate-600/60 flex items-center justify-center text-slate-400 flex-shrink-0"><svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path></svg></div><div class="flex flex-col overflow-hidden"><span class="text-[10px] md:text-xs font-bold text-slate-400 uppercase">Address</span><span id="stat-ip-text" onclick="copyIp()" class="text-sm md:text-base font-black text-white truncate cursor-pointer hover:text-slate-300 transition" title="Klik untuk menyalin IP">Memuat...</span></div></div>
  <div id="stat-uptime-card" class="bg-[#1e293b] p-3.5 md:p-4 rounded-xl border border-slate-700 shadow-lg relative overflow-hidden flex items-center gap-3 md:gap-4 select-none" oncontextmenu="return false"><div id="stat-uptime-icon" class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-slate-700/40 border border-slate-600/60 flex items-center justify-center text-slate-400 flex-shrink-0"><svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div><div class="flex flex-col overflow-hidden"><span class="text-[10px] md:text-xs font-bold text-slate-400 uppercase">Uptime</span><span id="stat-uptime-text" class="text-sm md:text-base font-black text-white truncate">Offline</span></div></div>
@@ -478,7 +488,7 @@
  </div>
  </div>
 
- <div id="network-view" class="hidden w-full max-w-2xl mx-auto">
+ <div id="network-view" class="hidden w-full">
  <div class="bg-[#1e293b] p-5 md:p-7 rounded-xl border border-slate-700 shadow-lg tab-fade-in">
   <!-- Header -->
   <h2 class="text-xl font-black mb-3 border-b border-slate-700 pb-3 flex items-center gap-2">
@@ -501,7 +511,7 @@
  </div>
  </div>
 
- <div id="startup-view" class="hidden w-full max-w-3xl mx-auto">
+ <div id="startup-view" class="hidden w-full">
 <input type="hidden" id="set-engine" value="java">
 
 <!-- FILE SERVER STATUS -->
@@ -781,7 +791,7 @@
  
 
 
-<div id="settings-view" class="hidden w-full max-w-3xl mx-auto">
+<div id="settings-view" class="hidden w-full">
  <div class="bg-[#1e293b] p-6 md:p-8 rounded-xl border border-slate-700 shadow-lg tab-fade-in mb-5">
  <h2 class="text-xl font-black mb-2 border-b border-slate-700 pb-3 flex items-center gap-2"> Pengaturan Server</h2>
  <p class="text-slate-400 text-sm mb-6 mt-2">Konfigurasi perilaku otomatis server kamu.</p>
@@ -823,6 +833,242 @@
   br.onclick=function(){set(1);};
   paint();
  })();</script>
+ <div id="rs-card" class="bg-[#1e293b] rounded-xl border border-slate-700 shadow-lg tab-fade-in overflow-hidden mb-5">
+  <div class="px-5 py-4 border-b border-slate-700 bg-slate-800/60">
+   <h3 class="text-base font-black text-white">Upgrade Resource Server</h3>
+  </div>
+  <div class="p-5">
+   <p class="text-xs text-slate-400 leading-relaxed">Naik atau turunkan resource server ini. RAM dan Disk dalam MB, CPU dalam core (1, 2, 3, ...). Resource yang dikurangi kembali ke akunmu dan bisa dipakai server lain; menaikkan memakai resource dari Store.</p>
+   <div id="rs-chips" class="flex flex-wrap gap-2 mt-4"></div>
+   <p id="rs-caps" class="text-[11px] text-slate-500 mt-3"></p>
+   <div id="rs-body" class="mt-5 space-y-5"><p class="text-xs text-slate-500">Memuat...</p></div>
+   <div id="rs-foot" class="hidden mt-5 pt-5 border-t border-slate-700">
+    <p class="text-[11px] text-slate-500 leading-relaxed mb-3">RAM, CPU, dan Disk berlaku setelah server di-restart. Port langsung berlaku.</p>
+    <p id="rs-status" class="hidden text-xs font-bold text-emerald-400 mb-3"></p>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+     <button id="rs-save" type="button" onclick="rsSave()" class="bg-blue-600 hover:bg-blue-500 px-5 py-3 rounded-lg font-bold text-sm text-white transition shadow-lg shadow-blue-900/20 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed">Simpan Resource</button>
+     <a href="/dashboard?tab=store" class="px-4 py-3 rounded-lg bg-blue-500/10 border border-blue-500/25 text-sm font-bold text-blue-300 hover:bg-blue-500/20 transition">Butuh resource lagi? Buka Store</a>
+    </div>
+   </div>
+  </div>
+ </div>
+ <script>
+ (function () {
+  var KEYS = ['ram', 'cpu', 'disk', 'port'];
+  var CHIP = { ram: 'RAM', cpu: 'CPU', disk: 'DISK', port: 'PORT' };
+  var INFO = null, DRAFT = {}, EMPTY = {}, loading = false, lastLoad = 0;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function gb(v) { return parseFloat(((Number(v) || 0) / 1024).toFixed(2)) + ' GB'; } // judul & batas: GB
+  function gbLabel(v) { var g = (Number(v) || 0) / 1024; return (g < 1 ? g.toFixed(1) : String(parseFloat(g.toFixed(2)))) + ' GB'; }
+  function mb(v) { return (Number(v) || 0) + ' MB'; } // chip FREE & kolom isi: MB
+  function core(v) { var n = parseFloat((v / 100).toFixed(2)); return n + (n === 1 ? ' core' : ' cores'); }
+  function fmt(k, v) {
+   v = Number(v) || 0;
+   if (k === 'ram' || k === 'disk') return mb(v);
+   if (k === 'cpu') return core(v);
+   return v + ' port';
+  }
+  // Nilai input: RAM & Disk dalam MB, CPU dalam core (1, 2, 3), Port dalam jumlah. DRAFT menyimpan TOTAL dalam satuan server (MB / % / port).
+  function toInput(k, tot) { return k === 'cpu' ? Math.round(tot / 100) : tot; }
+  function fromInput(k, v) { return k === 'cpu' ? v * 100 : v; }
+  function clamp(k, v) { v = Math.floor(Number(v)); if (!isFinite(v) || v < 0) v = 0; return Math.max(INFO.min[k], Math.min(v, INFO.maxTotal[k])); }
+  function dirty() { return KEYS.some(function (kk) { return !INFO.unlimited[kk] && DRAFT[kk] !== INFO.current[kk]; }); }
+  function labelOf(k) {
+   var tot = DRAFT[k];
+   if (INFO.unlimited[k]) return { ram: 'Memory', cpu: 'CPU', disk: 'Disk', port: 'Alokasi Port' }[k] + ' \u00b7 Unlimited';
+   if (k === 'ram') return 'Memory (MB) \u00b7 ' + gbLabel(tot);
+   if (k === 'cpu') return 'CPU (%) \u00b7 ' + core(tot);
+   if (k === 'disk') return 'Disk (MB) \u00b7 ' + gbLabel(tot);
+   return 'Alokasi Port \u00b7 ' + tot + ' port';
+  }
+  function hintOf(k) {
+   if (INFO.unlimited[k]) return 'Server ini unlimited untuk ' + CHIP[k] + ', tidak perlu diubah.';
+   var max = INFO.maxTotal[k], min = INFO.min[k];
+   var s = 'Max for this server: ' + (k === 'ram' || k === 'disk' ? gb(max) + ' (' + max + ' MB)' : k === 'cpu' ? core(max) + ' (' + max + '%)' : max + ' port');
+   if (max <= INFO.current[k] && !(INFO.free[k] > 0)) s += '. Belum ada ' + CHIP[k] + ' tambahan di akunmu, beli di Store untuk menaikkan';
+   if (k === 'port') s += ' \u00b7 pilih port di tab Network';
+   return s;
+  }
+  function paintChips() {
+   var box = $('rs-chips'); if (!box || !INFO) return;
+   box.innerHTML = KEYS.map(function (k) {
+    var free = Math.max(0, INFO.free[k] + INFO.current[k] - DRAFT[k]), has = free > 0;
+    var v = (k === 'ram' || k === 'disk') ? mb(free) : (k === 'cpu' ? String(parseFloat((free / 100).toFixed(2))) : String(free));
+    return '<span class="text-[10px] font-black tracking-wide px-2.5 py-1.5 rounded-md border ' + (has ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-300') + '">FREE ' + CHIP[k] + (k === 'port' ? 'S' : '') + ': ' + esc(v) + '</span>';
+   }).join('');
+  }
+  function paintRow(k) {
+   var row = document.querySelector('#rs-body [data-k="' + k + '"]'); if (!row) return;
+   var l = row.querySelector('[data-label]'), n = row.querySelector('input[type=number]');
+   if (l) l.textContent = labelOf(k);
+   if (n && document.activeElement !== n) n.value = toInput(k, DRAFT[k]);
+  }
+  function valTxt(k, v) { return (k === 'ram' || k === 'disk') ? v + ' MB' : k === 'cpu' ? core(v) : v + ' port'; }
+  function badKeys() { return KEYS.filter(function (kk) { return !INFO.unlimited[kk] && (DRAFT[kk] < INFO.min[kk] || DRAFT[kk] > INFO.maxTotal[kk]); }); }
+  function paintFoot() {
+   var sv = $('rs-save'), bad = badKeys();
+   if (sv) sv.disabled = !dirty() || bad.length > 0;
+   KEYS.forEach(function (kk) { var r = document.querySelector('#rs-body [data-k="' + kk + '"] input[type=number]'); if (r) r.style.borderColor = bad.indexOf(kk) >= 0 ? '#ef4444' : ''; });
+   var foot = $('rs-foot'); if (!foot) return;
+   var w = $('rs-warn');
+   if (!w) { w = document.createElement('p'); w.id = 'rs-warn'; w.className = 'text-xs font-bold text-red-400 mb-2 hidden'; foot.insertBefore(w, foot.firstChild); }
+   if (bad.length) {
+    var b = bad[0];
+    w.textContent = (DRAFT[b] > INFO.maxTotal[b] ? CHIP[b] + ' melebihi batas, maksimal ' + valTxt(b, INFO.maxTotal[b]) : CHIP[b] + ' di bawah minimal ' + valTxt(b, INFO.min[b])) + '. Belum bisa disimpan.';
+    w.classList.remove('hidden');
+   } else w.classList.add('hidden');
+  }
+  function setDraft(k, v) { DRAFT[k] = clamp(k, fromInput(k, v)); paintRow(k); paintChips(); paintFoot(); var st = $('rs-status'); if (st) st.classList.add('hidden'); }
+  function render() {
+   var body = $('rs-body'), foot = $('rs-foot'); if (!body || !INFO) return;
+   body.innerHTML = KEYS.map(function (k) {
+    var input = INFO.unlimited[k]
+     ? '<input type="text" value="Unlimited" disabled class="mt-2 w-full bg-slate-900/60 border border-slate-800 rounded-lg px-4 py-3 text-slate-500 font-mono">'
+     : '<input type="number" inputmode="numeric" min="' + toInput(k, INFO.min[k]) + '" max="' + toInput(k, INFO.maxTotal[k]) + '" step="1" value="' + toInput(k, DRAFT[k]) + '"' + ' class="mt-2 w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-3 text-white font-mono outline-none focus:border-blue-500 transition disabled:opacity-60">';
+    return '<div data-k="' + k + '"><p class="text-sm font-black text-white" data-label></p><p class="text-xs text-slate-400 mt-0.5">' + esc(hintOf(k)) + '</p>' + input + '</div>';
+   }).join('');
+   body.querySelectorAll('[data-k]').forEach(function (row) {
+    var k = row.getAttribute('data-k'), n = row.querySelector('input[type=number]');
+    if (n) {
+     // Realtime: judul (GB) dan chip FREE mengikuti angka yang diketik apa adanya, tanpa simpan.
+     // Angka di luar batas tetap ditampilkan tapi tidak bisa disimpan; kolom kosong kembali ke default saat ditinggal.
+     n.addEventListener('input', function () {
+      var empty = n.value === '';
+      var v = empty ? 0 : Math.floor(Number(n.value)); if (!isFinite(v) || v < 0) return;
+      EMPTY[k] = empty;
+      DRAFT[k] = fromInput(k, v);
+      var l = row.querySelector('[data-label]'); if (l) l.textContent = labelOf(k);
+      paintChips(); paintFoot(); var st = $('rs-status'); if (st) st.classList.add('hidden');
+     });
+     n.addEventListener('blur', function () {
+      if (EMPTY[k] || n.value === '') { DRAFT[k] = INFO.current[k]; EMPTY[k] = false; n.value = toInput(k, DRAFT[k]); }
+      var l = row.querySelector('[data-label]'); if (l) l.textContent = labelOf(k);
+      paintChips(); paintFoot();
+     });
+    }
+    paintRow(k);
+   });
+   paintChips();
+   var cp = $('rs-caps');
+   if (cp && INFO.caps) {
+    var parts = [];
+    if (INFO.caps.ram > 0) parts.push('RAM ' + mb(INFO.caps.ram));
+    if (INFO.caps.cpu > 0) parts.push('CPU ' + core(INFO.caps.cpu));
+    if (INFO.caps.disk > 0) parts.push('Disk ' + mb(INFO.caps.disk));
+    if (INFO.caps.port > 0) parts.push(INFO.caps.port + ' port');
+    cp.innerHTML = parts.length ? 'Batas maksimal per server: <b class="text-slate-300">' + esc(parts.join(' \u00b7 ')) + '</b>' : '';
+   }
+   if (foot) foot.classList.remove('hidden');
+   paintFoot();
+  }
+  function apply(info) { INFO = info; DRAFT = {}; EMPTY = {}; KEYS.forEach(function (k) { DRAFT[k] = info.current[k]; }); window.__rsInfo = info; if (window.rsRefund) window.rsRefund(info); render(); }
+  async function load(force) {
+   if (loading || (!force && Date.now() - lastLoad < 4000)) return;
+   loading = true;
+   try {
+    var r = await fetch('/api/resources', { cache: 'no-store' }), d = await r.json();
+    if (!r.ok) { $('rs-body').innerHTML = '<p class="text-xs text-red-400">' + esc(d.error || 'Gagal memuat resource.') + '</p>'; $('rs-foot').classList.add('hidden'); }
+    else { lastLoad = Date.now(); apply(d); }
+   } catch (e) { $('rs-body').innerHTML = '<p class="text-xs text-red-400">Gagal memuat resource. Periksa koneksi.</p>'; }
+   loading = false;
+  }
+  var statusTimer = null;
+  function rsStatus(msg) {
+   var el = $('rs-status'); if (!el) return;
+   el.textContent = msg; el.classList.remove('hidden');
+   clearTimeout(statusTimer); statusTimer = setTimeout(function () { el.classList.add('hidden'); }, 6000);
+  }
+  window.rsSave = async function () {
+   if (!INFO) return;
+   KEYS.forEach(function (kk) { if (!INFO.unlimited[kk] && EMPTY[kk]) { DRAFT[kk] = INFO.current[kk]; EMPTY[kk] = false; } });
+   KEYS.forEach(paintRow);
+   paintChips(); paintFoot();
+   if (badKeys().length || !dirty()) return;
+   var btn = $('rs-save'); btn.disabled = true;
+   try {
+    var r = await fetch('/api/resources', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ totals: DRAFT }) }), d = await r.json();
+    if (r.ok) { lastLoad = Date.now(); apply(d); rsStatus('Tersimpan. Restart server agar RAM/CPU/Disk berlaku.'); }
+    else { showToast(d.error || 'Gagal menyimpan resource.', 'error'); paintFoot(); }
+   } catch (e) { showToast('Koneksi error.', 'error'); paintFoot(); }
+  };
+  function visible() { var v = $('settings-view'); return !!v && getComputedStyle(v).display !== 'none'; }
+  function boot() {
+   var v = $('settings-view'); if (!v) return;
+   new MutationObserver(function () { if (visible()) load(false); }).observe(v, { attributes: true, attributeFilter: ['style', 'class'] });
+   if (visible()) load(true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+ })();
+ </script>
+ <div id="srv-details-card" class="bg-[#1e293b] rounded-xl border border-slate-700 shadow-lg tab-fade-in overflow-hidden mb-5">
+  <div class="px-5 py-3 border-b border-slate-700 bg-slate-800/60"><h3 class="text-sm font-black text-white uppercase tracking-wide">Change Server Details</h3></div>
+  <div class="p-5 space-y-4">
+   <div>
+    <label for="sd-name" class="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-2">Server Name</label>
+    <input id="sd-name" type="text" maxlength="32" autocomplete="off" class="w-full bg-[#0f172a] border border-slate-700 rounded-lg px-4 py-3 text-sm text-white outline-none focus:border-blue-500 transition">
+    <p id="sd-name-err" class="hidden mt-1.5 text-xs text-red-400 font-semibold">Name is a required field</p>
+   </div>
+   <div>
+    <label for="sd-desc" class="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-2">Server Description</label>
+    <textarea id="sd-desc" rows="3" maxlength="200" class="w-full bg-[#0f172a] border border-slate-700 rounded-lg px-4 py-3 text-sm text-white outline-none focus:border-blue-500 transition resize-none"></textarea>
+   </div>
+   <div class="flex justify-end"><button id="sd-save" type="button" disabled class="px-6 py-2.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-sm font-bold transition shadow disabled:opacity-40 disabled:cursor-not-allowed">Save</button></div>
+  </div>
+ </div>
+ <script>
+ // Nama & deskripsi server: header di halaman console + form pengaturan ini.
+ (function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var CUR = null; // { name, description, internalName }
+  function paintHeader() {
+   if (!CUR) return;
+   var t = $('srv-title'); if (t) { t.textContent = CUR.name; t.title = CUR.name; }
+   var d = $('srv-desc'); if (d) { d.textContent = CUR.description || ''; d.classList.toggle('hidden', !CUR.description); }
+  }
+  function validName() { var v = ($('sd-name').value || '').trim(); return v.length > 0; }
+  function paintForm() {
+   var n = $('sd-name'), e = $('sd-name-err'), sv = $('sd-save'); if (!n || !CUR) return;
+   var ok = validName();
+   e.classList.toggle('hidden', ok);
+   n.style.borderColor = ok ? '' : '#ef4444';
+   var changed = n.value.trim() !== CUR.name || $('sd-desc').value.trim() !== (CUR.description || '');
+   sv.disabled = !ok || !changed;
+  }
+  function apply(d) {
+   CUR = { name: d.name, description: d.description || '', internalName: d.internalName };
+   window.__srvDetails = CUR;
+   paintHeader();
+   var n = $('sd-name'), ds = $('sd-desc');
+   if (n && document.activeElement !== n) n.value = CUR.name;
+   if (ds && document.activeElement !== ds) ds.value = CUR.description;
+   paintForm();
+  }
+  async function load() {
+   try { var r = await fetch('/api/server-details', { cache: 'no-store' }); if (r.ok) apply(await r.json()); } catch (e) {}
+  }
+  function toast(msg, type) { if (typeof showToast === 'function') showToast(msg, type); else if (window.panelNotify) window.panelNotify(type === 'error' ? 'error' : 'success', msg); }
+  async function save() {
+   if (!validName()) { paintForm(); return; }
+   var sv = $('sd-save'); sv.disabled = true;
+   try {
+    var r = await fetch('/api/server-details', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: $('sd-name').value, description: $('sd-desc').value }) });
+    var j = await r.json();
+    if (!r.ok) { toast(j.error || 'Gagal menyimpan.', 'error'); paintForm(); return; }
+    apply({ name: j.name, description: j.description, internalName: CUR && CUR.internalName });
+    $('sd-name').value = j.name; $('sd-desc').value = j.description; paintForm();
+    toast('Server details disimpan.', 'success');
+   } catch (e) { toast('Koneksi error.', 'error'); paintForm(); }
+  }
+  $('sd-name').addEventListener('input', paintForm);
+  $('sd-desc').addEventListener('input', paintForm);
+  $('sd-name').addEventListener('blur', function () { if (!validName() && CUR) { $('sd-name').value = CUR.name; paintForm(); } });
+  $('sd-save').addEventListener('click', save);
+  window.srvDetailsReload = load;
+  load();
+ })();
+ </script>
+ 
  <div class="bg-[#1e293b] rounded-xl border border-slate-700 shadow-lg tab-fade-in overflow-hidden mb-5">
   <div class="px-5 py-3 border-b border-slate-700 bg-slate-800/60"><h3 class="text-sm font-black text-white uppercase tracking-wide">Reinstall Server</h3></div>
   <div class="p-5">
@@ -830,21 +1076,47 @@
    <div class="flex justify-end mt-4"><button onclick="prepareInstall()" class="bg-red-600 hover:bg-red-500 px-5 py-3 rounded-lg font-bold text-sm text-white transition shadow-lg shadow-red-900/20">Reinstall Server</button></div>
   </div>
  </div>
- <div class="bg-[#1e293b] p-6 md:p-8 rounded-xl border border-slate-700 shadow-lg tab-fade-in">
-  <h2 class="text-xl font-black mb-2 border-b border-slate-700 pb-3 flex items-center gap-2">
-   <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-   Danger Zone
-  </h2>
-  <p class="text-slate-400 text-sm mb-6 mt-2">Tindakan berbahaya untuk server ini. Harap berhati-hati.</p>
-  <div class="border border-red-900/50 bg-red-900/10 rounded-xl p-5 md:p-6">
-   <h3 class="text-red-500 font-bold text-lg mb-2 flex items-center gap-2">
+ <div class="bg-[#1e293b] p-5 md:p-6 rounded-xl border border-slate-700 shadow-lg tab-fade-in">
+  <div class="flex items-start gap-3">
+   <div class="w-11 h-11 rounded-lg bg-red-900/30 border border-red-500/30 text-red-400 flex items-center justify-center flex-shrink-0">
     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-    Hapus Server Ini
-   </h3>
-   <p class="text-sm text-slate-400 mb-6">Tindakan ini akan <b>menghapus server ini secara permanen</b>. Semua file server dan data game akan musnah dan tidak bisa dikembalikan.</p>
-   <button onclick="deleteCurrentServer()" class="w-full sm:w-auto bg-red-600 hover:bg-red-500 py-3 px-6 rounded-lg font-bold shadow transition active:scale-[0.98] text-white">HAPUS SERVER INI</button>
+   </div>
+   <div class="min-w-0">
+    <h3 class="text-red-400 font-black text-lg leading-tight">Delete Server</h3>
+    <p class="text-sm text-slate-400 mt-1 leading-relaxed">Permanently remove this server and all of its files. Every resource assigned to this server will be immediately returned to your account pool so you can reuse them on another server.</p>
+    <p class="text-xs text-slate-500 mt-2">A running server is stopped automatically before it is deleted.</p>
+   </div>
   </div>
+  <button onclick="deleteCurrentServer()" class="mt-4 inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 py-2.5 px-5 rounded-lg font-bold text-sm text-white shadow transition active:scale-[0.98]">
+   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+   Delete Server
+  </button>
+  <div id="del-refunds" class="mt-4 flex flex-wrap gap-2"></div>
  </div>
+ <script>
+ // Chip "Refunds: ..." = resource yang kembali ke pool akun kalau server ini dihapus.
+ (function () {
+  function gbTxt(v) { return parseFloat(((Number(v) || 0) / 1024).toFixed(2)) + ' GB'; }
+  window.rsRefund = function (info) {
+   var box = document.getElementById('del-refunds'); if (!box || !info) return;
+   var back = {}; // akun admin: jatah dasar per server tidak masuk pool, hanya tambahan (bonus) yang kembali
+   ['ram', 'cpu', 'disk', 'port'].forEach(function (k) {
+    if (info.unlimited && info.unlimited[k]) { back[k] = 0; return; }
+    back[k] = info.isAdmin ? (info.bonus[k] || 0) : (k === 'port' ? Math.max(0, (info.current[k] || 0) - 1) : (info.current[k] || 0));
+   });
+   var chips = [];
+   if (back.ram > 0) chips.push(gbTxt(back.ram) + ' RAM');
+   if (back.cpu > 0) chips.push(parseFloat(back.cpu.toFixed(2)) + '% CPU');
+   if (back.disk > 0) chips.push(gbTxt(back.disk) + ' Disk');
+   chips.push('+1 Server Slot');
+   if (back.port > 0) chips.push(back.port + ' Extra Port' + (back.port === 1 ? '' : 's'));
+   var cls = 'px-3 py-1.5 rounded-md border border-slate-700 bg-slate-800/60 text-xs font-bold text-slate-200';
+   box.innerHTML = '<span class="px-3 py-1.5 rounded-md border border-slate-700 bg-slate-800/60 text-xs font-bold text-slate-400">Refunds: ' + chips[0] + '</span>' +
+    chips.slice(1).map(function (c) { return '<span class="' + cls + '">' + c + '</span>'; }).join('');
+  };
+  if (window.__rsInfo) window.rsRefund(window.__rsInfo);
+ })();
+ </script>
  </div>
  <!-- Teks Copyright Dinamis -->
  <div class="fixed bottom-3 left-4 md:left-[320px] z-10 pointer-events-none">
@@ -1296,5 +1568,6 @@
 
  <input type="file" id="uploadResumeFileInput" class="hidden" onchange="onResumeFileSelected(event)">
 <script src="/version.js"></script>
+<script src="/lease.js?v=9"></script>
 </body>
 </html>

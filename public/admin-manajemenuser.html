@@ -9,7 +9,11 @@
   <meta name="theme-color" content="#0f172a">
   <meta name="color-scheme" content="dark">
   <title>Manajemen User — Manz4VPS Admin</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script>/* Cache CSS Tailwind: kunjungan berikutnya tampil langsung, script Tailwind tidak lagi menahan render */
+(function(){var k='twcss:v1:'+location.pathname,c=null;try{c=localStorage.getItem(k)}catch(e){}
+if(c){var s=document.createElement('style');s.setAttribute('data-twc','');s.textContent=c;document.head.appendChild(s);var t=document.createElement('script');t.src='https://cdn.tailwindcss.com';t.async=true;document.head.appendChild(t)}else{document.write('<script src="https://cdn.tailwindcss.com"><\/script>')}
+function sv(){try{var b='',a=document.querySelectorAll('style'),i,x;for(i=0;i<a.length;i++){if(a[i].hasAttribute('data-twc'))continue;x=a[i].textContent||'';if(x.indexOf('tailwindcss v')>-1&&x.length>b.length)b=x}if(b.length>2000&&b.length<900000&&(!c||b.length>=c.length*.5))localStorage.setItem(k,b)}catch(e){}}
+addEventListener('load',function(){setTimeout(sv,1500)});addEventListener('pagehide',sv)})();</script>
   <script src="/panel-common.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -168,6 +172,7 @@
     @media(min-width:900px){.adm-drawer{width:290px}}
   </style>
 <link rel="stylesheet" href="/smooth.css">
+<script src="/notify.js"></script>
 </head>
 <body data-adm-section="section-users">
 
@@ -223,8 +228,10 @@
     <button class="adm-nav-link active" data-target="section-resource" onclick="adminNavigate('section-resource',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" stroke-width="2"/><path stroke-width="2" stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>Resource VPS</button>
     <button class="adm-nav-link" data-target="section-overview" onclick="adminNavigate('section-overview',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2"/></svg>Ringkasan</button>
     <button class="adm-nav-link" data-target="section-users" onclick="adminNavigate('section-users',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M10 11a4 4 0 100-8 4 4 0 000 8zm8-7.5a4 4 0 010 7.75"/></svg>Manajemen User</button>
+    <button class="adm-nav-link" onclick="toggleAdminDrawer(false);document.documentElement.classList.add('adm-navigating');window.location.href='/admin/store'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>Kelola Store</button>
+    <button class="adm-nav-link" onclick="toggleAdminDrawer(false);document.documentElement.classList.add('adm-navigating');window.location.href='/admin/wallet'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h12a2 2 0 012 2v2M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-3M3 7h16a2 2 0 012 2v2m0 0h-4a2 2 0 100 4h4v-4z"/></svg>Kelola Wallet</button>
     <button class="adm-nav-link" data-target="section-settings" onclick="adminNavigate('section-settings',this)"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3m15.36-6.36l-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0l-1.42-1.42M7.06 7.06L5.64 5.64"/></svg>Pengaturan</button>
-    <button class="adm-nav-link" onclick="toggleAdminDrawer(false);window.location.href='/admin/serverport'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8a15 15 0 0118 0M6 11a10 10 0 0112 0m-9 3a5 5 0 016 0m-3 4h.01"/></svg>Kelola IP &amp; Port</button>
+    <button class="adm-nav-link" onclick="toggleAdminDrawer(false);document.documentElement.classList.add('adm-navigating');window.location.href='/admin/serverport'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8a15 15 0 0118 0M6 11a10 10 0 0112 0m-9 3a5 5 0 016 0m-3 4h.01"/></svg>Kelola IP &amp; Port</button>
   </nav>
   <div class="adm-d-foot"><button class="adm-nav-link adm-logout" onclick="window.location.href='/logout'"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Logout</button></div>
 </aside>
@@ -518,15 +525,15 @@
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wide">RAM (MB)</label>
-            <input type="number" id="cs-ram" placeholder="3072 (0 = ∞)" value="3072" min="0" class="w-full bg-slate-900 p-2.5 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+            <input type="number" id="cs-ram" placeholder="2048 (0 = ∞)" value="2048" min="0" class="w-full bg-slate-900 p-2.5 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wide">CPU (%)</label>
-            <input type="number" id="cs-cpu" placeholder="200 (0 = ∞)" value="200" min="0" class="w-full bg-slate-900 p-2.5 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+            <input type="number" id="cs-cpu" placeholder="100 (0 = ∞)" value="100" min="0" class="w-full bg-slate-900 p-2.5 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wide">Disk (MB)</label>
-            <input type="number" id="cs-disk" placeholder="10240 (0 = ∞)" value="10240" min="0" class="w-full bg-slate-900 p-2.5 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+            <input type="number" id="cs-disk" placeholder="5120 (0 = ∞)" value="5120" min="0" class="w-full bg-slate-900 p-2.5 rounded-xl border border-slate-700 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
           </div>
         </div>
         <div>
@@ -555,7 +562,7 @@
 
   <div id="toast-container" class="fixed top-4 right-4 z-[100] space-y-1.5 w-72 flex flex-col gap-1.5"></div>
 
-  <script src="/admin.js?v=20261211-ui"></script>
+  <script src="/admin.js?v=20261217-wallet"></script>
 
 <script>
   if ('serviceWorker' in navigator) {
@@ -568,5 +575,6 @@
 </script>
 
 <script src="/version.js"></script>
+<script src="/admin-nav.js?v=2"></script>
 </body>
 </html>

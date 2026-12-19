@@ -7,7 +7,11 @@
   <meta name="theme-color" content="#0f172a">
   <meta name="color-scheme" content="dark">
   <title>Allocations — Manz4vps Admin</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script>/* Cache CSS Tailwind: kunjungan berikutnya tampil langsung, script Tailwind tidak lagi menahan render */
+(function(){var k='twcss:v1:'+location.pathname,c=null;try{c=localStorage.getItem(k)}catch(e){}
+if(c){var s=document.createElement('style');s.setAttribute('data-twc','');s.textContent=c;document.head.appendChild(s);var t=document.createElement('script');t.src='https://cdn.tailwindcss.com';t.async=true;document.head.appendChild(t)}else{document.write('<script src="https://cdn.tailwindcss.com"><\/script>')}
+function sv(){try{var b='',a=document.querySelectorAll('style'),i,x;for(i=0;i<a.length;i++){if(a[i].hasAttribute('data-twc'))continue;x=a[i].textContent||'';if(x.indexOf('tailwindcss v')>-1&&x.length>b.length)b=x}if(b.length>2000&&b.length<900000&&(!c||b.length>=c.length*.5))localStorage.setItem(k,b)}catch(e){}}
+addEventListener('load',function(){setTimeout(sv,1500)});addEventListener('pagehide',sv)})();</script>
   <script src="/panel-common.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -232,6 +236,7 @@
     .adm-nav-link svg{width:17px;height:17px;flex-shrink:0}
   </style>
 <link rel="stylesheet" href="/smooth.css">
+<script src="/notify.js"></script>
 </head>
 <body>
 
@@ -285,6 +290,8 @@
     <a class="adm-nav-link" href="/admin/resourcevps"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" stroke-width="2"/><path stroke-width="2" stroke-linecap="round" d="M8 21h8m-4-4v4"/></svg>Resource VPS</a>
     <a class="adm-nav-link" href="/admin/ringkasan"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2"/></svg>Ringkasan</a>
     <a class="adm-nav-link" href="/admin/manajemenuser"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M10 11a4 4 0 100-8 4 4 0 000 8z"/></svg>Manajemen User</a>
+    <a class="adm-nav-link" href="/admin/store"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3c-.6.6-.2 1.7.7 1.7H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>Kelola Store</a>
+    <a class="adm-nav-link" href="/admin/wallet"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h12a2 2 0 012 2v2M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-3M3 7h16a2 2 0 012 2v2m0 0h-4a2 2 0 100 4h4v-4z"/></svg>Kelola Wallet</a>
     <a class="adm-nav-link" href="/admin/pengaturan"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3"/></svg>Pengaturan</a>
     <a class="adm-nav-link active" href="/admin/serverport"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8a15 15 0 0118 0M6 11a10 10 0 0112 0m-9 3a5 5 0 016 0m-3 4h.01"/></svg>Kelola IP &amp; Port</a>
   </nav>
@@ -512,5 +519,6 @@
 </script>
 
 <script src="/version.js"></script>
+<script src="/admin-nav.js?v=2"></script>
 </body>
 </html>

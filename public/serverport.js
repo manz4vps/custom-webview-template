@@ -565,24 +565,6 @@ async function saveAliasInline(id, input) {
 }
 
 /* ═══ TOAST ═══ */
-function showToast(message, type = 'success') {
-  const container = document.getElementById('toast-container');
-  if (container.children.length >= 5) container.removeChild(container.lastChild);
-  const ok = type === 'success';
-  const toast = document.createElement('div');
-  toast.className = `pointer-events-auto relative bg-[#1e293b] border ${ok ? 'border-green-500/40' : 'border-red-500/40'} text-white px-4 py-3 rounded-2xl flex items-center gap-3 shadow-2xl shadow-black/40 overflow-hidden fade-in`;
-  toast.style.animation = 'toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1)';
-  const iconBg = ok ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400';
-  const icon   = ok
-    ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>'
-    : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>';
-  const barColor = ok ? 'bg-green-500' : 'bg-red-500';
-  toast.innerHTML = `<div class="w-7 h-7 rounded-full ${iconBg} flex items-center justify-center flex-shrink-0">${icon}</div><span class="text-[13px] font-semibold leading-snug flex-1">${message}</span><button class="text-slate-500 hover:text-white text-xl leading-none flex-shrink-0 ml-1">×</button><div class="absolute bottom-0 left-0 h-[2px] ${barColor} toast-bar rounded-full" style="width:100%;transition:width 4s linear;"></div>`;
-  container.insertBefore(toast, container.firstChild);
-  requestAnimationFrame(() => { requestAnimationFrame(() => { const b = toast.querySelector('.toast-bar'); if(b) b.style.width='0%'; }); });
-  const t = setTimeout(() => { toast.style.animation='toastOut .3s ease-in forwards'; setTimeout(()=>toast.remove(),300); }, 4200);
-  toast.querySelector('button').addEventListener('click', () => { clearTimeout(t); toast.style.animation='toastOut .3s ease-in forwards'; setTimeout(()=>toast.remove(),300); });
-}
 
 async function goToServer(serverName, ownerUsername) {
   try {

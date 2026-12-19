@@ -2,7 +2,24 @@
 <html lang="id" style="background-color:#0f172a">
 <head>
  <meta charset="UTF-8">
- <style>html,body{background-color:#0f172a !important;}</style>
+ <style>html,body{background-color:#0f172a !important;}
+  /* ===== Kartu server ===== */
+  .srv-card { box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  .srv-card:hover { border-color: rgba(100,116,139,.6); }
+  .srv-cover { background: linear-gradient(135deg,#1e293b,#0f172a); }
+  .srv-art svg { position: absolute; right: -14px; top: -18px; width: 150px; height: 150px; opacity: .22; color: #fff; }
+  .srv-art.pattern svg { width: 100%; height: 100%; right: 0; top: 0; opacity: .16; }
+  .srv-tile { min-width: 0; }
+  .srv-card #status-line { z-index: 20; }
+  .srv-lbl { font-size: 9px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: #64748b; }
+  .srv-bar { height: 5px; border-radius: 99px; background: #1e293b; overflow: hidden; margin-top: 8px; }
+  .srv-bar > span { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .6s ease, background-color .3s ease; background: #38bdf8; }
+  .pw-btn { height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13px; font-weight: 800; border: 1px solid; transition: transform .12s ease, background-color .2s ease; }
+  .pw-btn:active { transform: scale(.96); } .pw-btn:disabled { opacity: .5; }
+  .pw-green { background: rgba(16,185,129,.14); border-color: rgba(16,185,129,.35); color: #34d399; }
+  .pw-amber { background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.35); color: #fbbf24; }
+  .pw-red { background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.35); color: #f87171; }
+</style>
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
  <title data-pv="Dashboard - Manz4vps Panel V">Dashboard - Manz4vps Panel</title>
  <link rel="manifest" href="/manifest.json">
@@ -22,7 +39,7 @@
 
   /* Perbaikan mode landscape (HP diputar miring) biar konten melebar penuh */
   @media (orientation: landscape) and (max-width: 1366px) {
-    #dashboard-main-wrap { max-width: 96vw !important; }
+    #dashboard-main-wrap { max-width: 100% !important; }
   }
   @keyframes toastIn { from { opacity: 0; transform: translateX(100%) scale(0.9); } to { opacity: 1; transform: translateX(0) scale(1); } }
   @keyframes toastOut { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(100%) scale(0.9); } }
@@ -33,6 +50,140 @@
   @keyframes pulse-orange { 0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,0.4);} 50%{box-shadow:0 0 0 6px rgba(249,115,22,0);} }
   .dot-online { animation: pulse-green 2s ease-in-out infinite; }
   .dot-starting { animation: pulse-orange 1.2s ease-in-out infinite; }
+  /* ===== Shell dashboard: sidebar kiri + tab (halus) ===== */
+  :root { --sb-w: 264px; }
+  .sb-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 44; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+  .sidebar { position: fixed; top: 0; bottom: 0; left: 0; width: min(84vw, 292px); z-index: 45; display: flex; flex-direction: column; background: #0b1220; border-right: 1px solid rgba(51,65,85,.55); transform: translateX(-102%); transition: transform .32s cubic-bezier(.22,.8,.24,1), box-shadow .32s ease; will-change: transform; }
+  body.sb-open .sb-backdrop { opacity: 1; pointer-events: auto; }
+  body.sb-open .sidebar { transform: translateX(0); box-shadow: 18px 0 50px rgba(0,0,0,.45); }
+  .sb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 10px; }
+  .sb-close { width: 34px; height: 34px; border-radius: 10px; background: rgba(30,41,59,.7); color: #94a3b8; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sb-nav { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 12px 8px; }
+  .sb-label { font-size: 9px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; color: #475569; padding: 8px 8px; }
+  .sb-pill { position: absolute; left: 12px; right: 12px; top: 0; height: 44px; border-radius: 12px; background: linear-gradient(90deg, rgba(37,99,235,.30), rgba(37,99,235,.10)); box-shadow: inset 3px 0 #3b82f6; transform: translateY(0); opacity: 0; pointer-events: none; transition: transform .34s cubic-bezier(.34,1.25,.5,1), height .2s ease, opacity .2s ease; }
+  .sb-pill.no-anim { transition: none; }
+  .sb-link { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 14px; margin-bottom: 4px; border-radius: 12px; color: #94a3b8; font-size: 13px; font-weight: 700; text-align: left; transition: color .2s ease, background-color .2s ease, transform .12s ease; }
+  .sb-link:hover { color: #e2e8f0; background: rgba(30,41,59,.55); }
+  .sb-link:active { transform: scale(.98); }
+  .sb-link.active { color: #fff; background: transparent; }
+  .sb-link svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .sb-foot { padding: 10px 12px 14px; border-top: 1px solid rgba(30,41,59,.9); display: flex; flex-direction: column; gap: 4px; }
+  .sb-user { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 12px; text-align: left; transition: background-color .2s ease, box-shadow .2s ease, transform .12s ease; }
+  .sb-user:hover { background: rgba(30,41,59,.6); }
+  .sb-user:active { transform: scale(.98); }
+  .sb-user.active { background: rgba(37,99,235,.18); box-shadow: inset 3px 0 #3b82f6; }
+  .sb-avatar { width: 36px; height: 36px; border-radius: 999px; background: linear-gradient(135deg,#3b82f6,#1d4ed8); color: #fff; font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(30,64,175,.4); }
+  .sb-logout { margin-bottom: 0; color: #f87171; }
+  .sb-logout:hover { color: #fca5a5; background: rgba(239,68,68,.1); }
+  .main-col { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; min-width: 0; }
+  .topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 12px; background: #0f172a; border-bottom: 1px solid rgba(30,41,59,.9); }
+  .tb-burger { width: 38px; height: 38px; border-radius: 12px; background: rgba(30,41,59,.7); border: 1px solid rgba(51,65,85,.6); color: #cbd5e1; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform .12s ease, background-color .2s ease; }
+  .tb-burger:active { transform: scale(.92); }
+  .tb-title { font-size: 16px; font-weight: 900; color: #fff; letter-spacing: -.01em; transition: opacity .18s ease; }
+  .tb-title.swap { opacity: 0; }
+  @media (min-width: 768px) {
+   .sidebar { transform: none; width: var(--sb-w); box-shadow: none !important; }
+   .sb-backdrop { display: none; }
+   .main-col { margin-left: var(--sb-w); }
+   .tb-burger, .sb-close { display: none !important; }
+   .topbar { padding: 0 24px; }
+  }
+  @media (max-width: 767px) { body.sb-open { overflow: hidden; } }
+  .dash-view.view-in { animation: viewIn .34s cubic-bezier(.2,.8,.2,1) both; }
+  .dash-view.view-out { animation: viewOut .14s ease-in both; pointer-events: none; }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes viewOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-6px); } }
+  .dcard { background: #141d2e; border: 1px solid rgba(51,65,85,.5); border-radius: 16px; }
+  .coin-chip { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 10px; background: #151c2b; border: 1px solid rgba(71,85,105,.45); color: #f8fafc; font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; transition: transform .15s ease, background-color .2s ease; }
+  .coin-chip svg { color: #60a5fa; } .coin-chip small { font-size: 12px; font-weight: 600; color: #94a3b8; }
+  .coin-chip:active { transform: scale(.94); }
+  .stat-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; text-align: left; transition: transform .15s ease, border-color .2s ease; }
+  button.stat-tile:hover { border-color: rgba(59,130,246,.4); }
+  button.stat-tile:active { transform: scale(.97); }
+  .stat-tile .lbl { font-size: 9px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #64748b; }
+  .stat-tile .val { font-size: 22px; font-weight: 900; color: #fff; line-height: 1.15; }
+  .stat-tile .sub { font-size: 10px; color: #64748b; font-weight: 600; }
+  .qa-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; border-radius: 14px; background: #141d2e; border: 1px solid rgba(51,65,85,.5); color: #cbd5e1; font-size: 11px; font-weight: 800; transition: transform .15s ease, border-color .2s ease, background-color .2s ease; }
+  .qa-btn:hover { border-color: rgba(59,130,246,.45); background: #17233a; }
+  .qa-btn:active { transform: scale(.95); }
+  .stepper { display: flex; align-items: center; background: #0b1220; border: 1px solid rgba(51,65,85,.7); border-radius: 12px; overflow: hidden; flex-shrink: 0; }
+  .stepper button { width: 38px; height: 44px; color: #cbd5e1; font-size: 18px; font-weight: 900; transition: background-color .15s ease; }
+  .stepper button:active { background: rgba(51,65,85,.6); }
+  .stepper button:disabled { opacity: .35; }
+  .stepper input { width: 46px; height: 44px; background: transparent; text-align: center; color: #fff; font-weight: 900; font-family: ui-monospace, monospace; outline: none; border: 0; box-shadow: none; -moz-appearance: textfield; }
+  .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .buy-btn { height: 44px; border-radius: 12px; background: #2563eb; color: #fff; font-weight: 900; font-size: 13px; box-shadow: 0 6px 18px rgba(37,99,235,.28); transition: transform .12s ease, background-color .2s ease, opacity .2s ease; }
+  .buy-btn:hover { background: #3b82f6; }
+  .buy-btn:active { transform: scale(.97); }
+  .buy-btn:disabled { background: #1e293b; color: #64748b; box-shadow: none; cursor: not-allowed; }
+  #afk-ring { transition: stroke-dashoffset 1s linear; }
+  @keyframes afkPulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .afk-live { animation: afkPulse 1.6s ease-in-out infinite; }
+  .empty-create { transition: transform .15s ease, border-color .2s ease, background-color .2s ease; }
+  .empty-create:hover { border-color: rgba(59,130,246,.55); background: rgba(37,99,235,.07); }
+  .empty-create:active { transform: scale(.98); }
+  @media (prefers-reduced-motion: reduce) {
+   .dash-view.view-in, .dash-view.view-out { animation: none; }
+   .sidebar, .sb-backdrop, .sb-pill, .tb-title, #afk-ring { transition: none; }
+  }
+
+  /* ===== Hero, section, chip, produk, tier (Home / AFK / Store) ===== */
+  .hero-card { position: relative; overflow: hidden; border-radius: 18px; padding: 18px; background: linear-gradient(135deg, rgba(30,58,138,.55), #141d2e 55%); border: 1px solid rgba(59,130,246,.22); }
+  .hero-card.hero-green { background: linear-gradient(135deg, rgba(6,78,59,.55), #141d2e 60%); border-color: rgba(16,185,129,.25); }
+  .hero-card.hero-violet { background: linear-gradient(135deg, rgba(76,29,149,.5), #141d2e 60%); border-color: rgba(139,92,246,.28); }
+  .hero-glow { position: absolute; right: -40px; top: -40px; width: 150px; height: 150px; border-radius: 999px; background: rgba(96,165,250,.14); filter: blur(34px); pointer-events: none; }
+  .hero-green .hero-glow { background: rgba(52,211,153,.14); } .hero-violet .hero-glow { background: rgba(167,139,250,.16); }
+  .eyebrow { font-size: 10px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; color: rgba(147,197,253,.8); }
+  .lbl-s { font-size: 9px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #64748b; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid; }
+  .chip b { font-weight: 900; color: #fff; }
+  .chip-amber { background: rgba(245,158,11,.1); border-color: rgba(245,158,11,.3); color: #fbbf24; }
+  .chip-blue { background: rgba(59,130,246,.1); border-color: rgba(59,130,246,.3); color: #93c5fd; }
+  .chip-green { background: rgba(16,185,129,.1); border-color: rgba(16,185,129,.3); color: #6ee7b7; }
+  .chip-violet { background: rgba(139,92,246,.12); border-color: rgba(139,92,246,.32); color: #c4b5fd; }
+  .sec-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 22px 2px 10px; }
+  .sec-title { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: #cbd5e1; }
+  .sec-title::before { content: ""; width: 3px; height: 13px; border-radius: 3px; background: #3b82f6; }
+  .sec-sub { font-size: 11px; color: #64748b; margin: 3px 0 0 11px; line-height: 1.4; }
+  .sec-link { font-size: 11px; font-weight: 800; color: #60a5fa; white-space: nowrap; transition: color .2s ease; } .sec-link:hover { color: #93c5fd; }
+  .qa-ic { width: 38px; height: 38px; border-radius: 12px; border-width: 1px; border-style: solid; display: flex; align-items: center; justify-content: center; }
+  .srv-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; border-bottom: 1px solid rgba(51,65,85,.35); transition: background-color .2s ease; }
+  .srv-row:last-child { border-bottom: 0; } .srv-row:hover { background: rgba(30,41,59,.5); } .srv-row:active { background: rgba(30,41,59,.8); }
+  .srv-dot { width: 9px; height: 9px; border-radius: 999px; flex-shrink: 0; background: #475569; }
+  .srv-dot.on { background: #34d399; box-shadow: 0 0 0 4px rgba(52,211,153,.15); } .srv-dot.mid { background: #fb923c; box-shadow: 0 0 0 4px rgba(251,146,60,.15); }
+  .boost-mini { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; transition: transform .15s ease, border-color .2s ease; }
+  .boost-mini:hover { border-color: rgba(139,92,246,.5); } .boost-mini:active { transform: scale(.985); }
+  .boost-badge { width: 54px; height: 54px; border-radius: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 900; color: #fff; background: linear-gradient(135deg,#7c3aed,#2563eb); box-shadow: 0 8px 20px rgba(91,33,182,.35); }
+  .boost-big { font-size: 34px; line-height: 1; font-weight: 900; color: #a78bfa; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; }
+  .bar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg,#3b82f6,#8b5cf6); transition: width .6s cubic-bezier(.22,.8,.24,1); }
+  .tier { display: flex; flex-direction: column; justify-content: space-between; align-items: center; min-width: 0; height: 132px; }
+  .tier .t-mult { font-size: 10px; font-weight: 900; color: #64748b; font-variant-numeric: tabular-nums; }
+  .tier .t-bar { width: 100%; border-radius: 6px; background: #222b3d; transition: background-color .3s ease, box-shadow .3s ease; }
+  .tier.reached .t-mult { color: #cbd5e1; } .tier.reached .t-bar { background: #65569c; }
+  .tier.current .t-mult { color: #a78bfa; } .tier.current .t-bar { background: #a78bfa; box-shadow: 0 0 16px rgba(167,139,250,.6); }
+  .how-row { display: flex; gap: 10px; font-size: 12px; color: #94a3b8; line-height: 1.55; } .how-dot { width: 6px; height: 6px; border-radius: 999px; background: #3b82f6; flex-shrink: 0; margin-top: 7px; }
+  .step-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px; }
+  .step-no { width: 28px; height: 28px; border-radius: 10px; border-width: 1px; border-style: solid; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; flex-shrink: 0; }
+  .inv-tile { padding: 10px 6px; text-align: center; border-radius: 14px; background: #141d2e; border: 1px solid rgba(51,65,85,.5); }
+  .inv-tile .iv { font-size: 13px; font-weight: 900; color: #fff; line-height: 1.2; word-break: break-word; } .inv-tile .il { font-size: 9px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: .1em; margin-top: 3px; }
+  .prod { padding: 16px; transition: border-color .25s ease, transform .15s ease; } .prod:hover { border-color: rgba(100,116,139,.6); }
+  .prod-tag { font-size: 9px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid; }
+  .prod-price { font-size: 12px; color: #94a3b8; } .prod-price b { color: #fbbf24; font-weight: 900; font-size: 15px; }
+  /* ===== Store ala Pingless ===== */
+  .ps-h1 { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: -.02em; line-height: 1.15; }
+  .ps-sub { font-size: 14px; color: #8b97ab; margin-top: 6px; line-height: 1.5; }
+  .ps-meta { font-size: 12px; color: #6b778c; margin-top: 8px; line-height: 1.6; }
+  .st-chip { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #cbd5e1; background: #111722; border: 1px solid rgba(255,255,255,.08); } .st-chip b { color: #fff; font-weight: 700; }
+  .st-tabs { display: flex; gap: 4px; padding: 5px; border-radius: 14px; background: #0e131c; border: 1px solid rgba(255,255,255,.07); }
+  .st-tabs button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px; height: 42px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #8b97ab; transition: background-color .2s ease, color .2s ease; } .st-tabs button.on { background: #1a2332; color: #fff; }
+  .st-card { padding: 18px; border-radius: 18px; background: #111722; border: 1px solid rgba(255,255,255,.07); }
+  .st-card.pop { border-color: rgba(77,166,255,.35); }
+  .st-step { display: inline-flex; align-items: center; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); overflow: hidden; flex-shrink: 0; }
+  .st-step button { width: 40px; height: 40px; font-size: 18px; font-weight: 600; color: #cbd5e1; } .st-step button:disabled { opacity: .3; }
+  .st-step b { min-width: 44px; text-align: center; color: #fff; font-size: 15px; font-weight: 600; border-left: 1px solid rgba(255,255,255,.1); border-right: 1px solid rgba(255,255,255,.1); line-height: 40px; }
+  .st-bar { height: 6px; border-radius: 999px; background: #1c2535; overflow: hidden; } .st-bar > span { display: block; height: 100%; border-radius: 999px; background: #4da6ff; transition: width .5s ease; }
+  .st-buy { width: 100%; height: 48px; border-radius: 12px; font-size: 15px; font-weight: 700; color: #08111f; background: #4da6ff; transition: transform .15s ease, opacity .2s ease; } .st-buy:active { transform: scale(.98); } .st-buy:disabled { opacity: .5; background: #1f2a3b; color: #7f8ba0; }
  </style>
  <link rel="prefetch" href="/panel">
  <link rel="prefetch" href="/panel.js">
@@ -41,64 +192,141 @@
  <link rel="prefetch" href="/panel.css">
  <script src="/panel-common.js"></script>
 <link rel="stylesheet" href="/smooth.css">
+<script src="/notify.js?v=4"></script>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen">
 
-<div id="dashboard-main-wrap" class="max-w-2xl mx-auto w-full flex-grow flex flex-col px-3 pt-5 pb-24 md:px-6 md:pt-8">
-
-  <!-- HEADER -->
-  <div class="flex items-center justify-between mb-5">
-    <div>
-      <h1 class="text-lg font-black text-white flex items-center gap-2 leading-tight">
-        <span class="w-7 h-7 bg-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-blue-600/30 flex-shrink-0">
-          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm0 10a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM6 6h.01M6 16h.01"/></svg>
-        </span>
-        Manz4vps
-      </h1>
-      <p class="text-[10px] text-slate-500 uppercase tracking-widest font-bold ml-9" data-pv="Panel V">Panel</p>
+<div class="sb-backdrop" onclick="toggleSidebar(false)"></div>
+<aside id="sidebar" class="sidebar" aria-label="Navigasi dashboard">
+  <div class="sb-head">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-600/30 flex-shrink-0"><svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm0 10a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM6 6h.01M6 16h.01"/></svg></span>
+      <div class="min-w-0">
+        <h1 class="text-[15px] font-black text-white leading-tight">Manz4vps</h1>
+        <p class="text-[9px] text-slate-500 uppercase tracking-widest font-bold" data-pv="Panel V">Panel</p>
+      </div>
     </div>
-
-    <div class="flex items-center gap-1.5" id="normal-action-btns">
-      <button onclick="showCreateServerModal()" class="bg-blue-600 hover:bg-blue-500 active:scale-95 text-white px-3 py-2 rounded-xl font-bold text-sm transition flex items-center gap-1.5 shadow-lg shadow-blue-600/25">
-        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-        <span class="hidden xs:inline">Buat</span>
-      </button>
-      <button onclick="toggleDeleteMode()" class="w-9 h-9 bg-slate-800 hover:bg-red-500/20 active:scale-95 text-slate-400 hover:text-red-400 rounded-xl font-bold text-sm transition flex items-center justify-center border border-slate-700/60 hover:border-red-500/40" title="Hapus Server">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-      </button>
-      <button id="admin-btn" onclick="window.location.href='/admin'" class="hidden w-9 h-9 bg-orange-500/10 hover:bg-orange-500 active:scale-95 text-orange-400 hover:text-white rounded-xl font-bold text-sm transition flex items-center justify-center border border-orange-500/30" title="Admin Panel">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-      </button>
-      <button onclick="window.location.href='/logout'" class="w-9 h-9 bg-slate-800 hover:bg-red-500/10 active:scale-95 text-slate-400 hover:text-red-400 rounded-xl font-bold text-sm transition flex items-center justify-center border border-slate-700/60 hover:border-red-500/30" title="Keluar">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-      </button>
-    </div>
-
-    <div class="hidden flex-wrap items-center gap-2" id="delete-action-btns">
-      <button onclick="toggleDeleteMode()" class="bg-slate-700 hover:bg-slate-600 active:scale-95 text-white px-3 py-2 rounded-xl font-bold text-sm transition flex items-center gap-1.5">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg> Batal
-      </button>
-      <button onclick="confirmBulkDelete()" id="btn-confirm-bulk" class="bg-red-600 hover:bg-red-500 active:scale-95 text-white px-3 py-2 rounded-xl font-bold text-sm transition flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-        Hapus (0)
-      </button>
-    </div>
+    <button type="button" class="sb-close" onclick="toggleSidebar(false)" aria-label="Tutup menu"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
   </div>
-
-  <!-- TABS -->
-  <div class="flex gap-0 mb-5 bg-slate-800/60 rounded-xl p-1 border border-slate-700/40">
-    <button id="tab-btn-servers" onclick="switchDashTab('servers')" class="flex-1 py-2 text-sm font-bold rounded-lg bg-blue-600 text-white transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-900/30">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm0 10a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM6 6h.01M6 16h.01"/></svg>
-      Server
+  <nav class="sb-nav" id="sb-nav">
+    <p class="sb-label">Menu</p>
+    <span class="sb-pill no-anim" id="sb-pill"></span>
+    <button class="sb-link" data-tab="home" onclick="switchDashTab('home')"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Home</span></button>
+    <button class="sb-link" data-tab="servers" onclick="switchDashTab('servers')"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm0 10a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM6 6h.01M6 16h.01"/></svg><span>Server</span></button>
+    <button class="sb-link" data-tab="wallet" onclick="switchDashTab('wallet')"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg><span>Wallet</span></button>
+    <button class="sb-link" data-tab="afk" onclick="switchDashTab('afk')"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>AFK Page</span></button>
+    <button class="sb-link" data-tab="store" onclick="switchDashTab('store')"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg><span>Store</span></button>
+  </nav>
+  <div class="sb-foot">
+    <button type="button" id="sb-user" class="sb-user" data-tab="profile" onclick="switchDashTab('profile')">
+      <span id="sb-avatar" class="sb-avatar">?</span>
+      <span class="min-w-0 flex-1">
+        <span id="sb-name" class="block truncate text-[13px] font-black text-white leading-tight">-</span>
+        <span class="block text-[10px] text-slate-500 font-bold mt-0.5">Profile</span>
+      </span>
+      <svg class="w-4 h-4 text-slate-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
     </button>
-    <button id="tab-btn-profile" onclick="switchDashTab('profile')" class="flex-1 py-2 text-sm font-bold rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center justify-center gap-2">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-      Profile
-    </button>
+    <button type="button" class="sb-link sb-logout" onclick="window.location.href='/logout'"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg><span>Logout</span></button>
   </div>
+</aside>
 
-  <!-- TAB: SERVERS -->
-  <div id="dash-tab-servers">
+<div class="main-col">
+  <header class="topbar">
+    <button type="button" class="tb-burger" onclick="toggleSidebar(true)" aria-label="Buka menu"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <h2 id="tb-title" class="tb-title">Home</h2>
+    <div class="flex items-center gap-2 ml-auto">
+      <button type="button" id="tb-coin" class="coin-chip" onclick="switchDashTab('wallet')" title="Saldo"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7V5a2 2 0 00-2-2H5a2 2 0 000 4h14a1 1 0 011 1v3m-17-6v14a2 2 0 002 2h14a1 1 0 001-1v-3m1-5h-4a2 2 0 000 4h4a1 1 0 001-1v-2a1 1 0 00-1-1z"/></svg><span id="tb-coins">0</span><small>Credits</small></button>
+      <button id="admin-btn" onclick="window.location.href='/admin'" class="hidden w-9 h-9 bg-orange-500/10 hover:bg-orange-500 active:scale-95 text-orange-400 hover:text-white rounded-xl font-bold text-sm transition flex items-center justify-center border border-orange-500/30" title="Admin Panel"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></button>
+    </div>
+  </header>
+
+<main id="dashboard-main-wrap" class="w-full max-w-3xl mx-auto flex-grow px-3 pt-4 pb-24 md:px-6 md:pt-6">
+
+  <!-- VIEW: HOME -->
+  <section id="view-home" class="dash-view">
+    <div class="hero-card">
+      <div class="hero-glow"></div>
+      <div class="flex items-start justify-between gap-3 relative">
+        <div class="min-w-0">
+          <p class="eyebrow">Control Center</p>
+          <h2 class="text-xl font-black text-white mt-1 truncate">Halo, <span id="home-name">-</span></h2>
+          <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">Pantau server, kumpulkan credits lewat AFK, lalu upgrade resource di Store.</p>
+        </div>
+        <span id="home-avatar" class="sb-avatar flex-shrink-0" style="width:44px;height:44px;font-size:18px">?</span>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-4 relative">
+        <span class="chip chip-amber"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><b id="home-chip-coins">0</b> credits</span>
+        <span class="chip chip-blue"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm0 10a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM6 6h.01M6 16h.01"/></svg><b id="home-chip-servers">0</b> server</span>
+        <span class="chip chip-green"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><b id="home-chip-online">0</b> online</span>
+        <span class="chip chip-violet"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Boost <b id="home-chip-boost">x1</b></span>
+      </div>
+    </div>
+
+    <div class="sec-row"><div><h3 class="sec-title">Ringkasan Akun</h3><p class="sec-sub">Kondisi akun kamu saat ini</p></div></div>
+    <div class="grid grid-cols-2 gap-3">
+      <button type="button" class="dcard stat-tile" onclick="switchDashTab('wallet')"><span class="lbl">Saldo Credits</span><span id="home-coins" class="val text-amber-300">0</span><span class="sub">Buka Wallet</span></button>
+      <button type="button" class="dcard stat-tile" onclick="switchDashTab('servers')"><span class="lbl">Total Server</span><span id="home-servers" class="val">-</span><span class="sub">Kelola server</span></button>
+      <div class="dcard stat-tile"><span class="lbl">Server Online</span><span id="home-online" class="val text-emerald-400">0</span><span class="sub">Sedang berjalan</span></div>
+      <button type="button" class="dcard stat-tile" onclick="switchDashTab('afk')"><span class="lbl">Penghasilan AFK</span><span class="val text-sky-300"><span id="home-afk-rate">-</span></span><span class="sub">credits / menit</span></button>
+    </div>
+
+    <div class="sec-row"><div><h3 class="sec-title">Aksi Cepat</h3><p class="sec-sub">Langsung ke fitur yang sering dipakai</p></div></div>
+    <div class="grid grid-cols-4 gap-2.5">
+      <button type="button" class="qa-btn" onclick="showCreateServerModal()"><span class="qa-ic bg-blue-600/20 border-blue-500/30 text-blue-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg></span>Buat Server</button>
+      <button type="button" class="qa-btn" onclick="switchDashTab('afk')"><span class="qa-ic bg-emerald-600/20 border-emerald-500/30 text-emerald-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>AFK</button>
+      <button type="button" class="qa-btn" onclick="switchDashTab('store')"><span class="qa-ic bg-violet-600/20 border-violet-500/30 text-violet-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg></span>Store</button>
+      <button type="button" class="qa-btn" onclick="switchDashTab('wallet')"><span class="qa-ic bg-amber-600/20 border-amber-500/30 text-amber-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg></span>Wallet</button>
+    </div>
+
+    <div class="sec-row"><div><h3 class="sec-title">Server Saya</h3><p class="sec-sub">Ketuk server untuk membuka panelnya</p></div><button type="button" class="sec-link" onclick="switchDashTab('servers')">Lihat semua</button></div>
+    <div id="home-servers-list" class="dcard overflow-hidden"><p class="text-xs text-slate-500 p-4">Memuat...</p></div>
+
+    <div class="sec-row"><div><h3 class="sec-title">Party Boost</h3><p class="sec-sub">Makin banyak yang AFK bersamaan, makin besar pengali credits</p></div><button type="button" class="sec-link" onclick="switchDashTab('afk')">Detail</button></div>
+    <button type="button" class="dcard boost-mini" onclick="switchDashTab('afk')">
+      <span class="boost-badge"><span id="home-boost-mult">x1</span></span>
+      <span class="min-w-0 flex-1 text-left">
+        <span class="block text-[13px] font-black text-white leading-tight"><span id="home-boost-name">Starter</span></span>
+        <span class="block text-[11px] text-slate-400 mt-1"><b id="home-boost-users" class="text-white">0</b> pengguna AFK sekarang</span>
+        <span id="home-boost-next" class="block text-[11px] text-slate-500 mt-0.5">&nbsp;</span>
+      </span>
+      <svg class="w-4 h-4 text-slate-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+    </button>
+
+    <div class="sec-row"><div><h3 class="sec-title">Resource Akun</h3><p class="sec-sub">Resource hasil belanja di Store</p></div></div>
+    <div class="dcard p-4"><div id="home-res-rows"><p class="text-xs text-slate-500 py-2">Memuat...</p></div>
+      <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">Bagikan ke server lewat <b class="text-slate-400">Settings &gt; Resource Settings</b>.</p></div>
+
+    <div class="sec-row"><div><h3 class="sec-title">Panduan Singkat</h3><p class="sec-sub">Tiga langkah buat server yang lebih kuat</p></div></div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="dcard step-card"><span class="step-no bg-emerald-500/20 text-emerald-300 border-emerald-500/30">1</span><div class="min-w-0"><p class="text-[13px] font-black text-white leading-tight">Kumpulkan Credits</p><p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Buka AFK Page dan biarkan terbuka. Credits masuk setiap menit.</p></div></div>
+      <div class="dcard step-card"><span class="step-no bg-violet-500/20 text-violet-300 border-violet-500/30">2</span><div class="min-w-0"><p class="text-[13px] font-black text-white leading-tight">Belanja Resource</p><p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Tukar credits dengan RAM, CPU, Disk, atau Port di Store.</p></div></div>
+      <div class="dcard step-card"><span class="step-no bg-blue-500/20 text-blue-300 border-blue-500/30">3</span><div class="min-w-0"><p class="text-[13px] font-black text-white leading-tight">Atur ke Server</p><p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Pilih server, buka Settings, lalu Resource Settings.</p></div></div>
+    </div>
+  </section>
+
+  <!-- VIEW: SERVER -->
+  <section id="view-servers" class="dash-view hidden">
+    <div class="mb-4">
+      <div id="normal-action-btns" class="flex items-center justify-between gap-2">
+        <button onclick="showCreateServerModal()" class="bg-blue-600 hover:bg-blue-500 active:scale-95 text-white pl-3 pr-4 h-10 rounded-xl font-bold text-sm transition flex items-center gap-1.5 shadow-lg shadow-blue-600/25">
+          <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+          <span>Create</span>
+        </button>
+        <span id="slot-chip" class="text-[11px] font-black px-2.5 h-8 rounded-lg border bg-slate-800/70 border-slate-700/60 text-slate-300 flex items-center whitespace-nowrap">Slot —</span>
+        <button onclick="toggleDeleteMode()" class="w-10 h-10 bg-slate-800 hover:bg-red-500/20 active:scale-95 text-slate-400 hover:text-red-400 rounded-xl font-bold text-sm transition flex items-center justify-center border border-slate-700/60 hover:border-red-500/40" title="Hapus Server">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </button>
+      </div>
+      <div class="hidden items-center justify-between gap-2" id="delete-action-btns">
+        <button onclick="toggleDeleteMode()" class="bg-slate-700 hover:bg-slate-600 active:scale-95 text-white px-3 h-10 rounded-xl font-bold text-sm transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg> Batal
+        </button>
+        <button onclick="confirmBulkDelete()" id="btn-confirm-bulk" class="bg-red-600 hover:bg-red-500 active:scale-95 text-white px-3 h-10 rounded-xl font-bold text-sm transition flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          Hapus (0)
+        </button>
+      </div>
+    </div>
 
     <!-- PWA BANNER -->
     <div id="pwa-install-banner" class="mb-4 bg-gradient-to-r from-blue-900/50 to-indigo-900/40 border border-blue-500/25 rounded-2xl p-4 flex items-center gap-3 shadow-lg relative overflow-hidden tab-fade-in">
@@ -116,6 +344,13 @@
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
         Download
       </button>
+    </div>
+
+    <!-- START / RESTART / STOP ALL -->
+    <div id="power-all" class="items-center justify-end gap-2 mb-3" style="display:none">
+      <button type="button" data-power="start" onclick="powerAll('start',this)" class="pw-btn pw-green">Start all</button>
+      <button type="button" data-power="restart" onclick="powerAll('restart',this)" class="pw-btn pw-amber">Restart all</button>
+      <button type="button" data-power="stop" onclick="powerAll('stop',this)" class="pw-btn pw-red">Stop all</button>
     </div>
 
     <!-- SERVER LIST -->
@@ -149,51 +384,204 @@
       </div>
 
       <!-- SERVER CARD TEMPLATE -->
-      <div id="server-card-template" class="hidden bg-[#141d2e] border border-slate-700/50 rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 card-glow active:scale-[0.98] relative select-none group" oncontextmenu="return false">
-        <div id="status-line" class="absolute left-0 top-0 bottom-0 w-1 bg-slate-600 transition-all duration-500"></div>
-
-        <div class="pl-4 pr-4 pt-3.5 pb-3.5 flex flex-col gap-3">
-          <!-- Top row: icon + name + status badge + checkbox -->
-          <div class="flex items-center gap-3">
-            <div class="hidden delete-checkbox-container">
-              <input type="checkbox" class="w-5 h-5 rounded accent-red-500 pointer-events-none cursor-pointer">
-            </div>
-            <div class="icon-bg-container w-10 h-10 bg-slate-800 rounded-xl flex items-center justify-center text-slate-400 border border-slate-700 flex-shrink-0 transition-all shadow-inner">
-              <svg class="w-5 h-5 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm0 10a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM6 6h.01M6 16h.01"/></svg>
-            </div>
-            <div class="flex-1 min-w-0">
-              <h3 id="server-name" class="font-black text-white text-[15px] leading-tight truncate">Memuat...</h3>
-              <p class="text-[11px] text-slate-500 font-medium mt-0.5">Manz4VPS Cloud Node</p>
-            </div>
-            <span id="val-status" class="text-[9px] font-black px-2 py-1 rounded-lg border bg-slate-700/60 text-slate-400 border-slate-600/50 uppercase tracking-widest whitespace-nowrap flex-shrink-0">Offline</span>
-          </div>
-
-          <!-- Stats row -->
-          <div class="grid grid-cols-3 bg-slate-900/50 rounded-xl border border-slate-700/40 overflow-hidden">
-            <div class="flex flex-col items-center py-2.5 px-1">
-              <span class="text-[8px] text-slate-500 uppercase font-black tracking-widest mb-1">CPU</span>
-              <span id="val-cpu" class="font-mono text-[12px] md:text-[14px] font-bold w-full text-center text-slate-500">0.00%</span>
-            </div>
-            <div class="flex flex-col items-center py-2.5 px-1 stat-divider border-r border-slate-700/40">
-              <span class="text-[8px] text-slate-500 uppercase font-black tracking-widest mb-1">RAM</span>
-              <span id="val-ram" class="font-mono text-[12px] md:text-[14px] font-bold w-full text-center text-slate-500">0MiB</span>
-            </div>
-            <div class="flex flex-col items-center py-2.5 px-1">
-              <span class="text-[8px] text-slate-500 uppercase font-black tracking-widest mb-1">DISK</span>
-              <span id="val-disk" class="font-mono text-[12px] md:text-[14px] font-bold w-full text-center text-slate-500">0MiB</span>
-            </div>
-          </div>
+      <div id="server-card-template" class="hidden srv-card relative overflow-hidden rounded-2xl border border-slate-700/50 bg-[#0f1726] cursor-pointer select-none transition-all duration-200 active:scale-[0.98]" oncontextmenu="return false">
+        <div id="status-line" class="absolute left-0 top-0 bottom-0 w-1 bg-slate-600 transition-all duration-500 z-20"></div>
+        <span class="icon-bg-container" style="display:none"></span>
+        <div class="srv-cover relative h-[92px] overflow-hidden">
+          <div class="srv-art absolute inset-0 pointer-events-none"></div>
+          <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(to top,#0f1726 0%,rgba(15,23,38,0) 70%)"></div>
+          <div class="absolute top-3 right-3 z-10"><span id="val-status" class="text-[11px] font-black px-2.5 py-1 rounded-lg border uppercase tracking-widest whitespace-nowrap flex-shrink-0 shadow-lg bg-slate-700 text-slate-100 border-slate-400/60">Offline</span></div>
         </div>
-
-        <!-- Bottom tap indicator -->
-        <div class="absolute bottom-0 left-1 right-1 h-px bg-gradient-to-r from-transparent via-slate-600/30 to-transparent group-hover:via-blue-500/30 transition-all"></div>
+        <div class="px-4 pb-4 -mt-4 relative z-10 flex flex-col gap-3">
+          <div class="flex items-center gap-2">
+            <div class="hidden delete-checkbox-container"><input type="checkbox" class="w-5 h-5 rounded accent-red-500 pointer-events-none cursor-pointer"></div>
+            <h3 id="server-name" class="flex-1 min-w-0 font-black text-white text-[19px] leading-tight truncate">Memuat...</h3>
+            <button type="button" class="srv-more flex-shrink-0 w-9 h-9 -mr-1 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800/70 transition" aria-label="Menu server"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="srv-kind text-[10px] font-black px-2 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 text-slate-300">Game Server</span>
+            <span class="srv-addr-wrap inline-flex items-center gap-1.5 min-w-0"><span class="srv-addr font-mono text-[11px] text-slate-400 truncate"></span><button type="button" class="srv-copy text-slate-500 hover:text-slate-200 transition p-1" aria-label="Salin alamat" onclick="copySrvAddr(event,this)"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" stroke-width="2"/><path stroke-width="2" stroke-linecap="round" d="M5 15V6a2 2 0 012-2h9"/></svg></button></span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="srv-tile"><span class="srv-lbl">Memory</span>
+              <div class="mt-1 whitespace-nowrap overflow-hidden"><span id="val-ram" class="font-mono font-bold text-[14px] text-slate-500">—</span><span class="lim-ram text-[11px] text-slate-500"></span></div>
+              <div class="srv-bar"><span class="bar-ram"></span></div></div>
+            <div class="srv-tile"><span class="srv-lbl">CPU</span>
+              <div class="mt-1 whitespace-nowrap overflow-hidden"><span id="val-cpu" class="font-mono font-bold text-[14px] text-slate-500">—</span><span class="lim-cpu text-[11px] text-slate-500"></span></div>
+              <div class="srv-bar"><span class="bar-cpu"></span></div></div>
+          </div>
+          <div class="srv-tile"><span class="srv-lbl">Disk</span>
+            <div class="mt-1 whitespace-nowrap overflow-hidden"><span id="val-disk" class="font-mono font-bold text-[14px] text-slate-500">0MiB</span><span class="lim-disk text-[11px] text-slate-500"></span></div>
+            <div class="srv-bar"><span class="bar-disk"></span></div></div>
+        </div>
       </div>
     </div>
+  </section>
 
-  </div><!-- end dash-tab-servers -->
+  <!-- VIEW: WALLET -->
+  <section id="view-create" class="dash-view hidden">
+    <div class="max-w-md mx-auto">
+      <div class="flex gap-2 mb-4 text-xs font-black">
+        <div id="step-tab-1" class="flex-1 pb-2 border-b-4">1. Nama &amp; Egg</div>
+        <div id="step-tab-2" class="flex-1 pb-2 border-b-4">2. Resource</div>
+      </div>
+      <div class="bg-[#1a2540] p-5 rounded-2xl border border-slate-700/60">
+        <div id="create-step-1">
+          <div class="mb-5">
+      <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Nama Server</label>
+      <input type="text" id="newServerName" placeholder="Contoh: Survival_MC" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
+      <p class="text-[11px] text-slate-500 mt-2">Huruf, angka, strip (-), underscore (_)</p>
+    </div>
+    <div class="space-y-3 mb-5">
+      <div id="new-engine-wrap"><label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Egg</label><select id="new-engine" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition text-sm"><option value="java">Minecraft Java</option><option value="node">Node.js</option><option value="python">Python</option></select></div>
+      <div id="new-software-wrap"><label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Software</label><select id="new-software" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition text-sm"></select></div>
+      <div id="new-version-wrap"><label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Versi</label><select id="new-version" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition text-sm"></select></div>
+      <div id="new-java-wrap"><label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Versi Java</label><select id="new-java" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition text-sm"></select></div>
+    </div>
+          <div class="flex gap-3">
+            <button type="button" onclick="switchDashTab('servers')" class="flex-1 py-3 rounded-xl font-bold text-sm text-white transition active:scale-95 bg-slate-700">Batal</button>
+            <button type="button" onclick="createStep(2)" class="flex-1 py-3 rounded-xl font-bold text-sm text-white transition active:scale-95 bg-blue-600">Lanjut</button>
+          </div>
+        </div>
+        <div id="create-step-2" class="hidden">
+          <div class="grid grid-cols-1 gap-4"><div><label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">RAM (MB)</label><input type="number" id="new-ram" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition text-sm"></div><div><label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">CPU (core)</label><input type="number" id="new-cpu" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition text-sm"></div><div><label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Disk (MB)</label><input type="number" id="new-disk" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition text-sm"></div></div>
+          <p id="new-limit-info" class="text-[11px] text-slate-500 my-4"></p>
+          <div class="flex gap-3">
+            <button type="button" onclick="createStep(1)" class="flex-1 py-3 rounded-xl font-bold text-sm text-white transition active:scale-95 bg-slate-700">Kembali</button>
+            <button type="button" id="create-submit" onclick="executeCreateServer()" class="flex-1 py-3 rounded-xl font-bold text-sm text-white transition active:scale-95 bg-blue-600">Buat Server</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <!-- TAB: PROFILE -->
-  <div id="dash-tab-profile" class="hidden tab-fade-in">
+  <section id="view-wallet" class="dash-view hidden">
+    <h2 class="text-2xl font-black text-white">Wallet</h2>
+    <p class="text-xs text-slate-400 mt-1">Your credits, coupons and every transaction in one place.</p>
+    <div class="flex gap-2 mt-3 mb-4">
+      <button type="button" onclick="switchDashTab('afk')" class="h-10 px-4 rounded-xl font-bold text-sm transition active:scale-95 border border-slate-700/60 bg-slate-800/60 text-white">⚡ Earn credits</button>
+      <button type="button" onclick="switchDashTab('store')" class="h-10 px-4 rounded-xl font-bold text-sm transition active:scale-95 bg-sky-400 text-slate-900">Spend in store</button>
+    </div>
+    <div class="dcard p-5">
+      <p class="text-xs text-slate-400">Available balance</p>
+      <p class="mt-1"><span id="wallet-coins" class="text-5xl font-black text-white tabular-nums">0</span> <span class="text-sm text-slate-400">credits</span></p>
+      <div class="flex justify-between text-[11px] text-slate-400 mt-4"><span>Next whole credit</span><span id="wallet-next-text">0.00 / 1.00</span></div>
+      <div class="h-1.5 rounded-full bg-slate-700/50 mt-1.5 overflow-hidden"><div id="wallet-next-bar" class="h-full bg-sky-400" style="width:0%"></div></div>
+      <div class="grid grid-cols-2 gap-2.5 mt-4">
+        <div class="rounded-xl border border-slate-700/50 p-3"><p class="text-[11px] text-slate-400"><span class="text-emerald-400 font-black mr-1">↗</span>Lifetime earned</p><p id="wallet-earned" class="text-lg font-black text-white tabular-nums mt-1">0</p></div>
+        <div class="rounded-xl border border-slate-700/50 p-3"><p class="text-[11px] text-slate-400"><span class="text-rose-500 font-black mr-1">↘</span>Lifetime spent</p><p id="wallet-spent" class="text-lg font-black text-white tabular-nums mt-1">0</p></div>
+      </div>
+      <div class="border-t border-slate-700/50 mt-5 pt-4">
+        <div class="flex justify-between items-center"><h3 class="text-sm font-black text-white">Last 14 days</h3><p class="text-[11px] text-slate-400"><span class="text-emerald-400">●</span> In <span class="text-rose-500 ml-2">●</span> Out</p></div>
+        <div id="wallet-chart" class="grid gap-1 mt-3" style="grid-template-columns:repeat(14,minmax(0,1fr))"></div>
+        <p id="wallet-chart-info" class="text-[11px] text-slate-500 mt-2"></p>
+      </div>
+      <span id="wallet-rate" class="hidden"></span>
+    </div>
+
+    <div class="sec-row"><div><h3 class="sec-title">Tukar Kupon</h3><p class="sec-sub">Punya kode? Masukkan untuk dapat credits atau resource</p></div></div>
+    <div class="dcard p-4">
+      <div class="flex gap-2">
+        <input id="coupon-input" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Masukkan kode kupon" class="flex-1 min-w-0 bg-[#0b1220] border border-slate-700/70 rounded-xl px-3 h-11 text-white font-mono text-sm uppercase tracking-wider outline-none focus:border-blue-500 transition placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-600">
+        <button id="coupon-btn" type="button" onclick="redeemCoupon()" class="h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-black text-sm transition disabled:opacity-50 flex-shrink-0">Tukar</button>
+      </div>
+      <div id="coupon-msg" class="hidden"></div>
+    </div>
+
+    <div class="sec-row"><div><h3 class="sec-title">Riwayat Transaksi</h3><p class="sec-sub">Credits masuk, keluar, dan kupon yang kamu tukar</p></div></div>
+    <div class="dcard p-4">
+      <ul id="wallet-history"><li class="text-xs text-slate-500 py-3">Memuat...</li></ul>
+    </div>
+  </section>
+
+  <!-- VIEW: AFK -->
+  <section id="view-afk" class="dash-view hidden">
+    <div class="flex items-start justify-between gap-3 mb-3">
+      <div><h2 class="text-2xl font-black text-white">AFK earner</h2><p class="text-xs text-slate-400 mt-1">Keep this tab open and earn credits every minute. Bring friends to multiply everyone’s rate up to 3×.</p></div>
+      <div class="flex-shrink-0"><div class="coin-chip"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7V5a2 2 0 00-2-2H5a2 2 0 000 4h14a1 1 0 011 1v3m-17-6v14a2 2 0 002 2h14a1 1 0 001-1v-3m1-5h-4a2 2 0 000 4h4a1 1 0 001-1v-2a1 1 0 00-1-1z"/></svg><span id="afk-top-coins">0</span><small>credits</small></div></div>
+    </div>
+
+    <div class="dcard p-5">
+      <div class="relative w-44 h-44 mx-auto">
+        <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="#2a3142" stroke-width="6"/>
+          <circle id="afk-ring" cx="60" cy="60" r="54" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-dasharray="339.292" stroke-dashoffset="339.292"/>
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <span id="afk-countdown" class="text-4xl font-black text-white tabular-nums">--</span>
+          <span class="text-[11px] text-slate-400 mt-0.5">seconds · next payout</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 mt-6">
+        <span id="afk-status"></span>
+        <span class="text-xs text-slate-400">Session <b id="afk-duration" class="text-slate-200">0m 0s</b></span>
+        <button type="button" id="afk-btn" onclick="afkToggle()" class="ml-auto h-9 px-4 rounded-xl border border-slate-600/60 bg-slate-800/60 text-white text-sm font-semibold">Pause</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 mt-5">
+        <div><p class="text-[11px] text-slate-400">Earning rate</p><p class="text-xl font-black text-sky-300 tabular-nums mt-1"><span id="afk-per-min">0.00</span></p><p class="text-[10px] text-slate-500">/ min</p></div>
+        <div><p class="text-[11px] text-slate-400">This session</p><p class="text-xl font-black text-white tabular-nums mt-1"><span id="afk-earned">0.00</span></p><p class="text-[10px] text-slate-500">credits</p></div>
+        <div><p class="text-[11px] text-slate-400">Multiplier</p><p class="text-xl font-black text-white tabular-nums mt-1"><span id="afk-mult">×1.00</span></p><p class="text-[10px] text-slate-500">party boost</p></div>
+      </div>
+      <div class="flex justify-between text-[11px] text-slate-400 mt-5"><span>Earned today</span><span><b id="afk-today" class="text-white">0</b> credits · Unlimited</span></div>
+      <div class="h-2 rounded-full bg-emerald-400 mt-2"></div>
+      <p class="text-[10px] text-slate-500 mt-2">No daily credit cap · 1 tab per account</p>
+    </div>
+
+    <div class="dcard p-5 mt-4">
+      <div class="flex items-start justify-between gap-2">
+        <div><h3 class="text-sm font-black text-white">Party boost</h3><p class="text-[11px] text-slate-400 mt-0.5">Each unique network AFK at the same time lifts everyone’s multiplier.</p></div>
+        <div id="afk-avatars" class="flex -space-x-2 flex-shrink-0"></div>
+      </div>
+      <div class="flex items-end justify-between gap-2 mt-4">
+        <p class="text-xs text-slate-400"><b id="afk-users" class="text-3xl font-black text-white mr-2">0</b>unique networks online</p>
+        <p id="afk-next-text" class="text-xs text-slate-400"></p>
+      </div>
+      <div id="afk-ladder" class="grid grid-cols-9 gap-1 sm:gap-2 mt-4"></div>
+      <div class="flex justify-between text-[10px] text-slate-500 mt-2"><span>1 network</span><span>100+ networks</span></div>
+    </div>
+
+    <div class="dcard p-5 mt-4">
+      <h3 class="text-base font-black text-white">How AFK earning works</h3>
+      <div class="flex gap-3 mt-4">
+        <svg class="w-5 h-5 flex-shrink-0 mt-0.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div><p class="text-[13px] font-semibold text-white"><span class="text-slate-500 mr-2">1.</span>Stay on this page</p><p class="text-xs text-slate-400 mt-1 leading-relaxed">Every 60 seconds you earn the base rate × your multiplier.</p></div>
+      </div>
+      <div class="flex gap-3 mt-4">
+        <svg class="w-5 h-5 flex-shrink-0 mt-0.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 00-2-2H5a2 2 0 000 4h14a1 1 0 011 1v11a2 2 0 01-2 2H5a2 2 0 01-2-2V5m18 7h-4a2 2 0 000 4h4"/></svg>
+        <div><p class="text-[13px] font-semibold text-white"><span class="text-slate-500 mr-2">2.</span>Hands-free earning</p><p class="text-xs text-slate-400 mt-1 leading-relaxed">Credits accumulate automatically with no daily cap — no popups or checks.</p></div>
+      </div>
+      <div class="flex gap-3 mt-4">
+        <svg class="w-5 h-5 flex-shrink-0 mt-0.5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 8a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0zM3 20a6 6 0 0112 0M16 5a3.5 3.5 0 010 6.5M18 15a5 5 0 013 5"/></svg>
+        <div><p class="text-[13px] font-semibold text-white"><span class="text-slate-500 mr-2">3.</span>AFK together</p><p class="text-xs text-slate-400 mt-1 leading-relaxed">More unique networks online means a bigger boost for everyone.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW: STORE -->
+  <section id="view-store" class="dash-view hidden">
+    <h2 class="ps-h1">Resource store</h2>
+    <p class="ps-sub">Permanent upgrades for your shared pool. Buy once, use across every server.</p>
+    <p id="store-limits-info" class="ps-meta"></p>
+    <div class="flex flex-wrap gap-2 mt-4">
+      <button type="button" onclick="switchDashTab('afk')" class="st-chip"><svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg> Earn credits</button>
+      <span class="st-chip"><svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h12a2 2 0 012 2v2M3 7v10a2 2 0 002 2h14a2 2 0 002-2v-3M3 7h16a2 2 0 012 2v2m0 0h-4a2 2 0 100 4h4v-4z"/></svg> <b id="store-coins">0</b> credits</span>
+    </div>
+    <div id="store-tabs" class="st-tabs mt-4">
+      <button type="button" data-st="upgrades" class="on"><svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg> Upgrades</button>
+      <button type="button" data-st="pool"><svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.06A9 9 0 1020.94 13H11V3.06zM15 3.5A9 9 0 0120.5 9H15V3.5z"/></svg> My pool</button>
+      <button type="button" data-st="purchases"><svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6M7 4h10a2 2 0 012 2v14l-3-2-2 2-2-2-2 2-2-2-3 2V6a2 2 0 012-2z"/></svg> Purchases</button>
+    </div>
+
+    <div id="st-upgrades" class="mt-4">
+      <div id="store-grid" class="space-y-3"><p class="text-xs text-slate-500 py-3">Loading...</p></div>
+      <div id="store-lease-slot" class="mt-4"></div>
+    </div>
+    <div id="st-pool" class="mt-4 hidden space-y-3"></div>
+    <div id="st-purchases" class="mt-4 hidden"></div>
+  </section>
+
+  <!-- VIEW: PROFILE -->
+  <section id="view-profile" class="dash-view hidden">
     <div class="bg-[#141d2e] rounded-2xl border border-slate-700/50 shadow-lg p-5 mb-4">
       <h2 class="text-sm font-black mb-4 border-b border-slate-700/50 pb-3 flex items-center gap-2 text-slate-300 uppercase tracking-wider">
         <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
@@ -201,19 +589,25 @@
       </h2>
       <div class="flex items-center gap-4 mb-5 p-3.5 bg-slate-800/50 rounded-xl border border-slate-700/50">
         <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white font-black text-lg shrink-0 shadow-lg shadow-blue-900/40" id="profile-avatar-letter">?</div>
-        <div>
-          <div id="profile-username-display" class="text-white font-black text-base">-</div>
-          <div id="profile-email-display" class="text-slate-400 text-xs mt-0.5">-</div>
+        <div class="min-w-0">
+          <div id="profile-username-display" class="text-white font-black text-base truncate">-</div>
+          <div id="profile-email-display" class="text-slate-400 text-xs mt-0.5 truncate">-</div>
         </div>
       </div>
       <div class="mb-3">
         <label class="block text-[10px] font-black text-slate-500 mb-1.5 uppercase tracking-wider">Username</label>
         <div id="profile-username-box" class="w-full bg-slate-900/60 p-3 rounded-xl border border-slate-700/60 text-slate-300 font-mono text-sm cursor-default select-all">-</div>
+        <p class="text-[10px] text-slate-600 mt-1.5">Username dipakai sebagai kunci data server, jadi tidak bisa diubah.</p>
       </div>
-      <div>
+      <div class="mb-3">
+        <label class="block text-[10px] font-black text-slate-500 mb-1.5 uppercase tracking-wider">Nama Tampilan</label>
+        <input type="text" id="profile-displayname" maxlength="24" placeholder="Kosongkan untuk memakai username" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition text-sm">
+      </div>
+      <div class="mb-5">
         <label class="block text-[10px] font-black text-slate-500 mb-1.5 uppercase tracking-wider">Email</label>
-        <div id="profile-email-box" class="w-full bg-slate-900/60 p-3 rounded-xl border border-slate-700/60 text-slate-300 font-mono text-sm cursor-default select-all">-</div>
+        <input type="email" id="profile-email" maxlength="120" placeholder="nama@email.com" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
       </div>
+      <button onclick="saveProfile()" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-[0.98] py-3 rounded-xl font-black text-sm shadow transition text-white">SIMPAN PROFIL</button>
     </div>
 
     <div class="bg-[#141d2e] rounded-2xl border border-slate-700/50 shadow-lg p-5 mb-4">
@@ -251,45 +645,24 @@
         <button onclick="deleteAccountDashboard()" class="w-full bg-red-600 hover:bg-red-500 active:scale-[0.98] py-2.5 px-4 rounded-xl font-bold text-sm shadow transition text-white">HAPUS AKUN PERMANEN</button>
       </div>
     </div>
-  </div><!-- end dash-tab-profile -->
+  </section>
 
-</div><!-- end max-w -->
+</main>
+</div><!-- end main-col -->
 
 <script>
 (function(){
- var t = localStorage.getItem('dashTab');
- if (t === 'profile') {
-  document.getElementById('dash-tab-servers').classList.add('hidden');
-  document.getElementById('dash-tab-profile').classList.remove('hidden');
-  const btnS = document.getElementById('tab-btn-servers');
-  const btnP = document.getElementById('tab-btn-profile');
-  btnS.className = 'flex-1 py-2 text-sm font-bold rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center justify-center gap-2';
-  btnP.className = 'flex-1 py-2 text-sm font-bold rounded-lg bg-blue-600 text-white transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-900/30';
-  document.getElementById('normal-action-btns').classList.add('hidden');
- }
+ try {
+  var ok = ['home','servers','wallet','afk','store','profile'];
+  var q = new URLSearchParams(window.location.search).get('tab'), h = (window.location.hash || '').replace(/^#/, '');
+  if (q === 'server') q = 'servers'; if (h === 'server') h = 'servers';
+  var t = (ok.indexOf(q) >= 0 ? q : null) || (ok.indexOf(h) >= 0 ? h : null) || 'home';
+  ok.forEach(function(n){ var v = document.getElementById('view-' + n); if (v) v.classList.toggle('hidden', n !== t); });
+ } catch (e) {}
 })();
 </script>
 
 <!-- MODALS -->
-<div id="createServerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 tab-fade-in backdrop-blur-sm">
-  <div class="bg-[#1a2540] w-full max-w-sm p-6 rounded-2xl border border-slate-700/60 shadow-2xl relative">
-    <button onclick="document.getElementById('createServerModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-500 hover:text-white font-black text-xl transition">✕</button>
-    <h3 class="text-lg font-black text-white mb-5 flex items-center gap-2">
-      <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-      Buat Server Baru
-    </h3>
-    <div class="mb-5">
-      <label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Nama Server</label>
-      <input type="text" id="newServerName" placeholder="Contoh: Survival_MC" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition font-mono text-sm">
-      <p class="text-[11px] text-slate-500 mt-2">Huruf, angka, strip (-), underscore (_)</p>
-    </div>
-    <div class="flex gap-3">
-      <button onclick="document.getElementById('createServerModal').classList.add('hidden')" class="flex-1 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white py-3 rounded-xl font-bold text-sm transition">Batal</button>
-      <button onclick="executeCreateServer()" class="flex-1 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white py-3 rounded-xl font-bold text-sm transition shadow-lg shadow-blue-500/20">Buat</button>
-    </div>
-  </div>
-</div>
-
 <div id="deleteServerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 tab-fade-in backdrop-blur-sm">
   <div class="bg-[#1a2540] w-full max-w-sm p-6 rounded-2xl border border-red-500/40 shadow-[0_0_40px_rgba(220,38,38,0.15)] text-center relative">
     <span class="text-4xl mb-3 block">🗑️</span>
@@ -325,11 +698,29 @@
   </div>
 </div>
 
+<div id="buyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+  <div class="bg-[#1a2540] w-full max-w-sm p-6 rounded-2xl border border-slate-700/60 shadow-2xl relative">
+    <button onclick="closeBuy()" class="absolute top-4 right-4 text-slate-500 hover:text-white font-black text-xl transition">✕</button>
+    <h3 class="text-lg font-black text-white mb-4 flex items-center gap-2"><svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg> Konfirmasi Pembelian</h3>
+    <div class="bg-slate-900/60 border border-slate-700/50 rounded-xl p-4 mb-4">
+      <p id="buy-title" class="text-white font-black text-base">-</p>
+      <div class="flex justify-between text-xs mt-3"><span class="text-slate-500">Harga</span><b id="buy-cost" class="text-amber-300">-</b></div>
+      <div class="flex justify-between text-xs mt-1.5"><span class="text-slate-500">Saldo sekarang</span><b id="buy-bal" class="text-slate-300">-</b></div>
+      <div class="flex justify-between text-xs mt-1.5 pt-1.5 border-t border-slate-700/50"><span class="text-slate-500">Sisa saldo</span><b id="buy-after" class="text-slate-200">-</b></div>
+    </div>
+    <div class="flex gap-3">
+      <button onclick="closeBuy()" class="flex-1 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white py-3 rounded-xl font-bold text-sm transition">Batal</button>
+      <button id="buy-confirm" onclick="confirmBuy()" class="flex-1 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white py-3 rounded-xl font-bold text-sm transition shadow-lg shadow-blue-500/20 disabled:opacity-50">Beli</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast-container" class="fixed top-4 right-4 z-[100] space-y-1.5 w-72"></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket = io();
+socket.on('server_deleted', () => { try { fetchServersList(); } catch (e) {} });
 let serverCards = {};
 let serverStatsCache = {};
 let isDeleteMode = false;
@@ -343,10 +734,10 @@ const formatLimitMB = (mb) => { if (!mb) return '?'; if (mb >= 1024) return pars
 let serverLimits = {};
 
 const STATUS_CLS = {
- offline: 'text-[9px] font-black px-2 py-1 rounded-lg border bg-slate-700/60 text-slate-400 border-slate-600/50 uppercase tracking-widest whitespace-nowrap flex-shrink-0',
- starting: 'text-[9px] font-black px-2 py-1 rounded-lg border bg-yellow-500/20 text-yellow-400 border-yellow-500/40 uppercase tracking-widest whitespace-nowrap flex-shrink-0',
- online: 'text-[9px] font-black px-2 py-1 rounded-lg border bg-green-500/20 text-green-400 border-green-500/40 uppercase tracking-widest whitespace-nowrap flex-shrink-0',
- installing: 'text-[9px] font-black px-2 py-1 rounded-lg border bg-blue-500/20 text-blue-400 border-blue-500/40 uppercase tracking-widest whitespace-nowrap flex-shrink-0 animate-pulse',
+ offline: 'text-[11px] font-black px-2.5 py-1 rounded-lg border uppercase tracking-widest whitespace-nowrap flex-shrink-0 shadow-lg bg-slate-700 text-slate-100 border-slate-400/60',
+ starting: 'text-[11px] font-black px-2.5 py-1 rounded-lg border uppercase tracking-widest whitespace-nowrap flex-shrink-0 shadow-lg bg-amber-500 text-slate-900 border-amber-300',
+ online: 'text-[11px] font-black px-2.5 py-1 rounded-lg border uppercase tracking-widest whitespace-nowrap flex-shrink-0 shadow-lg bg-emerald-600 text-white border-emerald-300',
+ installing: 'text-[11px] font-black px-2.5 py-1 rounded-lg border uppercase tracking-widest whitespace-nowrap flex-shrink-0 shadow-lg bg-blue-600 text-white border-blue-300 animate-pulse',
 };
 const STATUS_LINE_CLS = {
  offline: "absolute left-0 top-0 bottom-0 w-1 bg-slate-600 transition-all duration-500",
@@ -357,25 +748,6 @@ const ICON_BG_CLS = {
  installing: "w-10 h-10 bg-blue-500/20 rounded-xl flex items-center justify-center text-blue-400 border border-blue-500/30 flex-shrink-0 transition-all shadow-inner",
 };
 
-function showToast(message, type = 'success') {
- const container = document.getElementById('toast-container');
- if (!container) return;
- if (container.children.length >= 3) container.removeChild(container.lastChild);
- let cleanMsg = message.replace(/^[^\x20-\x7E\xA0-\uD7FF\uE000-\uFFFD]+\s*/u, '').trim();
- const isSuccess = type === 'success', isWarning = type === 'warning';
- const borderColor = isSuccess ? 'border-green-500/40' : isWarning ? 'border-yellow-500/40' : 'border-red-500/40';
- const iconBg = isSuccess ? 'bg-green-500/20 text-green-400' : isWarning ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400';
- const barColor = isSuccess ? 'bg-green-500' : isWarning ? 'bg-yellow-500' : 'bg-red-500';
- const icon = isSuccess ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>';
- const toast = document.createElement('div');
- toast.className = `relative bg-[#1e293b] border ${borderColor} text-white px-3 py-2.5 rounded-xl flex items-center gap-2.5 shadow-2xl shadow-black/40 backdrop-blur-sm overflow-hidden`;
- toast.style.cssText = 'animation:toastIn 0.3s cubic-bezier(0.34,1.56,0.64,1);';
- toast.innerHTML = `<div class="w-6 h-6 rounded-full ${iconBg} flex items-center justify-center font-black text-sm flex-shrink-0">${icon}</div><span class="text-[12px] font-semibold leading-snug flex-1">${cleanMsg}</span><button class="text-slate-500 hover:text-white transition text-base leading-none flex-shrink-0 ml-0.5">×</button><div class="absolute bottom-0 left-0 h-[2px] ${barColor} toast-bar rounded-full" style="width:100%;transition:width 4s linear;"></div>`;
- container.insertBefore(toast, container.firstChild);
- requestAnimationFrame(() => { requestAnimationFrame(() => { const bar = toast.querySelector('.toast-bar'); if (bar) bar.style.width = '0%'; }); });
- const autoRemove = setTimeout(() => { toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); }, 4200);
- toast.querySelector('button').addEventListener('click', () => { clearTimeout(autoRemove); toast.style.animation = 'toastOut 0.3s ease-in forwards'; setTimeout(() => toast.remove(), 300); });
-}
 
 function toggleDeleteMode() {
  isDeleteMode = !isDeleteMode; selectedServersForDelete.clear();
@@ -413,8 +785,17 @@ function confirmBulkDelete() {
 async function executeDeleteServer() {
  document.getElementById('deleteServerModal').classList.add('hidden');
  const servers = Array.from(selectedServersForDelete);
- for (const name of servers) { try { await fetch('/api/delete-server', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName: name }) }); } catch (e) {} }
- showToast('Server berhasil diproses!'); toggleDeleteMode(); fetchServersList();
+ showToast('Menghapus server...');
+ let ok = 0; const fail = [];
+ for (const name of servers) {
+  try {
+   const r = await fetch('/api/delete-server', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName: name }) });
+   if (r.ok) ok++;
+   else { let m = ''; try { m = (await r.json()).error || ''; } catch (e) {} fail.push(name + (m ? ' (' + m + ')' : '')); }
+  } catch (e) { fail.push(name); }
+ }
+ if (fail.length) showToast('Gagal menghapus: ' + fail.join(', '), 'error'); else showToast(ok + ' server berhasil dihapus.');
+ toggleDeleteMode(); fetchServersList();
 }
 
 async function selectServerAction(serverName) {
@@ -425,7 +806,87 @@ async function selectServerAction(serverName) {
  } catch (e) {}
 }
 
-const valCls = 'font-mono text-[12px] md:text-[14px] font-bold w-full text-center';
+const valCls = 'font-mono font-bold text-[14px]';
+
+// ===== Tema kartu server (berubah otomatis mengikuti egg / software) =====
+const PLANE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 2.4L2.4 10.1l6.8 2.7 2.7 6.8z"/><path d="M21.6 2.4L9.2 12.8" stroke="#000" stroke-opacity=".35" stroke-width=".8" fill="none"/></svg>';
+const patt = (inner) => '<svg viewBox="0 0 200 92" preserveAspectRatio="xMidYMid slice" fill="currentColor">' + inner + '</svg>';
+const THEMES = {
+ paper:   { label: 'PaperMC',     bg: 'linear-gradient(135deg,#0a2540 0%,#124a80 55%,#2a7fc4 100%)', art: PLANE },
+ purpur:  { label: 'Purpur',      bg: 'linear-gradient(135deg,#2e1065 0%,#6d28d9 60%,#a855f7 100%)', pattern: true, art: patt('<path d="M150 6l24 24-24 24-24-24zM190 40l18 18-18 18-18-18zM104 44l14 14-14 14-14-14z"/>') },
+ fabric:  { label: 'Fabric',      bg: 'linear-gradient(135deg,#3b2f1e 0%,#8a6f45 60%,#d2bd92 100%)', pattern: true, art: patt('<path d="M0 20h200M0 46h200M0 72h200" stroke="#fff" stroke-width="3" stroke-dasharray="10 8" fill="none"/>') },
+ vanilla: { label: 'Vanilla',     bg: 'linear-gradient(135deg,#14341c 0%,#2f7d32 55%,#7cb342 100%)', pattern: true, art: patt('<rect x="120" y="10" width="26" height="26"/><rect x="152" y="36" width="26" height="26"/><rect x="120" y="62" width="26" height="26"/><rect x="88" y="36" width="26" height="26"/>') },
+ node:    { label: 'Node.js',     bg: 'linear-gradient(135deg,#0f2a12 0%,#1f6f2c 55%,#68a063 100%)', art: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5l9 5.25v10.5L12 22.5l-9-5.25V6.75z"/></svg>' },
+ python:  { label: 'Python',      bg: 'linear-gradient(135deg,#0d2b52 0%,#306998 55%,#e8c53a 100%)', art: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="4"/><rect x="10" y="10" width="12" height="12" rx="4" opacity=".7"/></svg>' },
+ java:    { label: 'Minecraft Java', bg: 'linear-gradient(135deg,#1e293b 0%,#334155 60%,#475569 100%)', pattern: true, art: patt('<rect x="130" y="14" width="24" height="24"/><rect x="154" y="38" width="24" height="24"/><rect x="106" y="38" width="24" height="24"/>') }
+};
+function themeKey(srv) {
+ const e = String(srv.engine || 'java').toLowerCase(), sw = String(srv.software || '').toLowerCase();
+ if (e === 'node') return 'node';
+ if (e === 'python') return 'python';
+ if (sw.indexOf('paper') >= 0 || sw === 'folia') return 'paper';
+ return THEMES[sw] ? sw : 'java';
+}
+function applyTheme(card, srv) {
+ if (!card || !srv) return;
+ const key = themeKey(srv), th = THEMES[key], cover = card.querySelector('.srv-cover'), art = card.querySelector('.srv-art');
+ if (cover && card.dataset.theme !== key) {
+  cover.style.background = th.bg;
+  if (art) { art.className = 'srv-art absolute inset-0 pointer-events-none' + (th.pattern ? ' pattern' : ''); art.innerHTML = th.art; }
+  const kind = card.querySelector('.srv-kind'); if (kind) kind.textContent = th.label;
+  card.dataset.theme = key;
+ }
+ const addr = card.querySelector('.srv-addr');
+ if (addr && srv.address && addr.textContent !== srv.address) addr.textContent = srv.address;
+}
+function copySrvAddr(ev, btn) {
+ ev.stopPropagation();
+ const t = (btn.parentNode.querySelector('.srv-addr') || {}).textContent || '';
+ if (!t) return;
+ const done = () => showToast('Alamat disalin: ' + t);
+ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => showToast('Gagal menyalin', 'error'));
+ else { try { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); done(); } catch (e) { showToast('Gagal menyalin', 'error'); } }
+}
+// ===== Batas + bar pemakaian di kartu =====
+function szMB(str) {
+ const m = String(str || '').trim().match(/^([\d.]+)\s*([A-Za-z]*)/); if (!m) return 0;
+ const f = { b: 1 / 1048576, kb: 1 / 1024, kib: 1 / 1024, mb: 1, mib: 1, gb: 1024, gib: 1024, tb: 1048576, tib: 1048576 }[m[2].toLowerCase()];
+ return parseFloat(m[1]) * (f === undefined ? 1 : f);
+}
+const fmtLimMB = (mb) => mb >= 1024 ? parseFloat((mb / 1024).toFixed(2)) + ' GiB' : mb + ' MiB';
+function barColor(p) { return p >= 90 ? '#ef4444' : p >= 75 ? '#f59e0b' : '#38bdf8'; }
+function paintCard(card, name) {
+ if (!card) return;
+ const lim = serverLimits[name] || {};
+ const set = (k, used, limit, text) => {
+  const l = card.querySelector('.lim-' + k), b = card.querySelector('.bar-' + k);
+  if (l) l.textContent = ' / ' + (limit > 0 ? text : '\u221e');
+  if (b) { const p = limit > 0 ? Math.min(100, used / limit * 100) : 0; b.style.width = p + '%'; b.style.backgroundColor = barColor(p); }
+ };
+ const g = (id) => { const e = card.querySelector(id); return e ? e.textContent : ''; };
+ const ramLim = Number(lim.ram) || 0, cpuLim = Number(lim.cpu) || 0, diskLim = Number(lim.disk) || 0;
+ set('ram', szMB(g('#val-ram')), ramLim, fmtLimMB(ramLim));
+ set('cpu', parseFloat(g('#val-cpu')) || 0, cpuLim, cpuLim + '%');
+ set('disk', szMB(g('#val-disk')), diskLim, fmtLimMB(diskLim));
+}
+// ===== Start / Restart / Stop semua server =====
+const powerArm = {};
+async function powerAll(action, btn) {
+ if (action !== 'start' && powerArm[action] !== 1) {
+  powerArm[action] = 1; const old = btn.textContent; btn.textContent = 'Yakin?';
+  setTimeout(() => { powerArm[action] = 0; if (btn.isConnected) btn.textContent = old; }, 3000);
+  return;
+ }
+ powerArm[action] = 0; btn.disabled = true;
+ try {
+  const r = await fetch('/api/power-all', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) });
+  const d = await r.json().catch(() => ({}));
+  if (r.ok && d.success) showToast(d.done ? ({ start: 'Menyalakan ', restart: 'Merestart ', stop: 'Menghentikan ' }[action]) + d.done + ' server...' : 'Tidak ada server yang perlu diproses.');
+  else showToast(d.error || 'Gagal', 'error');
+ } catch (e) { showToast('Koneksi Error', 'error'); }
+ btn.disabled = false;
+ btn.textContent = { start: 'Start all', restart: 'Restart all', stop: 'Stop all' }[action];
+}
 
 async function fetchServersList() {
  try {
@@ -438,8 +899,11 @@ async function fetchServersList() {
   if (res.status === 401) return window.location.href = "/";
   const servers = await res.json();
   document.getElementById('loading-indicator').classList.add('hidden');
+  { const pa = document.getElementById('power-all'); if (pa) pa.style.display = servers.length ? 'flex' : 'none'; }
+  loadSlots();
   if (servers.length === 0) {
-   listContainer.innerHTML += `<div class="text-center py-16 border-2 border-dashed border-slate-700/40 rounded-2xl bg-slate-800/10"><p class="text-slate-400 font-bold text-base mb-2">Belum ada server</p><p class="text-slate-500 text-sm">Tap tombol + di atas untuk buat server baru</p></div>`;
+   listContainer.insertAdjacentHTML('beforeend', `<button type="button" onclick="showCreateServerModal()" class="empty-create w-full min-h-[45vh] flex flex-col items-center justify-center gap-3 py-12 border-2 border-dashed border-slate-700/50 rounded-2xl bg-slate-800/10 text-slate-300"><span class="w-14 h-14 rounded-2xl bg-blue-600/15 border border-blue-500/30 text-blue-400 flex items-center justify-center"><svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg></span><span class="font-black text-base">+ Create a server</span><span class="text-xs text-slate-500">Ketuk untuk membuat server pertamamu</span></button>`);
+   if (window.updateHomeStats) window.updateHomeStats();
    return;
   }
   servers.forEach(srv => {
@@ -447,20 +911,20 @@ async function fetchServersList() {
    const clone = template.cloneNode(true);
    clone.id = `card-${srv.name}`;
    clone.classList.remove('hidden');
-   clone.querySelector('#server-name').innerText = srv.name;
+   clone.querySelector('#server-name').innerText = srv.displayName || srv.name;
    const diskVal = formatBytes(srv.diskUsed);
    const cached = serverStatsCache[srv.name];
    const statusEl = clone.querySelector('#val-status');
    if (cached && cached.online) {
     clone.querySelector('#status-line').className = "absolute left-0 top-0 bottom-0 w-1 bg-[#10b981] shadow-[0_0_12px_rgba(16,185,129,0.5)] transition-all duration-500";
     clone.querySelector('.icon-bg-container').className = "w-10 h-10 bg-green-600/20 rounded-xl flex items-center justify-center text-green-400 border border-green-500/30 flex-shrink-0 transition-all shadow-inner";
-    clone.querySelector('#val-cpu').className = valCls + ' text-slate-400'; clone.querySelector('#val-cpu').innerText = cached.cpu;
-    clone.querySelector('#val-ram').className = valCls + ' text-slate-400'; clone.querySelector('#val-ram').innerText = cached.ram;
-    clone.querySelector('#val-disk').className = valCls + ' text-slate-400'; clone.querySelector('#val-disk').innerText = cached.disk;
+    clone.querySelector('#val-cpu').className = valCls + ' text-white'; clone.querySelector('#val-cpu').innerText = cached.cpu;
+    clone.querySelector('#val-ram').className = valCls + ' text-white'; clone.querySelector('#val-ram').innerText = cached.ram;
+    clone.querySelector('#val-disk').className = valCls + ' text-white'; clone.querySelector('#val-disk').innerText = cached.disk;
     if (statusEl) { statusEl.className = STATUS_CLS.online; statusEl.innerText = 'Online'; }
    } else {
-    clone.querySelector('#val-cpu').className = valCls + ' text-slate-500'; clone.querySelector('#val-cpu').innerText = '0.00%';
-    clone.querySelector('#val-ram').className = valCls + ' text-slate-500'; clone.querySelector('#val-ram').innerText = '0MiB';
+    clone.querySelector('#val-cpu').className = valCls + ' text-slate-500'; clone.querySelector('#val-cpu').innerText = '—';
+    clone.querySelector('#val-ram').className = valCls + ' text-slate-500'; clone.querySelector('#val-ram').innerText = '—';
     clone.querySelector('#val-disk').className = valCls + ' text-slate-500'; clone.querySelector('#val-disk').innerText = diskVal;
     if (srv.isInstalling) {
      clone.querySelector('#status-line').className = STATUS_LINE_CLS.installing;
@@ -468,6 +932,7 @@ async function fetchServersList() {
      if (statusEl) { statusEl.className = STATUS_CLS.installing; statusEl.innerText = 'Installing...'; }
     } else if (statusEl) { statusEl.className = STATUS_CLS.offline; statusEl.innerText = 'Offline'; }
    }
+   applyTheme(clone, srv); paintCard(clone, srv.name);
    clone.onclick = () => selectServerAction(srv.name);
    listContainer.appendChild(clone);
    serverCards[srv.name] = clone;
@@ -478,59 +943,122 @@ async function fetchServersList() {
    }
    if (installTerms[srv.name]) renderTerm(srv.name);
   });
+  if (window.updateHomeStats) window.updateHomeStats();
  } catch (err) { document.getElementById('loading-indicator').classList.add('hidden'); }
 }
 
+const eggVersionCache = {};
+let eggRequest = 0;
+const eggEl = id => document.getElementById(id);
+function eggFill(id, items) { eggEl(id).innerHTML = items.map(([v, t]) => `<option value="${v}">${t}</option>`).join(''); }
+const javaOptions = list => [['auto', 'Otomatis (sesuai versi MC)'], ...list.map(v => [v, 'Java ' + v])];
+
+async function prepareCreateForm() {
+ eggEl('new-engine').value = 'java';
+ eggEl('new-engine').onchange = updateEggFields;
+ eggEl('new-software').onchange = loadEggVersions;
+ updateEggFields();
+ try {
+  const res = await fetch('/api/create-options');
+  if (!res.ok) return;
+  const limits = await res.json();
+  ['ram', 'cpu', 'disk'].forEach(k => { const i = eggEl('new-' + k), d = k === 'cpu' ? 100 : 1; i.min = Math.ceil(limits[k].min / d); i.max = Math.floor(limits[k].max / d); i.value = Math.round(limits[k].def / d); if (k === 'cpu') i.step = 1; });
+  const short = ['ram', 'cpu', 'disk'].filter(k => limits[k].max < limits[k].min);
+  eggEl('new-limit-info').textContent = short.length
+   ? `Sisa ${short.join(', ').toUpperCase()} tidak cukup untuk server baru. Beli dulu di Store.`
+   : `Sisa kuota: RAM ${limits.ram.max} MB, CPU ${Math.floor(limits.cpu.max / 100)} core, Disk ${limits.disk.max} MB`;
+ } catch (e) {}
+}
+
+function updateEggFields() {
+ const isJava = eggEl('new-engine').value === 'java';
+ eggEl('new-software-wrap').classList.toggle('hidden', !isJava);
+ eggEl('new-java-wrap').classList.toggle('hidden', !isJava);
+ if (isJava) {
+  eggFill('new-software', [['paper', 'PaperMC (Ringan)'], ['purpur', 'Purpur'], ['fabric', 'Fabric (Mod Loader)'], ['vanilla', 'Vanilla (Mojang)']]);
+  eggFill('new-java', javaOptions([25, 21, 17, 8]));
+  fetch('/api/version-catalog').then(r => r.json()).then(d => {
+   if (!d.javaLts?.length) return;
+   const picked = eggEl('new-java').value;
+   eggFill('new-java', javaOptions(d.javaLts));
+   eggEl('new-java').value = picked;
+  }).catch(() => {});
+ }
+ loadEggVersions();
+}
+
+async function fetchMcVersions(software) {
+ if (eggVersionCache[software]) return eggVersionCache[software];
+ const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(); return r.json(); };
+ let list;
+ if (software === 'paper') list = Object.values((await get('https://fill.papermc.io/v3/projects/paper')).versions).flat();
+ else if (software === 'purpur') list = (await get('https://api.purpurmc.org/v2/purpur')).versions;
+ else if (software === 'fabric') list = (await get('https://meta.fabricmc.net/v2/versions/game')).filter(v => v.stable).map(v => v.version);
+ else list = (await get('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json')).versions.filter(v => v.type === 'release').map(v => v.id);
+ list = list.filter(v => /^\d+(\.\d+)+$/.test(v)).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+ return (eggVersionCache[software] = list);
+}
+
+async function loadEggVersions() {
+ const request = ++eggRequest, engine = eggEl('new-engine').value, later = ['', 'Pasang nanti'];
+ if (engine === 'node') return eggFill('new-version', [...['24', '22', '20', '18', '16', '23', '21', '19', '14'].map(v => [v, 'Node.js ' + v]), later]);
+ if (engine === 'python') return eggFill('new-version', [...['3.13', '3.14', '3.12', '3.11', '3.15'].map(v => [v, 'Python ' + v]), later]);
+ eggFill('new-version', [['', 'Memuat versi...']]);
+ try {
+  const list = await fetchMcVersions(eggEl('new-software').value);
+  if (request === eggRequest) eggFill('new-version', [...list.map(v => [v, v]), later]);
+ } catch (e) {
+  if (request === eggRequest) eggFill('new-version', [['', 'Gagal memuat versi (pasang nanti)']]);
+ }
+}
+
+function createFormValues() {
+ const v = id => eggEl(id).value;
+ return { engine: v('new-engine'), software: v('new-software'), version: v('new-version'), javaVersion: v('new-java'), ram: v('new-ram'), cpu: String(Math.round((parseFloat(v('new-cpu')) || 0) * 100)), disk: v('new-disk') };
+}
+
+let SLOTS = null;
+async function loadSlots() {
+ try {
+  const r = await fetch('/api/slots', { cache: 'no-store' }); if (!r.ok) return;
+  SLOTS = await r.json();
+  const c = document.getElementById('slot-chip');
+  if (c) { c.textContent = SLOTS.unlimited ? 'Slot ' + SLOTS.used : 'Slot ' + SLOTS.used + '/' + SLOTS.total; c.className = c.className.replace(/text-(slate|amber)-300/, SLOTS.free <= 0 && !SLOTS.unlimited ? 'text-amber-300' : 'text-slate-300'); }
+ } catch (e) {}
+}
 function showCreateServerModal() {
- document.getElementById('newServerName').value = '';
- document.getElementById('createServerModal').classList.remove('hidden');
- document.getElementById('newServerName').focus();
+ if (SLOTS && !SLOTS.unlimited && SLOTS.free <= 0) {
+  showToast('Slot server penuh (' + SLOTS.used + '/' + SLOTS.total + '). Beli slot tambahan di Store.', 'error');
+  if (window.switchDashTab) switchDashTab('store');
+  return;
+ }
+ switchDashTab('create');
+}
+function createStep(n) {
+ if (n === 2 && !/^[a-zA-Z0-9_-]+$/.test(eggEl('newServerName').value.trim())) return showToast('Isi nama server dulu (huruf, angka, - atau _).', 'error');
+ [1, 2].forEach(i => {
+  eggEl('create-step-' + i).classList.toggle('hidden', i !== n);
+  eggEl('step-tab-' + i).style.borderColor = i <= n ? '#3b82f6' : '#334155';
+  eggEl('step-tab-' + i).style.color = i <= n ? '#fff' : '#64748b';
+ });
+}
+function openCreatePage() {
+ eggEl('newServerName').value = '';
+ createStep(1);
+ prepareCreateForm();
 }
 
 async function executeCreateServer() {
  const name = document.getElementById('newServerName').value.trim();
  if (!name || !/^[a-zA-Z0-9_-]+$/.test(name)) return showToast('Nama tidak valid!', 'error');
- document.getElementById('createServerModal').classList.add('hidden');
  try {
-  const res = await fetch('/api/create-server', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName: name }) });
-  if (res.ok) { showToast('Server berhasil dibuat!'); fetchServersList(); }
+  const res = await fetch('/api/create-server', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ serverName: name, ...createFormValues() }) });
+  if (res.ok) { showToast('Server berhasil dibuat!'); switchDashTab('servers'); fetchServersList(); loadSlots(); }
   else { const data = await res.json().catch(() => ({})); showToast(data.error || 'Gagal membuat server', 'error'); }
  } catch (e) { showToast('Error jaringan', 'error'); }
 }
 
 fetchServersList();
-
-(async () => {
- try {
-  const res = await fetch('/api/whoami');
-  if (res.ok) {
-   const data = await res.json();
-   if (data.isAdmin) { document.getElementById('admin-btn').classList.remove('hidden'); }
-   const uname = data.username || '-', email = data.email || '-';
-   const letter = uname.charAt(0).toUpperCase();
-   const el = (id) => document.getElementById(id);
-   if (el('profile-avatar-letter')) el('profile-avatar-letter').innerText = letter;
-   if (el('profile-username-display')) el('profile-username-display').innerText = uname;
-   if (el('profile-email-display')) el('profile-email-display').innerText = email;
-   if (el('profile-username-box')) el('profile-username-box').innerText = uname;
-   if (el('profile-email-box')) el('profile-email-box').innerText = email;
-  }
- } catch(e) {}
-})();
-
-function switchDashTab(tab) {
- const isServers = tab === 'servers';
- localStorage.setItem('dashTab', tab);
- document.getElementById('dash-tab-servers').classList.toggle('hidden', !isServers);
- document.getElementById('dash-tab-profile').classList.toggle('hidden', isServers);
- const btnS = document.getElementById('tab-btn-servers');
- const btnP = document.getElementById('tab-btn-profile');
- const active = 'flex-1 py-2 text-sm font-bold rounded-lg bg-blue-600 text-white transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-900/30';
- const inactive = 'flex-1 py-2 text-sm font-bold rounded-lg text-slate-400 hover:text-slate-200 transition-all flex items-center justify-center gap-2';
- btnS.className = isServers ? active : inactive;
- btnP.className = !isServers ? active : inactive;
- document.getElementById('normal-action-btns').classList.toggle('hidden', !isServers);
-}
 
 async function changePassword() {
  const oldPass = document.getElementById('old-password').value.trim();
@@ -736,9 +1264,9 @@ function _applyStats(data) {
     if (iconBg) iconBg.className = "w-10 h-10 bg-green-600/20 rounded-xl flex items-center justify-center text-green-400 border border-green-500/30 flex-shrink-0 transition-all shadow-inner";
     if (statusEl) { statusEl.className = STATUS_CLS.online; statusEl.textContent = 'Online'; }
    }
-   setCardText('#val-cpu', cpuVal, valCls + ' text-slate-400');
-   setCardText('#val-ram', ramVal, valCls + ' text-slate-400');
-   setCardClass('#val-disk', valCls + ' text-slate-400');
+   setCardText('#val-cpu', cpuVal, valCls + ' text-white');
+   setCardText('#val-ram', ramVal, valCls + ' text-white');
+   setCardClass('#val-disk', valCls + ' text-white');
   } else {
    const isInstalling = data.status === 'installing';
    if (statusLine) statusLine.className = isInstalling ? STATUS_LINE_CLS.installing : STATUS_LINE_CLS.offline;
@@ -747,13 +1275,15 @@ function _applyStats(data) {
     statusEl.className = isInstalling ? STATUS_CLS.installing : STATUS_CLS.offline;
     statusEl.textContent = isInstalling ? 'Installing...' : 'Offline';
    }
-   setCardText('#val-cpu', '0.00%', valCls + ' text-slate-500');
-   setCardText('#val-ram', '0MiB', valCls + ' text-slate-500');
+   setCardText('#val-cpu', '—', valCls + ' text-slate-500');
+   setCardText('#val-ram', '—', valCls + ' text-slate-500');
    setCardClass('#val-disk', valCls + ' text-slate-500');
   }
+  paintCard(card, data.serverName);
  }
  const diskEl = serverCards[data.serverName] ? serverCards[data.serverName].querySelector('#val-disk') : null;
  serverStatsCache[data.serverName] = { cpu: isOnline ? cpuVal : '0.00%', ram: isOnline ? ramVal : '0MiB', disk: diskEl ? diskEl.innerText : '0 B', online: isOnline };
+ if (window.updateHomeStats) window.updateHomeStats();
 }
 socket.on('dashboard_stats', _applyStats);
 
@@ -806,6 +1336,7 @@ async function _pollDisk() {
     if (serverStatsCache[srv.name]) serverStatsCache[srv.name].disk = v;
    }
    if (srv.srvLimits) serverLimits[srv.name] = srv.srvLimits;
+   applyTheme(card, srv); paintCard(card, srv.name);
    // Cadangan CPU / RAM / status: dipakai hanya kalau soket sedang tidak mengirim data
    if (socketStale && srv.liveCpu !== undefined) {
     _applyStats({ serverName: srv.name, cpu: srv.liveCpu, ramMB: srv.liveRamMB, isOnline: !!srv.liveOnline,
@@ -856,9 +1387,553 @@ if (installBtn) {
 
 if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(()=>{}); }); }
 
-const _urlTab = new URLSearchParams(window.location.search).get('tab');
-if (_urlTab === 'profile') { switchDashTab('profile'); }
+</script>
+<script>
+(function () {
+ 'use strict';
+ const $ = (id) => document.getElementById(id);
+ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+ const JSON_H = { 'Content-Type': 'application/json' };
+ const reduceMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+ async function api(url, opts) {
+  const r = await fetch(url, opts);
+  if (r.status === 401) { window.location.href = '/'; throw new Error('401'); }
+  let d = {}; try { d = await r.json(); } catch (e) {}
+  return { ok: r.ok, status: r.status, data: d };
+ }
+ const fmtCoin = (n) => (Number(n) || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+ function fmtRes(k, v) {
+  v = Number(v) || 0;
+  if (k === 'ram' || k === 'disk') return v >= 1024 ? parseFloat((v / 1024).toFixed(2)) + ' GB' : v + ' MB';
+  if (k === 'cpu') return parseFloat((v / 100).toFixed(2)) + ' Core';
+  return v + ' Port';
+ }
+ const ICON = {
+  ram: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>',
+  cpu: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" stroke-width="2"/><rect x="9" y="9" width="6" height="6" stroke-width="2"/></svg>',
+  disk: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>',
+  port: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8a15 15 0 0118 0M6 11a10 10 0 0112 0m-9 3a5 5 0 016 0m-3 4h.01"/></svg>',
+  slot: '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>'
+ };
+ const META = {
+  ram:  { title: 'RAM',  per: '1 GB',   ic: 'bg-violet-500/15 text-violet-400 border-violet-500/30' },
+  cpu:  { title: 'CPU',  per: '1 Core', ic: 'bg-blue-500/15 text-blue-400 border-blue-500/30' },
+  disk: { title: 'Disk', per: '1 GB',   ic: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
+  port: { title: 'Port', per: '1 Port', ic: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
+  slot: { title: 'Slot Server', per: '1 Slot', ic: 'bg-pink-500/15 text-pink-400 border-pink-500/30' }
+ };
+ const KEYS = ['ram', 'cpu', 'disk', 'port'];
+ const TIER_NAMES = ['Starter', 'Squad', 'Crew', 'Party', 'Rally', 'Raid', 'Horde', 'Legion', 'Mega Party'];
+ const PROD = {
+  ram:  { name: 'Memory Boost',  tag: 'Memori',       tagc: 'bg-violet-500/15 text-violet-300 border-violet-500/30', bar: '#8b5cf6', per: '1 GB',   desc: 'Tambah RAM supaya server lebih lega untuk pemain, plugin, dan mod.' },
+  cpu:  { name: 'Core Power',    tag: 'Prosesor',     tagc: 'bg-blue-500/15 text-blue-300 border-blue-500/30',       bar: '#3b82f6', per: '1 Core', desc: 'Tambah tenaga prosesor untuk beban server yang lebih berat.' },
+  disk: { name: 'Storage Vault', tag: 'Penyimpanan',  tagc: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', bar: '#10b981', per: '1 GB', desc: 'Ruang lebih untuk world, plugin, dan file mod.' },
+  port: { name: 'Network Slot',  tag: 'Jaringan',     tagc: 'bg-amber-500/15 text-amber-300 border-amber-500/30',    bar: '#f59e0b', per: '1 Port', desc: 'Tambah port untuk server tambahan atau layanan lain.' },
+  slot: { name: 'Server Slot',   tag: 'Slot',         tagc: 'bg-pink-500/15 text-pink-300 border-pink-500/30',       bar: '#ec4899', per: '1 Slot', desc: 'Tambah jumlah server yang boleh kamu buat. Tiap server tetap punya batas resource sendiri.' }
+ };
+ const TABS = ['home', 'servers', 'wallet', 'afk', 'store', 'profile', 'create'];
+ const TITLES = { home: 'Home', servers: 'Server', wallet: 'Wallet', afk: 'AFK Page', store: 'Store', profile: 'Profile', create: 'Buat Server' };
+ const norm = (t) => { t = String(t || ''); if (t === 'server') t = 'servers'; return TABS.indexOf(t) >= 0 ? t : 'home'; };
+
+ let ME = null, STORE = null, PARTY = null, current = null, switchSeq = 0, partyTimer = null, homeSig = '';
+ const setText = (id, v) => { const el = $(id); if (el && el.textContent !== String(v)) el.textContent = v; };
+
+ // ===== Credits =====
+ function setCoins(n) {
+  const t = (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  ['afk-top-coins', 'tb-coins', 'home-coins', 'home-chip-coins', 'wallet-coins', 'store-coins', 'afk-coins'].forEach((id) => { const el = $(id); if (el) el.textContent = t; });
+  if (STORE) STORE.coins = Number(n) || 0;
+ }
+
+ // ===== Sidebar =====
+ function toggleSidebar(open) {
+  const b = document.body;
+  b.classList.toggle('sb-open', open === undefined ? !b.classList.contains('sb-open') : !!open);
+ }
+ function movePill(tab, instant) {
+  const pill = $('sb-pill'); if (!pill) return;
+  const btn = document.querySelector('#sb-nav .sb-link[data-tab="' + tab + '"]');
+  if (!btn) { pill.style.opacity = '0'; return; }
+  const jump = instant || pill.style.opacity !== '1';
+  if (jump) pill.classList.add('no-anim');
+  pill.style.height = btn.offsetHeight + 'px';
+  pill.style.transform = 'translateY(' + btn.offsetTop + 'px)';
+  if (jump) { void pill.offsetWidth; pill.classList.remove('no-anim'); }
+  pill.style.opacity = '1';
+ }
+ function paintNav(tab, instant) {
+  document.querySelectorAll('.sb-link[data-tab]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+  const u = $('sb-user'); if (u) u.classList.toggle('active', tab === 'profile');
+  movePill(tab, instant);
+ }
+ function setTitle(tab, instant) {
+  const el = $('tb-title'); if (!el) return;
+  if (instant || reduceMotion()) { el.textContent = TITLES[tab]; return; }
+  el.classList.add('swap');
+  setTimeout(() => { el.textContent = TITLES[tab]; el.classList.remove('swap'); }, 120);
+ }
+
+ // ===== Pindah tab =====
+ function switchDashTab(tab, opts) {
+  tab = norm(tab); opts = opts || {};
+  toggleSidebar(false);
+  if (tab === current && !opts.force) return;
+  const prevTab = current, seq = ++switchSeq;
+  current = tab;
+  if (!opts.fromPop) {
+   // Setiap pindah tab masuk riwayat browser, jadi tombol Kembali balik ke tab sebelumnya (bukan keluar dari dashboard).
+   const url = window.location.pathname + '#' + tab;
+   try { if (opts.instant || !prevTab) window.history.replaceState({ dashTab: tab }, '', url); else window.history.pushState({ dashTab: tab }, '', url); } catch (e) {}
+  }
+  paintNav(tab, !!opts.instant);
+  setTitle(tab, !!opts.instant);
+  if (prevTab === 'afk' && tab !== 'afk') afkStop();
+  if (prevTab === 'servers' && tab !== 'servers' && typeof isDeleteMode !== 'undefined' && isDeleteMode) toggleDeleteMode();
+
+  const next = $('view-' + tab), prev = prevTab ? $('view-' + prevTab) : null;
+  const finish = () => {
+   if (seq !== switchSeq) return;
+   TABS.forEach((t) => { const v = $('view-' + t); if (v && v !== next) { v.classList.add('hidden'); v.classList.remove('view-in', 'view-out'); } });
+   next.classList.remove('hidden', 'view-out');
+   if (!opts.instant && !reduceMotion()) {
+    next.classList.remove('view-in'); void next.offsetWidth; next.classList.add('view-in');
+    setTimeout(() => { if (seq === switchSeq) next.classList.remove('view-in'); }, 400);
+   }
+   if (!opts.instant) { try { window.scrollTo(0, 0); } catch (e) {} }
+   onEnter(tab);
+   schedulePartyPoll();
+  };
+  if (!opts.instant && !reduceMotion() && prev && prev !== next && !prev.classList.contains('hidden')) {
+   prev.classList.add('view-out');
+   setTimeout(finish, 140);
+  } else finish();
+ }
+ function onEnter(tab) {
+  if (tab === 'home') { loadStore(); loadParty(); updateHomeStats(); }
+  else if (tab === 'create') openCreatePage();
+  else if (tab === 'wallet') loadWallet();
+  else if (tab === 'store') loadStore();
+  else if (tab === 'afk') { loadParty(); if (AFK.state !== 'running') afkStart(); }
+ }
+
+ // ===== Akun / Profil =====
+ function applyMe(d) {
+  ME = d;
+  const name = d.displayName || d.username || '-', letter = name.charAt(0).toUpperCase() || '?';
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  set('sb-avatar', letter); set('sb-name', name); set('home-name', name); set('home-avatar', letter);
+  set('profile-avatar-letter', letter); set('profile-username-display', name); set('profile-email-display', d.email || '-');
+  set('profile-username-box', d.username || '-');
+  const dn = $('profile-displayname'), em = $('profile-email');
+  if (dn && document.activeElement !== dn) dn.value = d.displayName || '';
+  if (em && document.activeElement !== em) em.value = d.email || '';
+  if (d.isAdmin) { const a = $('admin-btn'); if (a) a.classList.remove('hidden'); }
+ }
+ async function loadMe() { try { const r = await api('/api/whoami'); if (r.ok) applyMe(r.data); } catch (e) {} }
+ async function saveProfile() {
+  const dn = ($('profile-displayname').value || '').trim(), em = ($('profile-email').value || '').trim();
+  if (!em) return showToast('Email wajib diisi!', 'error');
+  try {
+   const r = await api('/api/profile/update', { method: 'POST', headers: JSON_H, body: JSON.stringify({ displayName: dn, email: em }) });
+   if (r.ok) { applyMe(Object.assign({}, ME, { displayName: r.data.displayName, email: r.data.email })); showToast('Profil berhasil disimpan!'); }
+   else showToast(r.data.error || 'Gagal menyimpan profil', 'error');
+  } catch (e) { showToast('Koneksi Error', 'error'); }
+ }
+
+ // ===== Home =====
+ const CHEV = '<svg class="w-4 h-4 text-slate-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>';
+ function updateHomeStats() {
+  try {
+   const names = Object.keys(serverCards || {});
+   if (!$('home-servers')) return;
+   let on = 0; const rows = [];
+   names.forEach((n) => {
+    const el = serverCards[n].querySelector('#val-status'), t = el ? el.textContent.trim() : 'Offline';
+    if (t === 'Online' || t === 'Starting...') on++;
+    rows.push([n, t]);
+   });
+   setText('home-servers', names.length); setText('home-chip-servers', names.length);
+   setText('home-online', on); setText('home-chip-online', on);
+   const sig = JSON.stringify(rows);
+   if (sig !== homeSig) { homeSig = sig; renderHomeServers(rows); } // render ulang hanya kalau berubah (supaya ketukan tidak hilang)
+  } catch (e) {}
+ }
+ function renderHomeServers(rows) {
+  const box = $('home-servers-list'); if (!box) return;
+  if (!rows.length) { box.innerHTML = '<div class="p-6 text-center"><p class="text-sm font-black text-slate-200">Belum ada server</p><p class="text-xs text-slate-500 mt-1">Buat server pertamamu sekarang.</p><button type="button" onclick="showCreateServerModal()" class="mt-4 h-10 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-sm font-black transition">+ Create a server</button></div>'; return; }
+  box.innerHTML = rows.slice(0, 5).map((r) => {
+   const cls = r[1] === 'Online' ? 'on' : (r[1] === 'Starting...' ? 'mid' : '');
+   return '<button type="button" class="srv-row" data-srv="' + esc(r[0]) + '"><span class="srv-dot ' + cls + '"></span><span class="min-w-0 flex-1"><span class="block text-sm font-black text-white truncate">' + esc(r[0]) + '</span><span class="block text-[11px] text-slate-500">' + esc(r[1]) + '</span></span>' + CHEV + '</button>';
+  }).join('') + (rows.length > 5 ? '<button type="button" class="srv-row justify-center text-[11px] font-black text-blue-400" onclick="switchDashTab(\'servers\')">+' + (rows.length - 5) + ' server lainnya</button>' : '');
+  box.querySelectorAll('[data-srv]').forEach((b) => b.addEventListener('click', () => selectServerAction(b.getAttribute('data-srv'))));
+ }
+ function renderHomeRes() {
+  const box = $('home-res-rows'); if (!box || !STORE) return;
+  const any = KEYS.some((k) => STORE.bought[k] > 0);
+  if (!any) { box.innerHTML = '<p class="text-xs text-slate-500 py-2">Belum ada resource tambahan. <button type="button" class="text-blue-400 font-bold underline" onclick="switchDashTab(\'store\')">Belanja di Store</button></p>'; return; }
+  box.innerHTML = KEYS.map((k) => {
+   const m = META[k], pr = PROD[k], pct = STORE.bought[k] > 0 ? Math.min(100, Math.round(STORE.assigned[k] / STORE.bought[k] * 100)) : 0;
+   return '<div class="py-2.5 border-b border-slate-700/30 last:border-0"><div class="flex items-center gap-3">' +
+    '<span class="w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 ' + m.ic + '">' + ICON[k] + '</span>' +
+    '<span class="flex-1 min-w-0"><span class="block text-sm font-black text-slate-200">' + pr.name + '</span><span class="block text-[10px] text-slate-500">' + esc(fmtRes(k, STORE.assigned[k])) + ' dipakai dari ' + esc(fmtRes(k, STORE.bought[k])) + '</span></span>' +
+    '<span class="text-right"><b class="block text-sm text-emerald-400">' + esc(fmtRes(k, STORE.free[k])) + '</b><span class="block text-[10px] text-slate-500">sisa</span></span></div>' +
+    '<div class="bar mt-2"><span style="width:' + pct + '%;background:' + pr.bar + '"></span></div></div>';
+  }).join('');
+ }
+
+ // ===== Party Boost =====
+ function tierRange(tiers, i) { const t = tiers[i], n = tiers[i + 1]; return n ? (n.min - 1 === t.min ? String(t.min) : t.min + '\u2013' + (n.min - 1)) : t.min + '+'; }
+ function applyParty(d) { if (!d || !d.party) return; PARTY = { party: d.party, multiplier: d.multiplier, rate: d.rate }; if (typeof d.rate === 'number') AFK.rate = d.rate; AFK.mult = d.multiplier; renderParty(); }
+ async function loadParty() { try { const r = await api('/api/afk/party'); if (r.ok) applyParty(r.data); } catch (e) {} }
+ function schedulePartyPoll() {
+  clearInterval(partyTimer); partyTimer = null;
+  const every = current === 'afk' ? 10000 : (current === 'home' ? 15000 : 0);
+  if (every) partyTimer = setInterval(() => { if (!document.hidden) loadParty(); }, every);
+ }
+ function renderParty() {
+  if (!PARTY) return;
+  const p = PARTY.party, idx = p.tier, mtxt = 'x' + PARTY.multiplier, base = Number(PARTY.rate) || 0, perMin = Math.round(base * PARTY.multiplier * 100) / 100;
+  setText('home-boost-mult', mtxt); setText('home-boost-name', TIER_NAMES[idx]); setText('home-boost-users', p.users);
+  setText('home-boost-next', p.next ? 'Butuh ' + p.next.need + ' pengguna lagi menuju x' + p.next.multiplier + ' ' + TIER_NAMES[idx + 1] : 'Tier tertinggi tercapai');
+  setText('home-chip-boost', mtxt); setText('home-afk-rate', fmtCoin(perMin));
+  setText('afk-users', p.users);
+  const av = $('afk-avatars');
+  if (av) av.innerHTML = ['#4aa8ff', '#93c5fd', '#2f80ff', '#06b6d4', '#14b8a6'].slice(0, Math.min(5, p.users)).map(c => '<span class="w-6 h-6 rounded-full border-2 border-slate-900" style="background:' + c + '"></span>').join('') + (p.users > 5 ? '<span class="h-6 px-1.5 rounded-full bg-slate-800 text-[10px] font-black text-white flex items-center">+' + (p.users - 5) + '</span>' : '');
+  const nx = $('afk-next-text');
+  if (nx) nx.innerHTML = p.next ? '<b class="text-violet-400">+' + Number(p.next.need) + '</b> more for <b class="text-white">×' + Number(p.next.multiplier).toFixed(2) + '</b>' : 'Max boost';
+  const lad = $('afk-ladder');
+  if (lad) {
+   if (!lad.children.length) lad.innerHTML = p.tiers.map((t, i) => '<div class="tier" title="' + TIER_NAMES[i] + ' \u00b7 ' + tierRange(p.tiers, i) + ' IP"><span class="t-mult">x' + t.mult + '</span><span class="t-bar" style="height:' + Math.round(16 + i * 92 / Math.max(1, p.tiers.length - 1)) + 'px"></span></div>').join('');
+   Array.prototype.forEach.call(lad.children, (el, i) => { el.classList.toggle('current', i === idx); el.classList.toggle('reached', i < idx); });
+  }
+  afkRender();
+ }
+
+ // ===== Wallet =====
+ function fmtTime(t) { try { return new Date(t).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+ function renderWalletStats(data) {
+  const st = data.stats || { earned: 0, spent: 0, days: {} }, num = (n) => (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const frac = Math.round(((Number(data.coins) || 0) % 1) * 100) / 100;
+  $('wallet-next-text').textContent = frac.toFixed(2) + ' / 1.00';
+  $('wallet-next-bar').style.width = frac * 100 + '%';
+  $('wallet-earned').textContent = num(st.earned); $('wallet-spent').textContent = num(st.spent);
+  const list = Array.from({ length: 14 }, (_, i) => {
+   const date = new Date(Date.now() + 7 * 3600000 - (13 - i) * 86400000), v = st.days[date.toISOString().slice(0, 10)] || { in: 0, out: 0 };
+   return { date, in: v.in, out: v.out };
+  });
+  const max = Math.max(1, ...list.map((x) => Math.max(x.in, x.out)));
+  const bar = (v, c) => '<span class="flex-1 max-w-[6px] rounded-sm ' + c + '" style="height:' + (v ? Math.max(3, v / max * 100) : 0) + '%"></span>';
+  const info = (x) => x.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) + ' · +' + num(x.in) + ' / -' + num(x.out);
+  const chart = $('wallet-chart');
+  chart.innerHTML = list.map((x, i) => '<button type="button" class="min-w-0" data-i="' + i + '"><span class="flex items-end justify-center gap-px h-28">' + bar(x.in, 'bg-emerald-500') + bar(x.out, 'bg-rose-500') + '</span><span class="block text-[9px] mt-1 ' + (i === 13 ? 'text-white font-black' : 'text-slate-500') + '">' + 'SMTWTFS'[x.date.getUTCDay()] + '</span></button>').join('');
+  chart.onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) $('wallet-chart-info').textContent = info(list[b.dataset.i]); };
+  $('wallet-chart-info').textContent = info(list[13]);
+ }
+ async function loadWallet() {
+  try {
+   const r = await api('/api/wallet'); if (!r.ok) return;
+   setCoins(r.data.coins);
+   const rate = $('wallet-rate'); if (rate) rate.textContent = fmtCoin(r.data.afkRate);
+   renderWalletStats(r.data);
+   const ul = $('wallet-history'); if (!ul) return;
+   const h = r.data.history || [];
+   if (!h.length) { ul.innerHTML = '<li class="text-xs text-slate-500 py-3">Belum ada transaksi. Coba AFK untuk mengumpulkan credits.</li>'; return; }
+   ul.innerHTML = h.map((x) => {
+    const pos = x.amount >= 0, isCp = x.type === 'coupon', itemOnly = isCp && !x.amount;
+    const label = x.type === 'afk' ? 'AFK (halaman terbuka)' : (x.note || (x.type === 'admin' ? 'Penyesuaian admin' : 'Transaksi'));
+    return '<li class="flex items-center gap-3 py-3 border-b border-slate-700/30 last:border-0">' +
+     '<span class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 font-black ' + (isCp ? 'bg-violet-500/15 text-violet-300' : (pos ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400')) + '">' + (isCp ? '★' : (pos ? '+' : '−')) + '</span>' +
+     '<div class="min-w-0 flex-1"><p class="text-sm font-bold text-white break-words">' + esc(label) + '</p><p class="text-[11px] text-slate-500">' + esc(fmtTime(x.t)) + '</p></div>' +
+     (itemOnly ? '<span class="font-mono font-black text-xs text-violet-300">Item</span>' : '<span class="font-mono font-black text-sm ' + (pos ? 'text-emerald-400' : 'text-red-400') + '">' + (pos ? '+' : '−') + fmtCoin(Math.abs(x.amount)) + '</span>') + '</li>';
+   }).join('');
+  } catch (e) {}
+ }
+
+ // ===== Kupon =====
+ function couponMsg(kind, data) {
+  const el = $('coupon-msg'); if (!el) return;
+  if (kind === 'ok') {
+   const chips = [];
+   if (data.coins > 0) chips.push('+' + fmtCoin(data.coins) + ' Credits');
+   if (data.ram > 0) chips.push('+' + fmtRes('ram', data.ram) + ' RAM');
+   if (data.cpu > 0) chips.push('+' + fmtRes('cpu', data.cpu) + ' CPU');
+   if (data.disk > 0) chips.push('+' + fmtRes('disk', data.disk) + ' Disk');
+   if (data.port > 0) chips.push('+' + fmtRes('port', data.port));
+   const hasRes = data.ram > 0 || data.cpu > 0 || data.disk > 0 || data.port > 0;
+   el.className = 'mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3';
+   el.innerHTML = '<p class="text-xs font-black text-emerald-300">Kupon berhasil ditukar!</p><div class="flex flex-wrap gap-1.5 mt-2">' +
+    chips.map((c) => '<span class="chip chip-green"><b>' + esc(c) + '</b></span>').join('') + '</div>' +
+    (hasRes ? '<p class="text-[11px] text-slate-400 mt-2 leading-relaxed">Resource masuk ke inventori. Bagikan ke server di <b class="text-slate-300">Server &gt; Settings &gt; Resource Settings</b>.</p>' : '');
+  } else {
+   el.className = 'mt-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs font-bold text-red-300';
+   el.textContent = data;
+  }
+ }
+ let couponBusy = false;
+ async function redeemCoupon() {
+  if (couponBusy) return;
+  const inp = $('coupon-input'), btn = $('coupon-btn'); if (!inp) return;
+  const code = (inp.value || '').trim();
+  if (!code) return couponMsg('err', 'Masukkan kode kupon dulu.');
+  couponBusy = true; btn.disabled = true;
+  try {
+   const r = await api('/api/coupon/redeem', { method: 'POST', headers: JSON_H, body: JSON.stringify({ code }) });
+   if (r.ok) { inp.value = ''; setCoins(r.data.coins); couponMsg('ok', r.data.rewards); loadWallet(); loadStore(); }
+   else couponMsg('err', r.data.error || 'Gagal menukar kupon.');
+  } catch (e) { couponMsg('err', 'Koneksi error. Coba lagi.'); }
+  couponBusy = false; btn.disabled = false;
+ }
+
+ // ===== Store =====
+ // Paket dijual dari Admin > Kelola Store: tiap paket punya jumlah resource, harga, dan stok.
+ let buyId = null, buyQty = 1, buying = false;
+ function fmtPkg(t, v) {
+  v = Number(v) || 0;
+  if (t === 'ram' || t === 'disk') return v >= 1024 && v % 1024 === 0 ? (v / 1024) + ' GB' : v + ' MB';
+  if (t === 'cpu') { const c = parseFloat((v / 100).toFixed(2)); return c + (c === 1 ? ' core' : ' cores'); }
+  if (t === 'slot') return v + ' Slot';
+  return v + ' Port';
+ }
+ const pkgName = (type, amount) => type === 'slot' ? '+' + amount + ' Slot Server' : META[type].title + ' ' + fmtPkg(type, amount);
+ async function loadStore() {
+  try {
+   const r = await api('/api/store'); if (!r.ok) return;
+   STORE = r.data; setCoins(STORE.coins); renderStore(); renderHomeRes(); loadSlots();
+  } catch (e) {}
+ }
+ function stockInfo(p) {
+  if (p.stock === null || p.stock === undefined) return { out: false, txt: 'Stok tersedia' };
+  if (!(p.stock > 0)) return { out: true, txt: 'Stok habis' };
+  return { out: false, txt: 'Sisa stok ' + p.stock };
+ }
+ const qtyMap = {};
+  // Batas pembelian paket: stok, batas total per AKUN (dari admin), dan jumlah yang sudah dimiliki.
+ function pkgMax(p) {
+  if (p.type === 'slot') { // slot server: batas per akun = maksimal slot (5), yang dihitung adalah slot yang sudah dimiliki
+   const sl = STORE.slots || {}, capS = Number(sl.max) || 5, haveS = Number(sl.total) || 0;
+   const stockS = (p.stock === null || p.stock === undefined) ? Infinity : p.stock;
+   const byCapS = Math.max(0, Math.floor((capS - haveS) / p.amount));
+   return { max: Math.max(0, Math.min(stockS, byCapS, 500)), capHit: byCapS < 1, soldOut: stockS < 1, cap: capS, have: haveS, left: byCapS };
+  }
+  const cap = STORE.limits ? Number(STORE.limits[p.type]) || 0 : 0, have = Number(STORE.bought[p.type]) || 0;
+  const byStock = (p.stock === null || p.stock === undefined) ? Infinity : p.stock;
+  const byCap = cap > 0 ? Math.floor((cap - have) / p.amount) : Infinity;
+  return { max: Math.max(0, Math.min(byStock, byCap, 500)), capHit: byCap < 1, soldOut: byStock < 1, cap, have, left: byCap === Infinity ? null : Math.max(0, byCap) };
+ }
+ function limitInfoText() {
+  const L = STORE.limits || {}, V = STORE.serverCaps || {};
+  const part = (c, ns) => ['ram', 'cpu', 'disk'].filter((k) => Number(c[k]) > 0).map((k) => k === 'cpu' ? (Number(c[k]) / 100) + ' cores' + (ns ? '' : ' CPU') : fmtPkg(k, c[k]) + (k === 'ram' ? ' RAM' : ' storage')).join(' \u00b7 ');
+  const a = part(L), v = part(V, true);
+  return (a ? 'Account maximum: ' + a + ', shared across your servers.' : '') + (v ? ' Per server: ' + v + '.' : '');
+ }
+ const TYPE_NAME = { ram: 'RAM', disk: 'Disk', cpu: 'CPU', slot: 'Servers', port: 'Allocations' };
+ const TYPE_DESC = { ram: 'Adds permanent RAM directly to your shared account pool.', disk: 'Adds permanent NVMe storage shared cumulatively across all servers.', cpu: 'Adds permanent CPU power to your account resource pool.', slot: 'Increases how many active servers you can run simultaneously.', port: 'Adds an extra port allocation you can attach to any server.' };
+ const TYPE_ORDER = ['ram', 'disk', 'cpu', 'slot', 'port'];
+ const per = (p) => {
+  if (p.type === 'ram' || p.type === 'disk') { const g = p.amount / 1024; return '+' + parseFloat(g.toFixed(2)) + ' GB'; }
+  if (p.type === 'cpu') { const c = p.amount / 100; return '+' + parseFloat(c.toFixed(2)) + (c === 1 ? ' core' : ' cores'); }
+  if (p.type === 'slot') return '+' + p.amount + (p.amount === 1 ? ' server' : ' servers');
+  return '+' + p.amount + (p.amount === 1 ? ' port' : ' ports');
+ };
+ let stTab = 'upgrades';
+ function setStTab(t) {
+  stTab = t;
+  document.querySelectorAll('#store-tabs [data-st]').forEach((b) => b.classList.toggle('on', b.getAttribute('data-st') === t));
+  ['upgrades', 'pool', 'purchases'].forEach((n) => { const el = $('st-' + n); if (el) el.classList.toggle('hidden', n !== t); });
+  if (t === 'purchases') loadPurchases();
+  if (t === 'pool') renderPool();
+ }
+ document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#store-tabs [data-st]'); if (b) setStTab(b.getAttribute('data-st')); });
+ window.addEventListener('lease-changed', () => { loadStore(); if (stTab === 'purchases') loadPurchases(); });
+ function ring(pct, color) {
+  const C = 188.5, off = C * (1 - Math.min(100, Math.max(0, pct)) / 100);
+  return '<svg width="76" height="76" viewBox="0 0 76 76" class="flex-shrink-0"><circle cx="38" cy="38" r="30" fill="none" stroke="#1c2535" stroke-width="7"/><circle cx="38" cy="38" r="30" fill="none" stroke="' + color + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + off + '" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">' + Math.round(pct) + '%</text></svg>';
+ }
+ const ringColor = (pct) => pct >= 100 ? '#fb7185' : pct >= 60 ? '#fbbf24' : '#34d399';
+ const poolNum = (k, v) => k === 'cpu' ? (v / 100).toFixed(2) : (v / 1024).toFixed(2);
+ function renderPool() {
+  const box = $('st-pool'); if (!box || !STORE) return;
+  const defs = [['ram', 'Memory (RAM)'], ['cpu', 'CPU Power'], ['disk', 'NVMe Disk']];
+  if ((STORE.bought.port || 0) > 0 || (STORE.packages || []).some((p) => p.type === 'port')) defs.push(['port', 'Allocations']);
+  const rows = defs.map(([k, name]) => {
+   const tot = Number(STORE.bought[k]) || 0, used = Math.min(Number(STORE.assigned[k]) || 0, tot || Infinity), pct = tot > 0 ? used / tot * 100 : 0;
+   const txt = k === 'port' ? used + ' of ' + tot + ' ports' : k === 'cpu' ? poolNum(k, used) + ' cores of ' + poolNum(k, tot) + ' cores' : poolNum(k, used) + ' GiB of ' + poolNum(k, tot) + ' GiB';
+   return '<div class="st-card flex items-center gap-4">' + ring(pct, ringColor(pct)) + '<div class="min-w-0"><p class="text-[15px] font-bold text-white">' + name + '</p><p class="text-[13px] text-slate-400 mt-0.5">' + txt + '</p><button type="button" class="text-[14px] font-semibold text-sky-400 mt-1.5" onclick="setStTab(\'upgrades\')">Add more</button></div></div>';
+  });
+  const sl = STORE.slots || { used: 0, total: 0 }, sp = sl.total > 0 ? sl.used / sl.total * 100 : 0;
+  rows.push('<div class="st-card flex items-center gap-4">' + ring(sp, ringColor(sp)) + '<div class="min-w-0"><p class="text-[15px] font-bold text-white">Server Slots</p><p class="text-[13px] text-slate-400 mt-0.5">' + sl.used + ' of ' + sl.total + ' slots</p><button type="button" class="text-[14px] font-semibold text-sky-400 mt-1.5" onclick="setStTab(\'upgrades\')">Add more</button></div></div>');
+  box.innerHTML = rows.join('');
+ }
+ async function loadPurchases() {
+  const box = $('st-purchases'); if (!box) return;
+  try {
+   const r = await api('/api/wallet'); if (!r.ok) return;
+   const list = (r.data.history || []).filter((h) => h.type === 'buy'), pad = (n) => String(n).padStart(2, '0');
+   const bag = '<span class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#1a1d24;color:#f5b73c"><svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg></span>';
+   const head = '<div class="st-card !p-0 overflow-hidden"><div class="flex items-center justify-between px-5 py-4" style="border-bottom:1px solid rgba(255,255,255,.07)"><div><p class="text-[16px] font-bold text-white">Purchases</p><p class="text-[13px] text-slate-400 mt-0.5">Everything you\u2019ve bought with credits.</p></div><span class="text-[13px] text-slate-400">' + list.length + ' receipts</span></div>';
+   box.innerHTML = head + (list.length ? list.map((h) => { const d = new Date(h.t); return '<div class="flex items-center gap-3 px-5 py-3.5" style="border-bottom:1px solid rgba(255,255,255,.06)">' + bag + '<div class="min-w-0 flex-1"><p class="text-[15px] font-semibold text-slate-100 truncate">' + esc(String(h.note || 'Purchase').replace(/^Beli /, '')) + '</p><p class="text-[12px] text-slate-500 mt-0.5">' + d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ', ' + pad(d.getHours()) + '.' + pad(d.getMinutes()) + '</p></div><b class="text-[15px] text-white tabular-nums">\u2212' + fmtCoin(Math.abs(h.amount)) + '</b></div>'; }).join('') : '<p class="text-sm text-slate-500 p-5">No purchases yet.</p>') + '</div>';
+  } catch (e) {}
+ }
+ function renderStore() {
+  const grid = $('store-grid'); if (!grid || !STORE) return;
+  const info = $('store-limits-info'); if (info) info.textContent = limitInfoText();
+  if (stTab === 'pool') renderPool();
+  const pk = (STORE.packages || []).slice().sort((x, y) => TYPE_ORDER.indexOf(x.type) - TYPE_ORDER.indexOf(y.type) || x.amount - y.amount);
+  if (!pk.length) { grid.innerHTML = '<div class="st-card text-center"><p class="text-sm font-bold text-slate-200">Nothing for sale yet</p><p class="text-xs text-slate-500 mt-1">The admin has not added any packages. Check back later.</p></div>'; return; }
+  grid.innerHTML = pk.map((p) => {
+   const m = META[p.type], st = stockInfo(p), lim = pkgMax(p), isSlot = p.type === 'slot';
+   const q = Math.min(Math.max(1, qtyMap[p.id] || 1), Math.max(1, lim.max)); qtyMap[p.id] = q;
+   const sl = STORE.slots || { used: 0, total: 0 };
+   const haveTxt = isSlot ? lim.have + ' / ' + lim.cap + ' slots' : fmtPkg(p.type, lim.have) + (lim.cap > 0 ? ' / ' + fmtPkg(p.type, lim.cap) : '');
+   const pct = isSlot ? (lim.cap > 0 ? Math.min(100, lim.have / lim.cap * 100) : 0) : (lim.cap > 0 ? Math.min(100, lim.have / lim.cap * 100) : 0);
+   const sub = isSlot ? lim.cap + ' slots total \u00b7 ' + lim.left + ' upgrades available' : lim.cap > 0 ? fmtPkg(p.type, lim.cap) + ' total \u00b7 ' + (lim.left === null ? 0 : lim.left) + ' upgrades available' : '';
+   return '<div class="st-card' + (isSlot ? ' pop' : '') + '">' +
+    '<div class="flex items-start gap-3"><span class="w-11 h-11 rounded-xl border flex items-center justify-center flex-shrink-0 ' + m.ic + '">' + ICON[p.type] + '</span>' +
+    '<div class="flex-1 min-w-0"><div class="flex items-center gap-2"><h3 class="font-bold text-white text-[17px] leading-tight">' + TYPE_NAME[p.type] + '</h3>' + (isSlot ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md" style="background:rgba(77,166,255,.16);color:#7cc0ff">Popular</span>' : '') + '</div>' +
+    '<p class="text-[13px] text-slate-400 mt-1 leading-relaxed">' + TYPE_DESC[p.type] + '</p></div></div>' +
+    '<div class="flex items-center justify-between gap-3 mt-5"><div><p class="text-white leading-none"><b style="font-size:30px;font-weight:700">' + fmtCoin(p.price) + '</b> <span class="text-[14px] text-slate-400">credits</span></p><p class="text-[13px] text-slate-500 mt-1.5">per ' + per(p) + (st.out ? ' \u00b7 <span class="text-red-400">sold out</span>' : '') + '</p></div>' +
+    '<div class="st-step"><button type="button" data-dec="' + esc(p.id) + '"' + (q <= 1 ? ' disabled' : '') + '>\u2212</button><b>' + q + '</b><button type="button" data-inc="' + esc(p.id) + '"' + (q >= lim.max ? ' disabled' : '') + '>+</button></div></div>' +
+    '<div class="flex items-center justify-between text-[13px] mt-5"><span class="text-slate-400">Your limit</span><b class="text-slate-100 font-semibold">' + esc(haveTxt) + '</b></div>' +
+    '<div class="st-bar mt-2.5"><span style="width:' + pct + '%"></span></div>' +
+    (sub ? '<p class="text-[12px] text-slate-500 mt-2">' + esc(sub) + '</p>' : '') +
+    '<button type="button" class="st-buy mt-4" data-pkg="' + esc(p.id) + '"></button></div>';
+  }).join('');
+  grid.querySelectorAll('[data-pkg]').forEach((b) => b.addEventListener('click', () => buyNow(b.getAttribute('data-pkg'))));
+  grid.querySelectorAll('[data-inc]').forEach((b) => b.addEventListener('click', () => { const id = b.getAttribute('data-inc'); qtyMap[id] = (qtyMap[id] || 1) + 1; renderStore(); }));
+  grid.querySelectorAll('[data-dec]').forEach((b) => b.addEventListener('click', () => { const id = b.getAttribute('data-dec'); qtyMap[id] = Math.max(1, (qtyMap[id] || 1) - 1); renderStore(); }));
+  pk.forEach((p) => refreshPkg(p.id));
+ }
+ function refreshPkg(id) {
+  const p = STORE && (STORE.packages || []).find((x) => x.id === id); if (!p) return;
+  const btn = document.querySelector('[data-pkg="' + id + '"]'); if (!btn) return;
+  const lim = pkgMax(p), q = Math.min(Math.max(1, qtyMap[id] || 1), Math.max(1, lim.max));
+  const total = Math.round(p.price * q * 100) / 100;
+  if (lim.soldOut) { btn.disabled = true; btn.textContent = 'Sold out'; return; }
+  if (lim.capHit) { btn.disabled = true; btn.textContent = 'Limit reached'; return; }
+  const short = STORE.coins < total;
+  btn.disabled = short;
+  btn.textContent = short ? 'Not enough credits' : 'Buy for ' + fmtCoin(total) + ' credits';
+ }
+ // Beli langsung (seperti Pingless), tanpa popup konfirmasi: harga sudah tertulis di tombol.
+ async function buyNow(id) {
+  const p = STORE && (STORE.packages || []).find((x) => x.id === id); if (!p || buying) return;
+  const lim = pkgMax(p); if (lim.max < 1) return;
+  const q = Math.min(Math.max(1, qtyMap[id] || 1), lim.max);
+  if (STORE.coins < Math.round(p.price * q * 100) / 100) return showToast('Credits kamu belum cukup.', 'error');
+  buying = true;
+  try {
+   const r = await api('/api/store/buy', { method: 'POST', headers: JSON_H, body: JSON.stringify({ packageId: id, qty: q }) });
+   if (r.ok) { showToast('Pembelian berhasil! Atur di Server > Settings > Resource Settings.'); qtyMap[id] = 1; setCoins(r.data.coins); await loadStore(); if (stTab === 'purchases') loadPurchases(); }
+   else { showToast(r.data.error || 'Gagal membeli', 'error'); loadStore(); }
+  } catch (e) { showToast('Koneksi Error', 'error'); }
+  buying = false;
+ }
+ function openBuy(id) {
+  const p = STORE && (STORE.packages || []).find((x) => x.id === id);
+  if (!p) return;
+  const lim = pkgMax(p); if (lim.max < 1) return;
+  const q = Math.min(Math.max(1, qtyMap[id] || 1), lim.max), cost = Math.round(p.price * q * 100) / 100;
+  if (STORE.coins < cost) return showToast('Credits kamu belum cukup.', 'error');
+  buyId = id; buyQty = q;
+  $('buy-title').textContent = 'Beli ' + pkgName(p.type, p.amount * q) + (q > 1 ? ' (' + q + ' paket)' : '');
+  $('buy-cost').textContent = fmtCoin(cost) + ' credits';
+  $('buy-bal').textContent = fmtCoin(STORE.coins) + ' credits';
+  $('buy-after').textContent = fmtCoin(Math.round((STORE.coins - cost) * 100) / 100) + ' credits';
+  $('buy-confirm').disabled = false;
+  $('buyModal').classList.remove('hidden');
+ }
+ function closeBuy() { $('buyModal').classList.add('hidden'); buyId = null; }
+ async function confirmBuy() {
+  if (!buyId || buying) return;
+  buying = true; $('buy-confirm').disabled = true;
+  try {
+   const r = await api('/api/store/buy', { method: 'POST', headers: JSON_H, body: JSON.stringify({ packageId: buyId, qty: buyQty }) });
+   if (r.ok) { showToast('Pembelian berhasil! Atur di Server > Settings > Resource Settings.'); if (buyId) qtyMap[buyId] = 1; closeBuy(); setCoins(r.data.coins); await loadStore(); }
+   else { showToast(r.data.error || 'Gagal membeli', 'error'); $('buy-confirm').disabled = false; if (/belum dijual|tidak cukup|habis|stok|batas/i.test(r.data.error || '')) { closeBuy(); loadStore(); } }
+  } catch (e) { showToast('Koneksi Error', 'error'); $('buy-confirm').disabled = false; }
+  buying = false;
+ }
+
+ // ===== AFK =====
+ const RING_C = 339.292;
+ const AFK = { mult: 1, sid: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (String(Math.random()).slice(2) + Date.now()), state: 'idle', nextAt: 0, startedAt: 0, earned: 0, rate: 1, timer: null, busy: false, lastNextIn: 60000 };
+ function afkRender() {
+  const st = $('afk-status'), btn = $('afk-btn'), ring = $('afk-ring'); if (!st) return;
+  const now = Date.now(), run = AFK.state === 'running';
+  const left = run ? Math.max(0, Math.ceil((AFK.nextAt - now) / 1000)) : null;
+  $('afk-countdown').textContent = left === null ? '--' : String(left);
+  if (ring) { const p = left === null ? 0 : Math.min(1, Math.max(0, 1 - (AFK.nextAt - now) / AFK.lastNextIn)); ring.style.strokeDashoffset = String(RING_C * (1 - p)); }
+  const secs = AFK.startedAt ? Math.floor(((run ? now : AFK.stoppedAt || now) - AFK.startedAt) / 1000) : 0;
+  $('afk-duration').textContent = Math.floor(secs / 60) + 'm ' + (secs % 60) + 's';
+  $('afk-earned').textContent = AFK.earned.toFixed(2);
+  $('afk-per-min').textContent = (AFK.rate * AFK.mult).toFixed(2);
+  $('afk-mult').textContent = '×' + Number(AFK.mult).toFixed(2);
+  $('afk-today').textContent = (AFK.today || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const [label, color] = run ? ['Earning', 'bg-emerald-500/15 text-emerald-400'] : AFK.state === 'other' ? ['Aktif di tab lain', 'bg-amber-500/15 text-amber-400'] : ['Paused', 'bg-slate-700/50 text-slate-400'];
+  st.className = 'inline-flex items-center gap-1.5 text-[11px] font-black px-3 py-1.5 rounded-full ' + color;
+  st.textContent = '● ' + label;
+  btn.textContent = run ? 'Pause' : AFK.state === 'other' ? 'Ambil alih' : 'Resume';
+ }
+ function afkHalt(state) { AFK.state = state; AFK.stoppedAt = Date.now(); clearInterval(AFK.timer); AFK.timer = null; afkRender(); }
+ async function afkStart() {
+  if (AFK.state === 'running' || AFK.busy) return;
+  AFK.busy = true;
+  try {
+   const r = await api('/api/afk/start', { method: 'POST', headers: JSON_H, body: JSON.stringify({ sid: AFK.sid }) });
+   if (!r.ok) { showToast(r.data.error || 'Gagal memulai AFK', 'error'); afkHalt('paused'); return; }
+   AFK.rate = r.data.rate; AFK.today = r.data.today; setCoins(r.data.coins); applyParty(r.data);
+   AFK.state = 'running'; AFK.startedAt = Date.now(); AFK.stoppedAt = 0; AFK.earned = 0;
+   AFK.lastNextIn = r.data.nextInMs || 60000; AFK.nextAt = Date.now() + AFK.lastNextIn;
+   clearInterval(AFK.timer); AFK.timer = setInterval(afkLoop, 1000); afkRender();
+  } catch (e) { afkHalt('paused'); }
+  finally { AFK.busy = false; }
+ }
+ async function afkLoop() {
+  if (AFK.state !== 'running') return;
+  if (Date.now() >= AFK.nextAt && !AFK.busy) {
+   AFK.busy = true;
+   try {
+    const r = await api('/api/afk/tick', { method: 'POST', headers: JSON_H, body: JSON.stringify({ sid: AFK.sid }) });
+    if (r.ok) {
+     if (r.data.active === false) { afkHalt('other'); return; }
+     AFK.rate = r.data.rate; AFK.today = r.data.today; setCoins(r.data.coins); applyParty(r.data);
+     if (r.data.earned > 0) { AFK.earned = Math.round((AFK.earned + r.data.earned) * 100) / 100; }
+     AFK.lastNextIn = r.data.nextInMs || 60000; AFK.nextAt = Date.now() + AFK.lastNextIn + 300;
+    } else AFK.nextAt = Date.now() + 10000;
+   } catch (e) { AFK.nextAt = Date.now() + 10000; }
+   finally { AFK.busy = false; }
+  }
+  afkRender();
+ }
+ function afkStop() {
+  if (AFK.state === 'running') { afkHalt('paused'); try { fetch('/api/afk/stop', { method: 'POST', headers: JSON_H, body: JSON.stringify({ sid: AFK.sid }) }); } catch (e) {} }
+ }
+ function afkToggle() { if (AFK.state === 'running') afkStop(); else afkStart(); }
+
+ // ===== Pasang ke global (dipakai atribut onclick) =====
+ Object.assign(window, { redeemCoupon, setStTab, buyNow, switchDashTab, toggleSidebar, saveProfile, openBuy, closeBuy, confirmBuy, afkToggle, updateHomeStats });
+
+ // ===== Init =====
+ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { toggleSidebar(false); closeBuy(); } });
+ (function () { const ci = $('coupon-input'); if (ci) ci.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); redeemCoupon(); } }); })();
+ (function swipeClose() {
+  const sb = $('sidebar'); let x0 = 0, y0 = 0;
+  sb.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  sb.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (t.clientX - x0 < -60 && Math.abs(t.clientY - y0) < 45) toggleSidebar(false); }, { passive: true });
+ })();
+ window.addEventListener('resize', () => { if (window.innerWidth >= 768) toggleSidebar(false); if (current) movePill(current, true); });
+ window.addEventListener('load', () => { if (current) movePill(current, true); });
+ window.addEventListener('pagehide', () => { if (AFK.state === 'running') { try { navigator.sendBeacon && navigator.sendBeacon('/api/afk/stop', new Blob([JSON.stringify({ sid: AFK.sid })], { type: 'application/json' })); } catch (e) {} } });
+
+ const hashTab = () => { const h = (window.location.hash || '').replace(/^#/, ''); return h === 'server' ? 'servers' : (TABS.indexOf(h) >= 0 ? h : null); };
+ window.addEventListener('popstate', (e) => { const t = (e.state && e.state.dashTab) || hashTab() || 'home'; switchDashTab(t, { fromPop: true }); });
+ const qTab = new URLSearchParams(window.location.search).get('tab');
+ const firstTab = (qTab && (TABS.indexOf(qTab) >= 0 || qTab === 'server') ? norm(qTab) : null) || hashTab() || 'home';
+ switchDashTab(firstTab, { instant: true, force: true });
+ loadMe(); loadStore(); loadParty(); setTimeout(updateHomeStats, 600);
+})();
 </script>
 <script src="/version.js"></script>
+<script src="/lease.js?v=9"></script>
 </body>
 </html>
