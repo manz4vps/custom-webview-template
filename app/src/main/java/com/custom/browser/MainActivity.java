@@ -249,6 +249,16 @@ public class MainActivity extends AppCompatActivity {
                 } catch (Exception e) { return ""; }
             }
 
+            // true kalau izin "Pasang aplikasi tidak dikenal" sudah aktif (dipakai update otomatis,
+            // supaya tidak tiba-tiba membuka halaman Pengaturan)
+            @android.webkit.JavascriptInterface
+            public boolean canInstallUpdates() {
+                try {
+                    return Build.VERSION.SDK_INT < 26
+                        || MainActivity.this.getPackageManager().canRequestPackageInstalls();
+                } catch (Exception e) { return false; }
+            }
+
             @android.webkit.JavascriptInterface
             public void installUpdate(String url) {
                 MainActivity.this.runOnUiThread(() -> MainActivity.this.startUpdate(url));
