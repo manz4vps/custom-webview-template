@@ -26,7 +26,33 @@ def konversi(s):
     s = s.replace('navigator.serviceWorker.register(', '__noSW(')
     return s
 
-def halaman(h):
+TAB_UPDATE = ROOT / 'apk' / 'update-tab.html'
+
+def sisip_tab_update(h):
+    """Sisipkan tab "App Update" ke dashboard (khusus APK; public/dashboard.html untuk web tidak diubah)."""
+    if not TAB_UPDATE.exists():
+        sys.exit('GAGAL: apk/update-tab.html tidak ada')
+    parts = re.split(r'<!--@(NAV|VIEW|END)-->', TAB_UPDATE.read_text(encoding='utf-8'))
+    blk = {parts[i]: parts[i + 1].strip() for i in range(1, len(parts) - 1, 2)}
+
+    def sub(pat, rep, label, flags=0):
+        nonlocal h
+        h, n = re.subn(pat, rep, h, count=1, flags=flags)
+        if n != 1:
+            sys.exit(f'GAGAL: tab App Update tidak bisa disisipkan ke dashboard ({label} tidak ditemukan). '
+                     'Susunan dashboard.html berubah, sesuaikan sisip_tab_update() di build-apk.py')
+
+    sub(r"(const TABS = \[[^\]]*)\];", lambda m: m.group(1) + ", 'update'];", 'daftar TABS')
+    sub(r"(const TITLES = \{[^}]*)\}", lambda m: m.group(1) + ", update: 'App Update' }", 'daftar TITLES')
+    sub(r"(var ok = \[[^\]]*)\];", lambda m: m.group(1) + ",'update'];", 'daftar tab awal (var ok)')
+    sub(r"</nav>(\s*<div class=\"sb-foot\">)", lambda m: blk['NAV'] + '\n  </nav>' + m.group(1), 'menu samping')
+    sub(r"</main>", lambda m: blk['VIEW'] + '\n</main>', 'isi halaman (</main>)')
+    i = h.rfind('</body>')
+    if i < 0:
+        sys.exit('GAGAL: </body> dashboard tidak ditemukan')
+    return h[:i] + blk['END'] + '\n' + h[i:]
+
+def halaman(h, nama=''):
     h = re.sub(r'<link rel="manifest"[^>]*>', '', h)
     h = h.replace('<link rel="prefetch" href="/panel.css">', '<style>/*@A:panel.css*/</style>')
     h = re.sub(r'<link rel="(?:prefetch|preload)" href="/[^"]*\.js"[^>]*>', '', h)
@@ -44,6 +70,8 @@ def halaman(h):
     sisa = re.findall(r'(?:src|href)="/[\w.\-]+\.(?:js|css)[^"]*"', h)
     if sisa:
         sys.exit(f'GAGAL: file lokal belum ikut digabung: {sisa}')
+    if nama == 'dashboard':
+        h = sisip_tab_update(h)
     return konversi(h)
 
 def main():
@@ -52,7 +80,7 @@ def main():
     if not m:
         sys.exit('GAGAL: blok data tidak ditemukan di index.html')
     data = json.loads(m.group(2))
-    data['pages'] = {k: halaman(read(f'{v}.html')) for k, v in PAGES.items()}
+    data['pages'] = {k: halaman(read(f'{v}.html'), k) for k, v in PAGES.items()}
     data['assets'] = {a: konversi(read(a)) for a in ASSETS}
     for k, h in data['pages'].items():
         for a in re.findall(r'/\*@A:([\w.\-]+)\*/', h):
