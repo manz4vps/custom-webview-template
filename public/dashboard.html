@@ -1714,7 +1714,7 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navi
   if (!(p.stock > 0)) return { out: true, txt: 'Stok habis' };
   return { out: false, txt: 'Sisa stok ' + p.stock };
  }
- const qtyMap = {};
+ const qtyMap = {}; const barMap = {};
   // Batas pembelian paket: stok, batas total per AKUN (dari admin), dan jumlah yang sudah dimiliki.
  function pkgMax(p) {
   if (p.type === 'slot') { // slot server: batas per akun = maksimal slot (5), yang dihitung adalah slot yang sudah dimiliki
@@ -1734,7 +1734,7 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navi
   const a = part(L), v = part(V, true);
   return (a ? 'Account maximum: ' + a + ', shared across your servers.' : '') + (v ? ' Per server: ' + v + '.' : '');
  }
- const TYPE_NAME = { ram: 'RAM', disk: 'Disk', cpu: 'CPU', slot: 'Servers', port: 'Allocations' };
+ const TYPE_NAME = { ram: 'RAM', disk: 'Disk', cpu: 'CPU', slot: 'Server Slot', port: 'Allocations' };
  const TYPE_DESC = { ram: 'Adds permanent RAM directly to your shared account pool.', disk: 'Adds permanent NVMe storage shared cumulatively across all servers.', cpu: 'Adds permanent CPU power to your account resource pool.', slot: 'Increases how many active servers you can run simultaneously.', port: 'Adds an extra port allocation you can attach to any server.' };
  const TYPE_ORDER = ['ram', 'disk', 'cpu', 'slot', 'port'];
  const per = (p) => {
@@ -1793,7 +1793,9 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navi
    const q = Math.min(Math.max(1, qtyMap[p.id] || 1), Math.max(1, lim.max)); qtyMap[p.id] = q;
    const sl = STORE.slots || { used: 0, total: 0 };
    const haveTxt = isSlot ? lim.have + ' / ' + lim.cap + ' slots' : fmtPkg(p.type, lim.have) + (lim.cap > 0 ? ' / ' + fmtPkg(p.type, lim.cap) : '');
-   const pct = isSlot ? (lim.cap > 0 ? Math.min(100, lim.have / lim.cap * 100) : 0) : (lim.cap > 0 ? Math.min(100, lim.have / lim.cap * 100) : 0);
+   // Bar = hasil SETELAH beli: yang dimiliki + jumlah yang dipilih (tombol + / -). Contoh slot 1/5 dipilih 4 -> penuh.
+   const pct = lim.cap > 0 ? Math.min(100, (lim.have + (lim.max >= 1 ? q * (Number(p.amount) || 0) : 0)) / lim.cap * 100) : 0;
+   const startW = barMap[p.id] !== undefined ? barMap[p.id] : pct; barMap[p.id] = pct;
    const sub = isSlot ? lim.cap + ' slots total \u00b7 ' + lim.left + ' upgrades available' : lim.cap > 0 ? fmtPkg(p.type, lim.cap) + ' total \u00b7 ' + (lim.left === null ? 0 : lim.left) + ' upgrades available' : '';
    return '<div class="st-card' + (isSlot ? ' pop' : '') + '">' +
     '<div class="flex items-start gap-3"><span class="w-11 h-11 rounded-xl border flex items-center justify-center flex-shrink-0 ' + m.ic + '">' + ICON[p.type] + '</span>' +
@@ -1802,10 +1804,12 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navi
     '<div class="flex items-center justify-between gap-3 mt-5"><div><p class="text-white leading-none"><b style="font-size:30px;font-weight:700">' + fmtCoin(p.price) + '</b> <span class="text-[14px] text-slate-400">credits</span></p><p class="text-[13px] text-slate-500 mt-1.5">per ' + per(p) + (st.out ? ' \u00b7 <span class="text-red-400">sold out</span>' : '') + '</p></div>' +
     '<div class="st-step"><button type="button" data-dec="' + esc(p.id) + '"' + (q <= 1 ? ' disabled' : '') + '>\u2212</button><b>' + q + '</b><button type="button" data-inc="' + esc(p.id) + '"' + (q >= lim.max ? ' disabled' : '') + '>+</button></div></div>' +
     '<div class="flex items-center justify-between text-[13px] mt-5"><span class="text-slate-400">Your limit</span><b class="text-slate-100 font-semibold">' + esc(haveTxt) + '</b></div>' +
-    '<div class="st-bar mt-2.5"><span style="width:' + pct + '%"></span></div>' +
+    '<div class="st-bar mt-2.5"><span style="width:' + startW + '%" data-w="' + pct + '"></span></div>' +
     (sub ? '<p class="text-[12px] text-slate-500 mt-2">' + esc(sub) + '</p>' : '') +
     '<button type="button" class="st-buy mt-4" data-pkg="' + esc(p.id) + '"></button></div>';
   }).join('');
+  // bar bergerak halus dari posisi sebelumnya ke posisi baru saat + / - ditekan
+  requestAnimationFrame(() => requestAnimationFrame(() => grid.querySelectorAll('.st-bar > span[data-w]').forEach((sp) => { sp.style.width = sp.getAttribute('data-w') + '%'; })));
   grid.querySelectorAll('[data-pkg]').forEach((b) => b.addEventListener('click', () => buyNow(b.getAttribute('data-pkg'))));
   grid.querySelectorAll('[data-inc]').forEach((b) => b.addEventListener('click', () => { const id = b.getAttribute('data-inc'); qtyMap[id] = (qtyMap[id] || 1) + 1; renderStore(); }));
   grid.querySelectorAll('[data-dec]').forEach((b) => b.addEventListener('click', () => { const id = b.getAttribute('data-dec'); qtyMap[id] = Math.max(1, (qtyMap[id] || 1) - 1); renderStore(); }));

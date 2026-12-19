@@ -7,9 +7,6 @@
    ============================================================ */
 
 html {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
   scrollbar-width: thin;
   scrollbar-color: rgba(148, 163, 184, .28) transparent;
 }
@@ -133,42 +130,36 @@ html.adm-navigating::before {
 /* Bagian di halaman admin juga muncul halus */
 .adm-section { animation: smTab .26s cubic-bezier(.2, .8, .2, 1) backwards; }
 
-/* ============================================================
-   FONT TERMINAL: JetBrains Mono untuk terminal, input monospace, dan editor
-   (sebelumnya terminal memakai font monospace bawaan HP).
-   ============================================================ */
-.font-mono, .CodeMirror, .CodeMirror * {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace !important;
-  font-variant-ligatures: none;
+/* Terminal: biarkan font dan text rendering mengikuti default browser/perangkat.
+   Tidak memasang font custom atau smoothing khusus terminal.
+   Warna ANSI yang dikirim server dipertahankan oleh AnsiUp. */
+#terminal {
+  background-color: #1B1B1B !important;
+  font-family: monospace !important;
+  font-weight: normal !important;
+  font-variant-ligatures: normal !important;
+  font-feature-settings: normal !important;
+  font-kerning: normal !important;
+  letter-spacing: normal !important;
+  -webkit-font-smoothing: initial !important;
+  -moz-osx-font-smoothing: initial !important;
+  text-rendering: initial !important;
+  text-shadow: none !important;
+  filter: none !important;
+  transition: none !important;
+  animation: none !important;
 }
-/* Terminal: font monospace bawaan (seperti konsol server Minecraft), tanpa penghalusan, jarak baris asli.
-   Warna teks ANSI tampil apa adanya. */
-#terminal, #terminal * {
-  font-family: Consolas, Menlo, 'DejaVu Sans Mono', monospace !important;
-  font-variant-ligatures: none;
-  font-feature-settings: normal;
-  font-weight: 400;
-  text-shadow: none;
-  -webkit-font-smoothing: auto;
-  -moz-osx-font-smoothing: auto;
-  text-rendering: auto;
+#terminal * {
+  font-family: inherit !important;
+  font-weight: inherit !important;
+  -webkit-font-smoothing: initial !important;
+  -moz-osx-font-smoothing: initial !important;
+  text-rendering: initial !important;
+  text-shadow: none !important;
+  filter: none !important;
+  transition: none !important;
+  animation: none !important;
 }
-
-/* ============================================================
-   GARIS STATUS KARTU SERVER: gradasi transparan di tepi kiri (gaya nebula).
-   Paling pekat di pinggir kiri, makin ke kanan makin transparan, tidak sampai tengah kartu.
-   Warna mengikuti status: hijau = online, kuning = starting, biru = installing, abu = offline.
-   ============================================================ */
-.srv-card #status-line {
-  width: 76px !important;
-  background-color: transparent !important;
-  background-image: linear-gradient(90deg, rgba(100,116,139,.34) 0%, rgba(100,116,139,.12) 45%, rgba(100,116,139,0) 100%) !important;
-  box-shadow: none !important;
-  pointer-events: none;
-}
-.srv-card #status-line[class*="10b981"] { background-image: linear-gradient(90deg, rgba(16,185,129,.62) 0%, rgba(16,185,129,.24) 42%, rgba(16,185,129,0) 100%) !important; }
-.srv-card #status-line[class*="yellow"] { background-image: linear-gradient(90deg, rgba(234,179,8,.55) 0%, rgba(234,179,8,.2) 42%, rgba(234,179,8,0) 100%) !important; }
-.srv-card #status-line[class*="blue"] { background-image: linear-gradient(90deg, rgba(59,130,246,.55) 0%, rgba(59,130,246,.2) 42%, rgba(59,130,246,0) 100%) !important; }
 
 /* ============================================================
    FILE MANAGER: pilih file dengan menekan ikonnya (checkbox per baris disembunyikan).

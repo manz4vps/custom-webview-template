@@ -64,7 +64,7 @@ button:disabled { opacity: 0.6; cursor: not-allowed; }
 #fileEditor .CodeMirror-scroll,
 #fileEditor .CodeMirror-sizer,
 #fileEditor .CodeMirror-gutters {
-    background-color: #111827 !important;
+    background-color: #1B1B1B !important;
 }
 
 /* Hilangkan panah bawaan browser pada input versi (datalist), tetap izinkan input dan saran versi. */

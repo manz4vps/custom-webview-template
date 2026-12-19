@@ -642,7 +642,6 @@ let allUsers = [];
 
         const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
         setText('resource-info-cores', `${cores} vCPU`);
-        setText('resource-info-cpu-speed', Number(d.cpuSpeedMHz) > 0 ? (Number(d.cpuSpeedMHz) >= 1000 ? `${(Number(d.cpuSpeedMHz) / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 })} GHz` : `${Number(d.cpuSpeedMHz).toLocaleString('id-ID')} MHz`) : 'Tidak tersedia');
         setText('resource-info-uptime', fmtUptime(d.uptime));
         setText('resource-info-cpu', `${formatCpuPercent(cpuUsagePct * cores)} / ${formatCpuPercent(cores * 100)}`);
         const liveLabel = document.getElementById('resource-live-label'); if (liveLabel) liveLabel.textContent = 'LIVE';
