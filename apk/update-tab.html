@@ -1,0 +1,214 @@
+<!--
+  Tab "App Update" khusus APK.
+  File ini DISISIPKAN ke dashboard oleh build-apk.py saat build APK. public/dashboard.html (web panel) tidak diubah,
+  jadi tab ini tidak pernah muncul di web.
+  Bagian: @NAV = tombol menu samping, @VIEW = isi halaman tab, @END = style + script (sebelum </body>).
+-->
+<!--@NAV-->
+<button class="sb-link" data-tab="update" onclick="switchDashTab('update')"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>App Update</span><i id="au-dot" class="au-dot"></i></button>
+<!--@VIEW-->
+<section id="view-update" class="dash-view hidden">
+  <h2 class="ps-h1">App Update</h2>
+  <p class="ps-sub">Periksa dan pasang versi terbaru aplikasi langsung dari sini.</p>
+  <div class="au-card">
+    <div class="au-head">
+      <div class="au-ico" id="au-ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+      <div class="au-ht"><b id="au-title">Cek pembaruan</b><span id="au-msg"></span></div>
+      <div class="au-pct" id="au-pct"></div>
+    </div>
+    <div class="au-grid">
+      <div><small>Versi terpasang</small><b id="au-cur">-</b></div>
+      <div><small>Versi terbaru</small><b id="au-new">-</b></div>
+      <div><small>Ukuran</small><b id="au-size">-</b></div>
+    </div>
+    <div class="au-bar" id="au-bar"><i id="au-fill"></i></div>
+    <div class="au-stats" id="au-stats">
+      <div><b id="au-sd">0 B / 0 B</b><small>Terunduh</small></div>
+      <div><b id="au-ss">-</b><small>Kecepatan</small></div>
+      <div><b id="au-se">-</b><small>Sisa waktu</small></div>
+    </div>
+    <div class="au-notes" id="au-notes-w"><small>Catatan rilis</small><p id="au-notes"></p></div>
+    <div class="au-auto">
+      <div><b>Update otomatis</b><small>Versi baru langsung diunduh dan dipasang sendiri</small></div>
+      <label class="au-sw"><input type="checkbox" id="au-auto" checked><span></span></label>
+    </div>
+    <p class="au-warn" id="au-perm">Update otomatis butuh izin pasang aplikasi. Ketuk Pasang &amp; Perbarui sekali untuk memberi izin.</p>
+    <div class="au-btns">
+      <button type="button" id="au-check">Cek Update</button>
+      <button type="button" id="au-install" class="pri">Pasang &amp; Perbarui</button>
+    </div>
+    <p class="au-last" id="au-last"></p>
+    <p class="au-last" id="au-next"></p>
+  </div>
+  <p class="au-hint">Saat memasang, Android bisa meminta konfirmasi. Aplikasi akan menutup sendiri setelah selesai, lalu buka lagi untuk memakai versi baru.</p>
+</section>
+<!--@END-->
+<style>
+#view-update .au-card{margin-top:16px;background:linear-gradient(180deg,#1e293b,#172033);border:1px solid #334155;border-radius:20px;padding:18px}
+#view-update .au-head{display:flex;align-items:center;gap:14px}
+#view-update .au-ico{flex:none;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#2563eb);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(37,99,235,.45)}
+#view-update .au-ico.ok{background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 6px 16px rgba(22,163,74,.4)}
+#view-update .au-ico.err{background:linear-gradient(135deg,#f87171,#dc2626);box-shadow:0 6px 16px rgba(220,38,38,.4)}
+#view-update .au-ico svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#view-update .au-ht{flex:1;min-width:0}
+#view-update .au-ht b{display:block;font-size:17px;font-weight:800;color:#f1f5f9;line-height:1.25}
+#view-update .au-ht span{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:#94a3b8}
+#view-update .au-pct{display:none;font-size:22px;font-weight:800;color:#60a5fa;font-variant-numeric:tabular-nums}
+#view-update .au-grid{display:flex;gap:8px;margin-top:16px}
+#view-update .au-grid>div,#view-update .au-stats>div{flex:1;min-width:0;background:#0f172a;border:1px solid #273449;border-radius:12px;padding:10px 12px}
+#view-update small{display:block;font-size:11px;color:#64748b}
+#view-update .au-grid b,#view-update .au-stats b{display:block;font-size:13.5px;color:#e2e8f0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#view-update .au-bar{display:none;height:10px;border-radius:99px;background:#0f172a;margin-top:16px;overflow:hidden}
+#view-update .au-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#60a5fa);border-radius:99px;transition:width .25s}
+#view-update .au-bar.ind i{width:40%;animation:aubar 1.1s ease-in-out infinite}
+@keyframes aubar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+#view-update .au-stats{display:none;gap:8px;margin-top:12px}
+#view-update .au-stats>div{text-align:center;padding:9px 4px}
+#view-update .au-stats>div:first-child{flex:1.55}
+#view-update .au-stats b{font-size:12.5px}
+#view-update .au-stats small{margin-top:2px}
+#view-update .au-notes{display:none;margin-top:14px;background:#0f172a;border:1px solid #273449;border-radius:12px;padding:10px 12px}
+#view-update .au-notes p{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:#cbd5e1;white-space:pre-wrap;word-break:break-word;max-height:160px;overflow:auto}
+#view-update .au-btns{display:flex;gap:10px;margin-top:18px}
+#view-update .au-btns button{flex:1;padding:13px 10px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-weight:700;font-size:14px}
+#view-update .au-btns button.pri{background:#2563eb;border-color:#2563eb;color:#fff}
+#view-update .au-btns button:disabled{opacity:.45}
+#view-update .au-btns button:not(:disabled):active{transform:scale(.97)}
+#view-update .au-auto{display:flex;align-items:center;gap:12px;margin-top:14px;background:#0f172a;border:1px solid #273449;border-radius:12px;padding:11px 12px}
+#view-update .au-auto>div{flex:1;min-width:0}
+#view-update .au-auto b{display:block;font-size:13.5px;color:#e2e8f0;font-weight:700}
+#view-update .au-auto small{margin-top:2px;line-height:1.35}
+#view-update .au-sw{position:relative;flex:none;width:46px;height:27px;cursor:pointer}
+#view-update .au-sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+#view-update .au-sw span{position:absolute;inset:0;border-radius:99px;background:#334155;transition:background .2s}
+#view-update .au-sw span::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+#view-update .au-sw input:checked+span{background:#2563eb}
+#view-update .au-sw input:checked+span::after{transform:translateX(19px)}
+#view-update .au-warn{display:none;margin:10px 2px 0;font-size:12px;line-height:1.45;color:#fbbf24}
+#view-update .au-last{margin:12px 0 0;font-size:11.5px;color:#64748b;text-align:center}
+#view-update .au-last:empty{display:none}
+#view-update .au-hint{margin:14px 4px 0;font-size:12px;line-height:1.5;color:#64748b}
+.au-dot{display:none;margin-left:auto;width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.22)}
+.au-dot.on{display:block}
+</style>
+<script>
+(function () {
+  var sec = document.getElementById('view-update');
+  if (!sec) return;
+  function $(id) { return document.getElementById(id); }
+  var UP = null;
+  try { UP = (window.parent && window.parent !== window) ? window.parent.Upd : null; } catch (e) {}
+
+  // Dibaca oleh aplikasi: kalau tab ini sedang terbuka, pemberitahuan update tidak perlu tampil lagi.
+  window.__updTabVisible = function () { return !sec.classList.contains('hidden'); };
+
+  function fmtB(b) { b = Math.max(0, b || 0); if (b < 1024) return Math.round(b) + ' B'; if (b < 1048576) return Math.round(b / 1024) + ' KB'; return (b / 1048576).toFixed(1) + ' MB'; }
+  function fmtT(s) { if (!isFinite(s) || s < 0) return '-'; s = Math.ceil(s); if (s < 60) return s + ' dtk'; if (s < 3600) return Math.floor(s / 60) + ' mnt ' + (s % 60) + ' dtk'; return Math.floor(s / 3600) + ' j ' + Math.floor(s % 3600 / 60) + ' mnt'; }
+  function ago(ts) {
+    var s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (s < 10) return 'baru saja';
+    if (s < 60) return s + ' detik yang lalu';
+    var m = Math.floor(s / 60);
+    if (m < 60) return m + ' menit yang lalu';
+    return Math.floor(m / 60) + ' jam yang lalu';
+  }
+  function inMin(ts) {
+    var s = Math.ceil((ts - Date.now()) / 1000);
+    if (s <= 0) return 'sebentar lagi';
+    if (s < 60) return s + ' detik lagi';
+    return Math.ceil(s / 60) + ' menit lagi';
+  }
+  // Waktu "terakhir dicek" dan "cek berikutnya" dihitung ulang tiap detik selama tab terbuka.
+  function renderMeta(s) {
+    $('au-last').textContent = s.checked ? 'Terakhir dicek: ' + ago(s.checked) + (s.checkedBy === 'auto' ? ' (otomatis)' : s.checkedBy === 'manual' ? ' (manual)' : '') : 'Belum pernah dicek';
+    var busy = (s.phase === 'downloading' || s.phase === 'installing' || s.phase === 'confirm');
+    $('au-next').textContent = (!busy && s.nextAt) ? 'Cek otomatis tiap ' + Math.round((s.everyMs || 900000) / 60000) + ' menit \u2022 berikutnya ' + inMin(s.nextAt) : 'Cek otomatis tiap ' + Math.round((s.everyMs || 900000) / 60000) + ' menit';
+  }
+
+  var TITLES = {
+    idle: 'Cek pembaruan', checking: 'Memeriksa update...', uptodate: 'Aplikasi sudah terbaru', available: 'Update tersedia',
+    downloading: 'Mengunduh update', confirm: 'Konfirmasi pemasangan', installing: 'Memasang versi baru', ok: 'Update selesai',
+    error: 'Update gagal', checkfail: 'Gagal memeriksa', needperm: 'Butuh izin'
+  };
+
+  function render(s) {
+    var p = s.phase, busy = (p === 'checking' || p === 'downloading' || p === 'confirm' || p === 'installing' || p === 'needperm');
+    $('au-title').textContent = (s.autoRun && p === 'downloading') ? 'Memperbarui otomatis' : (TITLES[p] || 'App Update');
+    $('au-msg').textContent = s.msg || (p === 'idle' ? 'Ketuk Cek Update untuk memeriksa versi terbaru.' : '');
+    $('au-cur').textContent = s.cur || '-';
+    $('au-new').textContent = s.latest || '-';
+    $('au-size').textContent = (s.hasNew && s.size > 0) ? fmtB(s.size) : '-';
+
+    var ico = $('au-ico');
+    ico.className = 'au-ico' + (p === 'ok' || p === 'uptodate' ? ' ok' : (p === 'error' || p === 'checkfail' ? ' err' : ''));
+
+    var dl = (p === 'downloading'), ind = (p === 'installing' || p === 'confirm' || p === 'checking');
+    var bar = $('au-bar');
+    bar.style.display = (dl || ind || p === 'ok') ? 'block' : 'none';
+    bar.className = 'au-bar' + (ind ? ' ind' : '');
+    $('au-fill').style.width = ind ? '' : (p === 'ok' ? 100 : Math.max(0, s.pct || 0)) + '%';
+    $('au-pct').style.display = dl ? 'block' : 'none';
+    $('au-pct').textContent = (s.pct || 0) + '%';
+    $('au-stats').style.display = dl ? 'flex' : 'none';
+    if (dl) {
+      $('au-sd').textContent = fmtB(s.d) + ' / ' + (s.t > 0 ? fmtB(s.t) : '?');
+      $('au-ss').textContent = s.spd > 0 ? fmtB(s.spd) + '/s' : '-';
+      $('au-se').textContent = s.eta >= 0 ? fmtT(s.eta) : '-';
+    }
+
+    var showNotes = !!(s.hasNew && s.notes);
+    $('au-notes-w').style.display = showNotes ? 'block' : 'none';
+    if (showNotes) $('au-notes').textContent = s.notes;
+
+    var chk = $('au-check'), ins = $('au-install');
+    chk.disabled = busy;
+    chk.textContent = p === 'checking' ? 'Memeriksa...' : 'Cek Update';
+    var canInstall = !!(s.hasNew && s.hasUrl && !busy && p !== 'ok');
+    ins.disabled = !canInstall;
+    ins.textContent = p === 'downloading' ? 'Mengunduh...' : p === 'installing' ? 'Memasang...' : p === 'confirm' ? 'Menunggu konfirmasi' : p === 'ok' ? 'Terpasang' : p === 'error' ? 'Coba lagi' : 'Pasang & Perbarui';
+
+    renderMeta(s);
+    var cb = $('au-auto'); if (cb && cb.checked !== !!s.auto) cb.checked = !!s.auto;
+    $('au-perm').style.display = (s.auto && !s.canInstall) ? 'block' : 'none';
+    var dot = $('au-dot'); if (dot) dot.classList.toggle('on', !!s.hasNew);
+  }
+
+  if (!UP) {
+    $('au-title').textContent = 'Hanya untuk aplikasi';
+    $('au-msg').textContent = 'Fitur update hanya berjalan di aplikasi Android.';
+    $('au-check').disabled = true; $('au-install').disabled = true;
+    return;
+  }
+
+  var off = UP.on(render);
+  window.addEventListener('pagehide', function () { try { off && off(); clearInterval(tick); } catch (e) {} });
+
+  $('au-check').addEventListener('click', function () { UP.check(); });
+  $('au-install').addEventListener('click', function () { UP.install(); });
+  // Toast saat sakelar Update otomatis diubah (pakai notifikasi bawaan dashboard, notify.js)
+  function toast(type, title, msg) { try { if (window.panelNotify) window.panelNotify(type, msg, title); } catch (e) {} }
+  $('au-auto').addEventListener('change', function () {
+    var on = this.checked;
+    UP.setAuto(on);
+    if (!on) toast('info', 'Update otomatis mati', 'Kamu akan diberi tahu dulu saat ada versi baru.');
+    else if (!UP.state.canInstall) toast('warning', 'Update otomatis aktif', 'Beri izin pasang aplikasi dulu: ketuk Pasang & Perbarui sekali.');
+    else toast('success', 'Update otomatis aktif', 'Versi baru akan diunduh dan dipasang otomatis.');
+  });
+  var tick = setInterval(function () { if (window.__updTabVisible()) renderMeta(UP.state); }, 1000);
+
+  // Otomatis cek saat tab dibuka (kalau cek terakhir sudah lebih dari 2 menit).
+  function onShow() {
+    var s = UP.state;
+    if (!s.checked || Date.now() - s.checked > 120000) UP.check();
+  }
+  try {
+    var was = window.__updTabVisible();
+    new MutationObserver(function () {
+      var now = window.__updTabVisible();
+      if (now && !was) onShow();
+      was = now;
+    }).observe(sec, { attributes: true, attributeFilter: ['class'] });
+    if (was) onShow();
+  } catch (e) {}
+})();
+</script>
