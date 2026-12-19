@@ -888,7 +888,11 @@ async function powerAll(action, btn) {
  btn.textContent = { start: 'Start all', restart: 'Restart all', stop: 'Stop all' }[action];
 }
 
+// Hanya pemanggilan terakhir yang boleh menggambar ulang list. Sebelumnya, hapus server memanggil fetchServersList() dua kali
+// (tombol hapus + event socket server_deleted) sehingga "Create a server" muncul dobel.
+let _listReq = 0;
 async function fetchServersList() {
+ const myReq = ++_listReq;
  try {
   document.getElementById('loading-indicator').classList.remove('hidden');
   const listContainer = document.getElementById('server-list');
@@ -896,8 +900,12 @@ async function fetchServersList() {
   Array.from(listContainer.children).forEach(child => { if (child.id !== 'loading-indicator' && child.id !== 'server-card-template') child.remove(); });
   serverCards = {};
   const res = await fetch('/api/servers-list?t=' + Date.now());
+  if (myReq !== _listReq) return;
   if (res.status === 401) return window.location.href = "/";
   const servers = await res.json();
+  if (myReq !== _listReq) return;
+  Array.from(listContainer.children).forEach(child => { if (child.id !== 'loading-indicator' && child.id !== 'server-card-template') child.remove(); });
+  serverCards = {};
   document.getElementById('loading-indicator').classList.add('hidden');
   { const pa = document.getElementById('power-all'); if (pa) pa.style.display = servers.length ? 'flex' : 'none'; }
   loadSlots();
