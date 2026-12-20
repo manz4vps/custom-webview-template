@@ -166,6 +166,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         handler = new Handler(Looper.getMainLooper());
+        scheduleBackgroundUpdate();
 
         // Hapus sisa file update yang pernah diunduh, dan siap menerima hasil pemasangan
         cleanupStaleUpdateFile();
@@ -284,6 +285,17 @@ public class MainActivity extends AppCompatActivity {
 
         // Awalnya autofill mati; dinyalakan lewat setAutofill(true) hanya di halaman login
         if (Build.VERSION.SDK_INT >= 26) applyAutofill(false);
+    }
+
+    // Cek update di latar belakang tiap 15 menit (walau aplikasi tertutup), saat ada internet
+    private void scheduleBackgroundUpdate() {
+        androidx.work.Constraints c = new androidx.work.Constraints.Builder()
+            .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build();
+        androidx.work.PeriodicWorkRequest req = new androidx.work.PeriodicWorkRequest.Builder(
+                UpdateWorker.class, 15, java.util.concurrent.TimeUnit.MINUTES)
+            .setConstraints(c).build();
+        androidx.work.WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            UpdateWorker.WORK_NAME, androidx.work.ExistingPeriodicWorkPolicy.KEEP, req);
     }
 
     // ──────────────────────────────────────────────

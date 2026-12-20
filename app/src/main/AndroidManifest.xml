@@ -56,5 +56,13 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <receiver
+            android:name=".UpdateResultReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.custom.browser.BG_INSTALL_RESULT" />
+            </intent-filter>
+        </receiver>
+
     </application>
 </manifest>

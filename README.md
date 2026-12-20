@@ -104,3 +104,10 @@ The app requests and auto-grants:
 ## License
 
 MIT — Use freely in your projects.
+
+## Auto update di latar belakang (WorkManager)
+- `UpdateWorker.java`: tiap 15 menit (saat ada internet) cek rilis terbaru di `manz4vps/manz-panel-releases`. Kalau versinya lebih baru, unduh APK dan pasang lewat PackageInstaller tanpa perlu membuka aplikasi.
+- `UpdateResultReceiver.java`: menerima hasil pemasangan. Kalau Android minta konfirmasi, jendela konfirmasinya ditampilkan. Kalau berhasil, file APK dihapus.
+- `build.gradle`: dependency `androidx.work:work-runtime`.
+- `AndroidManifest.xml`: receiver untuk hasil pemasangan.
+- `MainActivity.java`: menjadwalkan job saat aplikasi dibuka (`scheduleBackgroundUpdate`).

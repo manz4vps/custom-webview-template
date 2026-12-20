@@ -283,7 +283,7 @@ async function loadPackages(){
   try{
     var r=await api('/api/admin/store'); if(r.status===403) return location.href='/';
     PKGS=r.data.packages||[];
-    var L=r.data.limits||{}, V=r.data.serverCaps||{}; ['lm','sv'].forEach(function(px){ var X=px==='lm'?L:V; $(px+'-ram').value=Math.round((X.ram||0)/1024*100)/100; $(px+'-cpu').value=Math.round((X.cpu||0)/100*100)/100; $(px+'-disk').value=Math.round((X.disk||0)/1024*100)/100; $(px+'-port').value=X.port||0; }); $('lm-slots').value=r.data.defaultSlots===undefined?2:r.data.defaultSlots;
+    var L=r.data.limits||{}, V=r.data.serverCaps||{}; ['lm','sv'].forEach(function(px){ var X=px==='lm'?L:V; $(px+'-ram').value=Math.round((X.ram||0)/1024*100)/100; $(px+'-cpu').value=Math.round((X.cpu||0)/100*100)/100; $(px+'-disk').value=Math.round((X.disk||0)/1024*100)/100; $(px+'-port').value=X.port||0; }); $('lm-slots').value=r.data.defaultSlots===undefined?1:r.data.defaultSlots;
     $('ss-total').textContent=PKGS.length; $('ss-active').textContent=PKGS.filter(function(p){return p.active;}).length; $('ss-sold').textContent=r.data.totalSold||0;
     var box=$('pk-list');
     if(!PKGS.length){ box.innerHTML='<p class="text-xs text-slate-600">Belum ada paket. Tambah satu di atas.</p>'; return; }
