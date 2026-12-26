@@ -31,6 +31,7 @@ public class FloatService extends Service {
     private TextView bubble;
     private WebView web;
     private int winW, winH;
+    private View bayang; // garis bantu saat mengubah ukuran
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -123,7 +124,7 @@ public class FloatService extends Service {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
-        s.setUserAgentString(s.getUserAgentString().replace("; wv", " CustomBrowser/1.0"));
+        s.setUserAgentString(s.getUserAgentString().replace("; wv", " CustomBrowser/1.0 ManzFloat"));
         web.setWebViewClient(new WebViewClient());
         web.loadUrl("file:///android_asset/www/index.html");
 
@@ -135,10 +136,15 @@ public class FloatService extends Service {
         box.addView(isi, new LinearLayout.LayoutParams(-1, 0, 1));
         wm.addView(box, lp);
 
-        bubble = tombol("▣");
-        GradientDrawable bulat = new GradientDrawable();
-        bulat.setShape(GradientDrawable.OVAL);
-        bulat.setColor(Color.parseColor("#2563eb"));
+        bubble = tombol("");
+        // Gelembung memakai logo panel (ikon aplikasi), dipotong bulat
+        android.graphics.drawable.Drawable ikon = androidx.core.content.ContextCompat.getDrawable(this, R.mipmap.ic_launcher);
+        android.graphics.Bitmap logo = android.graphics.Bitmap.createBitmap(dp(50), dp(50), android.graphics.Bitmap.Config.ARGB_8888);
+        ikon.setBounds(0, 0, dp(50), dp(50));
+        ikon.draw(new android.graphics.Canvas(logo));
+        androidx.core.graphics.drawable.RoundedBitmapDrawable bulat =
+            androidx.core.graphics.drawable.RoundedBitmapDrawableFactory.create(getResources(), logo);
+        bulat.setCircular(true);
         bubble.setBackground(bulat);
         bubble.setOnTouchListener(new Geser("bubble"));
         WindowManager.LayoutParams g = new WindowManager.LayoutParams(dp(50), dp(50), lp.type,
@@ -208,8 +214,10 @@ public class FloatService extends Service {
                     if (Math.abs(dx) > dp(6) || Math.abs(dy) > dp(6)) bergerak = true;
                     if (!bergerak) return true;
                     if (isUkuran) {
-                        winW = lp.width = Math.max(dp(240), a + dx);
-                        winH = lp.height = Math.max(dp(220), b + dy);
+                        DisplayMetrics m = getResources().getDisplayMetrics();
+                        garis(Math.min(m.widthPixels, Math.max(dp(240), a + dx)),
+                              Math.min(m.heightPixels - dp(48), Math.max(dp(220), b + dy)));
+                        return true; // ukuran baru dipasang setelah jari dilepas
                     } else {
                         p.x = a + dx;
                         p.y = Math.max(0, b + dy);
@@ -217,6 +225,13 @@ public class FloatService extends Service {
                     wm.updateViewLayout(isBubble ? v : box, p);
                     return true;
                 case MotionEvent.ACTION_UP:
+                    if (isUkuran && bayang != null) {
+                        winW = bayang.getLayoutParams().width;
+                        winH = bayang.getLayoutParams().height;
+                        hapusGaris();
+                        paskan();
+                        web.postDelayed(() -> web.evaluateJavascript("window.dispatchEvent(new Event('resize'))", null), 200);
+                    }
                     if (isBubble) {
                         if (bergerak) paskan(); // tempel ke pinggir terdekat
                         else if (e.getEventTime() - e.getDownTime() > 700) stopSelf(); // tahan = matikan
@@ -224,12 +239,38 @@ public class FloatService extends Service {
                     }
                     return true;
                 default:
+                    hapusGaris();
                     return true;
             }
         }
     }
 
+    private void garis(int w, int h) {
+        WindowManager.LayoutParams g = new WindowManager.LayoutParams(w, h, lp.type,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT);
+        g.gravity = lp.gravity;
+        g.x = lp.x;
+        g.y = lp.y;
+        if (bayang == null) {
+            bayang = new View(this);
+            GradientDrawable d = new GradientDrawable();
+            d.setColor(Color.parseColor("#332563eb"));
+            d.setStroke(dp(2), Color.parseColor("#3b82f6"));
+            bayang.setBackground(d);
+            wm.addView(bayang, g);
+        } else {
+            wm.updateViewLayout(bayang, g);
+        }
+    }
+
+    private void hapusGaris() {
+        if (bayang != null && bayang.isAttachedToWindow()) wm.removeView(bayang);
+        bayang = null;
+    }
+
     @Override public void onDestroy() {
+        hapusGaris();
         if (bubble != null && bubble.isAttachedToWindow()) wm.removeView(bubble);
         if (box != null && box.isAttachedToWindow()) wm.removeView(box);
         if (web != null) web.destroy();

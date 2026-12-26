@@ -72,3 +72,15 @@ Upload panel_fix.zip dan point.md ini.
 - Permintaan: popup bulat di pinggir layar untuk buka/tutup panel.
 - Dikerjakan (FloatService.java): gelembung selalu tampil dan menempel di pinggir; ketuk = buka/tutup; tahan = matikan; ukuran menyesuaikan layar miring.
 - Status: belum di-build.
+
+## Revisi 11
+- Sudah diberi perintah Codespaces untuk ekstrak zip APK, hapus zip, commit, push.
+- Pertanyaan: agar perubahan web ikut ke APK. Opsi: (1) salin public/ ke repo APK lalu push & build; (2) APK memuat panel web langsung (otomatis). Menunggu pilihan.
+
+## Revisi 12 (APK)
+- Masalah: isi jendela mengambang tidak ikut ukuran; layar gelap sebagian setelah refresh.
+- Dikerjakan: skala 80% di APK dipindah ke viewport asli (bukan transform), tinggi isi jendela mengambang tidak dikunci lagi, ukuran baru dipasang saat jari dilepas (ada garis bantu).
+- Status: belum di-build/diuji.
+
+## Revisi 13 (APK)
+- Gelembung mengambang memakai logo panel (ikon aplikasi). Belum di-build.
