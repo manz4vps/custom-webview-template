@@ -1,0 +1,39 @@
+/* Gaya seragam halaman admin: datar, rapi, satu warna aksen */
+html,body{background:#0b1120!important}
+body .max-w-6xl,body .max-w-4xl{max-width:920px}
+body .adm-topbar{background:#0b1120!important;border-bottom:1px solid #1e2a41}
+body .adm-page-hero{background:none;border:0;padding:4px 2px}
+body .adm-page-hero:after,body .adm-eyebrow,body .adm-stats-icon,body .adm-stats-caption,body .adm-stats-item:after{display:none}
+body .adm-page-hero h1{margin:0;font-size:24px;font-weight:800}
+body .adm-page-hero p{font-size:14px;color:#94a3b8}
+body .adm-page-hero button{min-height:44px;border-radius:10px;font-size:13px;box-shadow:none}
+body .adm-stats-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;background:none;border:0;overflow:visible}
+body .adm-stats-item,body .adm-stats-item+.adm-stats-item{background:#121a2c;border:1px solid #1e2a41;border-radius:14px;padding:14px 16px}
+body .adm-stats-label{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;white-space:normal}
+body .adm-stats-value{font-size:26px;margin:6px 0 0}
+body .adm-card,body .glow-card,body #server-list .srv-card{background:#121a2c!important;border:1px solid #1e2a41!important;border-radius:16px;box-shadow:none}
+body .adm-card-header{padding:16px 18px;border-color:#1e2a41}
+body .adm-card-header h2{font-size:16px;font-weight:700}
+body .adm-card-header p,body #server-list~p{font-size:13px;color:#94a3b8}
+body .adm-card-header .w-9,body .adm-card-header .w-7{display:none}
+body input:not([type=checkbox]):not([type=range]),body select,body textarea{background:#0b1120!important;border:1px solid #2a3854!important;border-radius:10px!important;min-height:46px;color:#f1f5f9}
+body input:focus,body select:focus,body textarea:focus{border-color:#3b82f6!important;box-shadow:0 0 0 3px rgba(59,130,246,.25)}
+body button:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+body #wl-list .user-row>div{padding:14px 18px}
+body #pk-list,body #cp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+body #pk-list>div,body #cp-list>div{background:#0b1120;border-color:#1e2a41;border-radius:14px;padding:16px}
+body #pk-list [data-act],body #cp-list [data-act=toggle],body #cp-list [data-act=del]{min-height:36px;font-size:12px}
+body .stat-block-label{font-size:12px;text-transform:none;letter-spacing:0;color:#94a3b8}
+body .act-btn{min-height:44px;border-radius:10px;background:#1e293b;border-color:#2a3854;color:#e2e8f0;font-size:13px}
+body .act-btn:last-child{color:#fca5a5;border-color:#5b2330}
+body #server-list .srv-card{overflow:hidden}
+body .tab-btn{flex:1;min-height:46px}
+body .ux-tabs{background:#0b1120;gap:4px;padding:8px 0}
+body .ux-tabs button{background:#121a2c;border:1px solid #1e2a41;min-height:44px}
+body .ux-tabs button.on{background:#2563eb;border-color:#2563eb}
+.ux-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.ux-types button{min-height:48px;border-radius:10px;background:#0b1120;border:1px solid #2a3854;color:#cbd5e1;font-weight:700;font-size:13px}
+.ux-types button.on{border-color:#3b82f6;background:#172554;color:#fff}
+.ux-types button:disabled{opacity:.5}
+.ux-prev{padding:12px 14px;border-radius:10px;background:#0b1120;border:1px dashed #2a3854;font-size:14px;color:#e2e8f0}
+body .stat-block-value,body .adm-stats-value,body .uc-stats b{color:#fff!important}

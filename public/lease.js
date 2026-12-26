@@ -375,6 +375,12 @@
   item.onmouseleave = () => { item.style.background = 'transparent'; };
   item.onclick = (ev) => { ev.stopPropagation(); closeMenu(); if (window.leaseOpenRenewal) window.leaseOpenRenewal(name); };
   menu.append(item);
+  if (window.srvDelete) {
+   const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = '🗑 Hapus server';
+   rm.style.cssText = 'display:block;width:100%;padding:11px 12px;border-radius:10px;color:#f87171;font-size:14px;font-weight:700;text-align:left';
+   rm.onclick = (ev) => { ev.stopPropagation(); closeMenu(); window.srvDelete(name); };
+   menu.append(rm);
+  }
   document.body.append(menu);
  }, true);
  window.addEventListener('scroll', closeMenu, true);

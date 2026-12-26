@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <style>html,body{background-color:#0f172a !important;}</style>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=0.8, minimum-scale=0.8">
   <meta name="theme-color" content="#0f172a">
   <meta name="color-scheme" content="dark">
   <title>Kelola Store — Manz4VPS Admin</title>
@@ -139,6 +139,8 @@ addEventListener('load',function(){setTimeout(sv,1500)});addEventListener('pageh
 <link rel="stylesheet" href="/smooth.css">
 <link rel="stylesheet" href="/admin-ui.css">
 <script src="/notify.js"></script>
+<link rel="stylesheet" href="/adm-pro.css?v=1">
+<style>html{touch-action:manipulation}</style>
 </head>
 <body>
 
@@ -236,7 +238,7 @@ addEventListener('load',function(){setTimeout(sv,1500)});addEventListener('pageh
   </div>
 </div>
 <div class="adm-card">
-  <div class="adm-card-header"><h2 class="text-sm font-black text-white">Batas Maksimal Akun &amp; Server</h2><p class="text-[10px] text-slate-500 mt-0.5">Isi 0 = tanpa batas.</p></div>
+  <div class="adm-card-header"><h2 class="text-sm font-black text-white">Batas Maksimal Akun &amp; Server</h2><p class="text-[10px] text-slate-500 mt-0.5">Isi 0 = tanpa batas (Port per akun: 0 = default 10).</p></div>
   <div class="p-4 sm:p-5 space-y-4">
     <div class="space-y-2">
       <p class="text-[11px] font-black text-violet-300 uppercase tracking-wider">Batas per akun <span class="text-slate-500 normal-case font-semibold">total yang boleh dibeli, dibagi ke semua server</span></p>
@@ -258,7 +260,7 @@ addEventListener('load',function(){setTimeout(sv,1500)});addEventListener('pageh
     </div>
     <label class="block"><span class="text-[10px] font-black text-slate-500 uppercase tracking-wider">Slot server default per akun (maks 5)</span><input id="lm-slots" type="number" min="0" max="5" step="1" inputmode="numeric" class="mt-1.5 w-full bg-[#141d2e] border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:border-blue-600/50 transition"></label>
     <button id="lm-save" onclick="saveLimits()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-sm font-black transition disabled:opacity-50">Simpan Batas</button>
-    <p class="text-[11px] text-slate-500 leading-relaxed">Contoh: akun 32 GB RAM / 1600% CPU / 100 GB Disk, server 25 GB RAM / 800% CPU / 50 GB Disk. User tidak bisa membeli melewati batas akun, dan satu server tidak bisa diatur melewati batas server. Slot default 2; slot tambahan dijual sebagai paket jenis Slot Server.</p>
+    <p class="text-[11px] text-slate-500 leading-relaxed">Contoh: akun 32 GB RAM / 1600% CPU / 100 GB Disk, server 25 GB RAM / 800% CPU / 50 GB Disk. User tidak bisa membeli melewati batas akun, dan satu server tidak bisa diatur melewati batas server. Slot default 1; slot tambahan dijual sebagai paket jenis Slot Server.</p>
   </div>
 </div>
 <div class="adm-card">
@@ -286,7 +288,7 @@ async function loadPackages(){
     var L=r.data.limits||{}, V=r.data.serverCaps||{}; ['lm','sv'].forEach(function(px){ var X=px==='lm'?L:V; $(px+'-ram').value=Math.round((X.ram||0)/1024*100)/100; $(px+'-cpu').value=Math.round((X.cpu||0)/100*100)/100; $(px+'-disk').value=Math.round((X.disk||0)/1024*100)/100; $(px+'-port').value=X.port||0; }); $('lm-slots').value=r.data.defaultSlots===undefined?1:r.data.defaultSlots;
     $('ss-total').textContent=PKGS.length; $('ss-active').textContent=PKGS.filter(function(p){return p.active;}).length; $('ss-sold').textContent=r.data.totalSold||0;
     var box=$('pk-list');
-    if(!PKGS.length){ box.innerHTML='<p class="text-xs text-slate-600">Belum ada paket. Tambah satu di atas.</p>'; return; }
+    if(!PKGS.length){ box.innerHTML='<p class="text-xs text-slate-600">Belum ada paket. Buka tab Tambah Paket.</p>'; return; }
     box.innerHTML=PKGS.map(function(p){
       var t=TYPES[p.type], out=p.stock!==null&&p.stock<=0;
       var stock=p.stock===null?'Stok tanpa batas':(out?'<span class="text-red-400">Stok habis</span>':'Sisa stok '+p.stock);
@@ -339,7 +341,9 @@ window.loadData=loadPackages; pkUnit(); loadPackages();
 <script>
   if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }
 </script>
+<script src="/adm-tabs.js?v=2"></script>
 <script src="/version.js"></script>
 <script src="/admin-nav.js?v=2"></script>
+<script src="/adm-pro.js?v=1"></script>
 </body>
 </html>

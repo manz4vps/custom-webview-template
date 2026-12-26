@@ -9,7 +9,8 @@ OUT = ROOT / 'app/src/main/assets/www/index.html'
 PAGES = {n: n for n in ['login', 'dashboard', 'panel', 'admin-resourcevps', 'admin-ringkasan',
          'admin-manajemenuser', 'admin-pengaturan', 'serverport', 'manageuser', 'admin-store', 'admin-wallet']}
 ASSETS = ['panel-common.js', 'panel.css', 'panel.js', 'console.js', 'filemanager.js', 'admin.js', 'serverport.js', 'version.js', 'smooth.css',
-          'admin-shell.js', 'admin-ui.css', 'lease.js', 'notify.js']
+          'admin-shell.js', 'admin-ui.css', 'lease.js', 'notify.js',
+          'adm-tabs.js', 'adm-users.js', 'adm-pro.js', 'adm-pro.css', 'srv-ux.js', 'fm-ux.js']
 
 def read(name):
     p = PUB / name
@@ -59,6 +60,7 @@ def halaman(h, nama=''):
     h = h.replace('<script src="/socket.io/socket.io.js"></script>', '')
     h = h.replace('<link rel="stylesheet" href="/smooth.css">', '<style>/*@A:smooth.css*/</style>')
     h = h.replace('<link rel="stylesheet" href="/admin-ui.css">', '<style>/*@A:admin-ui.css*/</style>')
+    h = re.sub(r'<link rel="stylesheet" href="/adm-pro\.css[^"]*">', '<style>/*@A:adm-pro.css*/</style>', h)
     # admin-nav.js = menu admin satu halaman berbasis iframe (khusus browser). Di APK tiap halaman admin dibuka langsung.
     h = re.sub(r'<script src="/admin-nav\.js[^"]*"></script>', '', h)
     # panel.html: pemuat CSS & JS dinamis diganti isi file langsung

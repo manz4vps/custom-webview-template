@@ -211,6 +211,14 @@ public class MainActivity extends AppCompatActivity {
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
 
+        // Tombol "Jendela mengambang" di menu panel
+        webView.addJavascriptInterface(new Object() {
+            @android.webkit.JavascriptInterface
+            public void open() {
+                runOnUiThread(() -> bukaJendelaMengambang());
+            }
+        }, "AndroidFloat");
+
         // Jembatan JavaScript -> Android (dipanggil dari manz_panel-apk.html)
         webView.addJavascriptInterface(new Object() {
             // Tutup aplikasi sampai benar-benar mati (seperti di-kill)
@@ -605,6 +613,19 @@ public class MainActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             WebView.setWebContentsDebuggingEnabled(true);
         }
+    }
+
+    private void bukaJendelaMengambang() {
+        if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canDrawOverlays(this)) {
+            android.widget.Toast.makeText(this, "Aktifkan izin tampil di atas aplikasi lain, lalu tekan tombolnya lagi",
+                android.widget.Toast.LENGTH_LONG).show();
+            startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                android.net.Uri.parse("package:" + getPackageName())));
+            return;
+        }
+        android.content.Intent i = new android.content.Intent(this, FloatService.class);
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+        moveTaskToBack(true);
     }
 
     private void configureWebViewClients() {

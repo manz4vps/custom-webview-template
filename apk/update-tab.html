@@ -6,6 +6,8 @@
 -->
 <!--@NAV-->
 <button class="sb-link" data-tab="update" onclick="switchDashTab('update')"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v11m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>App Update</span><i id="au-dot" class="au-dot"></i></button>
+<button class="sb-link" onclick="window.AndroidFloat&&AndroidFloat.open()"><svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg><span>Jendela mengambang</span></button>
+<script>if(!window.AndroidFloat)document.currentScript.previousElementSibling.style.display='none'</script>
 <!--@VIEW-->
 <section id="view-update" class="dash-view hidden">
   <h2 class="ps-h1">App Update</h2>

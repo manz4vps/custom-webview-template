@@ -5,7 +5,7 @@
   <style>html,body{background-color:#0f172a !important;}    .adm-activity-item{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid rgba(30,41,59,.65)}
     .adm-activity-item:last-child{border-bottom:0}
   </style>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=0.8, minimum-scale=0.8">
   <meta name="theme-color" content="#0f172a">
   <meta name="color-scheme" content="dark">
   <title>Manajemen User — Manz4VPS Admin</title>
@@ -173,6 +173,8 @@ addEventListener('load',function(){setTimeout(sv,1500)});addEventListener('pageh
   </style>
 <link rel="stylesheet" href="/smooth.css">
 <script src="/notify.js"></script>
+<link rel="stylesheet" href="/adm-pro.css?v=1">
+<style>html{touch-action:manipulation}</style>
 </head>
 <body data-adm-section="section-users">
 
@@ -350,7 +352,7 @@ addEventListener('load',function(){setTimeout(sv,1500)});addEventListener('pageh
         </div>
         <div>
           <h2 class="text-sm font-black text-white leading-none">Daftar User & Server</h2>
-          <p class="text-[10px] text-slate-600 mt-0.5">Kelola semua akun dan server</p>
+          <p class="text-xs text-slate-400 mt-1">Ketuk Lihat server untuk detail, atau Kelola user untuk mengubah</p>
         </div>
       </div>
       <div class="relative">
@@ -563,6 +565,7 @@ addEventListener('load',function(){setTimeout(sv,1500)});addEventListener('pageh
   <div id="toast-container" class="fixed top-4 right-4 z-[100] space-y-1.5 w-72 flex flex-col gap-1.5"></div>
 
   <script src="/admin.js?v=20261217-wallet"></script>
+  <script src="/adm-users.js?v=1"></script>
 
 <script>
   if ('serviceWorker' in navigator) {
@@ -576,5 +579,6 @@ addEventListener('load',function(){setTimeout(sv,1500)});addEventListener('pageh
 
 <script src="/version.js"></script>
 <script src="/admin-nav.js?v=2"></script>
+<script src="/adm-pro.js?v=1"></script>
 </body>
 </html>

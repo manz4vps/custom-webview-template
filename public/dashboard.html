@@ -20,7 +20,7 @@
   .pw-amber { background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.35); color: #fbbf24; }
   .pw-red { background: rgba(239,68,68,.14); border-color: rgba(239,68,68,.35); color: #f87171; }
 </style>
- <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <meta name="viewport" content="width=device-width, initial-scale=0.8, minimum-scale=0.8">
  <title data-pv="Dashboard - Manz4vps Panel V">Dashboard - Manz4vps Panel</title>
  <link rel="manifest" href="/manifest.json">
  <meta name="theme-color" content="#0f172a">
@@ -193,6 +193,7 @@
  <script src="/panel-common.js"></script>
 <link rel="stylesheet" href="/smooth.css">
 <script src="/notify.js?v=4"></script>
+<style>html{touch-action:manipulation}</style>
 </head>
 <body class="min-h-screen">
 
@@ -444,7 +445,7 @@
           </div>
         </div>
         <div id="create-step-2" class="hidden">
-          <div class="grid grid-cols-1 gap-4"><div><label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">RAM (MB)</label><input type="number" id="new-ram" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition text-sm"></div><div><label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">CPU (core)</label><input type="number" id="new-cpu" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition text-sm"></div><div><label class="block text-[10px] font-black text-slate-400 mb-2 uppercase tracking-wider">Disk (MB)</label><input type="number" id="new-disk" class="w-full bg-slate-900 p-3 rounded-xl border border-slate-700/60 text-white outline-none focus:border-blue-500 transition text-sm"></div></div>
+          <div class="grid grid-cols-1 gap-4"><div><div class="flex justify-between items-baseline mb-1"><label for="new-ram" class="text-xs font-bold text-slate-400">RAM</label><output id="new-ram-val" class="text-sm font-bold text-white"></output></div><input type="range" id="new-ram" min="256" step="256" class="w-full accent-blue-500" style="height:32px" oninput="showRes('ram')"></div><div><div class="flex justify-between items-baseline mb-1"><label for="new-cpu" class="text-xs font-bold text-slate-400">CPU</label><output id="new-cpu-val" class="text-sm font-bold text-white"></output></div><input type="range" id="new-cpu" min="1" step="1" class="w-full accent-blue-500" style="height:32px" oninput="showRes('cpu')"></div><div><div class="flex justify-between items-baseline mb-1"><label for="new-disk" class="text-xs font-bold text-slate-400">Disk</label><output id="new-disk-val" class="text-sm font-bold text-white"></output></div><input type="range" id="new-disk" min="512" step="512" class="w-full accent-blue-500" style="height:32px" oninput="showRes('disk')"></div></div>
           <p id="new-limit-info" class="text-[11px] text-slate-500 my-4"></p>
           <div class="flex gap-3">
             <button type="button" onclick="createStep(1)" class="flex-1 py-3 rounded-xl font-bold text-sm text-white transition active:scale-95 bg-slate-700">Kembali</button>
@@ -795,7 +796,7 @@ async function executeDeleteServer() {
   } catch (e) { fail.push(name); }
  }
  if (fail.length) showToast('Gagal menghapus: ' + fail.join(', '), 'error'); else showToast(ok + ' server berhasil dihapus.');
- toggleDeleteMode(); fetchServersList();
+ if (isDeleteMode) toggleDeleteMode(); else selectedServersForDelete.clear(); fetchServersList();
 }
 
 async function selectServerAction(serverName) {
@@ -955,6 +956,10 @@ async function fetchServersList() {
  } catch (err) { document.getElementById('loading-indicator').classList.add('hidden'); }
 }
 
+function showRes(k) {
+ const v = Number(document.getElementById('new-' + k).value);
+ document.getElementById('new-' + k + '-val').textContent = k === 'cpu' ? v + ' core' : v >= 1024 ? (v / 1024) + ' GB' : v + ' MB';
+}
 const eggVersionCache = {};
 let eggRequest = 0;
 const eggEl = id => document.getElementById(id);
@@ -970,7 +975,7 @@ async function prepareCreateForm() {
   const res = await fetch('/api/create-options');
   if (!res.ok) return;
   const limits = await res.json();
-  ['ram', 'cpu', 'disk'].forEach(k => { const i = eggEl('new-' + k), d = k === 'cpu' ? 100 : 1; i.min = Math.ceil(limits[k].min / d); i.max = Math.floor(limits[k].max / d); i.value = Math.round(limits[k].def / d); if (k === 'cpu') i.step = 1; });
+  ['ram', 'cpu', 'disk'].forEach(k => { const i = eggEl('new-' + k), d = k === 'cpu' ? 100 : 1; i.min = Math.ceil(limits[k].min / d); i.max = Math.floor(limits[k].max / d); i.value = Math.round(limits[k].def / d); i.disabled = limits[k].max < limits[k].min; showRes(k); });
   const short = ['ram', 'cpu', 'disk'].filter(k => limits[k].max < limits[k].min);
   eggEl('new-limit-info').textContent = short.length
    ? `Sisa ${short.join(', ').toUpperCase()} tidak cukup untuk server baru. Beli dulu di Store.`
@@ -1575,16 +1580,18 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navi
   }).join('') + (rows.length > 5 ? '<button type="button" class="srv-row justify-center text-[11px] font-black text-blue-400" onclick="switchDashTab(\'servers\')">+' + (rows.length - 5) + ' server lainnya</button>' : '');
   box.querySelectorAll('[data-srv]').forEach((b) => b.addEventListener('click', () => selectServerAction(b.getAttribute('data-srv'))));
  }
+ const owned = (k) => (Number((STORE.base || {})[k]) || 0) + (Number(STORE.bought[k]) || 0);
+ const inUse = (k) => k === 'port' ? ((STORE.slots || {}).used ? Number((STORE.base || {}).port) || 0 : 0) + (Number(STORE.assigned.port) || 0) : Math.max(0, owned(k) - (Number(STORE.free[k]) || 0));
  function renderHomeRes() {
   const box = $('home-res-rows'); if (!box || !STORE) return;
-  const any = KEYS.some((k) => STORE.bought[k] > 0);
+  const any = KEYS.some((k) => owned(k) > 0);
   if (!any) { box.innerHTML = '<p class="text-xs text-slate-500 py-2">Belum ada resource tambahan. <button type="button" class="text-blue-400 font-bold underline" onclick="switchDashTab(\'store\')">Belanja di Store</button></p>'; return; }
   box.innerHTML = KEYS.map((k) => {
-   const m = META[k], pr = PROD[k], pct = STORE.bought[k] > 0 ? Math.min(100, Math.round(STORE.assigned[k] / STORE.bought[k] * 100)) : 0;
+   const m = META[k], pr = PROD[k], pct = owned(k) > 0 ? Math.min(100, Math.round(inUse(k) / owned(k) * 100)) : 0;
    return '<div class="py-2.5 border-b border-slate-700/30 last:border-0"><div class="flex items-center gap-3">' +
     '<span class="w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 ' + m.ic + '">' + ICON[k] + '</span>' +
-    '<span class="flex-1 min-w-0"><span class="block text-sm font-black text-slate-200">' + pr.name + '</span><span class="block text-[10px] text-slate-500">' + esc(fmtRes(k, STORE.assigned[k])) + ' dipakai dari ' + esc(fmtRes(k, STORE.bought[k])) + '</span></span>' +
-    '<span class="text-right"><b class="block text-sm text-emerald-400">' + esc(fmtRes(k, STORE.free[k])) + '</b><span class="block text-[10px] text-slate-500">sisa</span></span></div>' +
+    '<span class="flex-1 min-w-0"><span class="block text-sm font-black text-slate-200">' + pr.name + '</span><span class="block text-[10px] text-slate-500">' + esc(fmtRes(k, inUse(k))) + ' dipakai dari ' + esc(fmtRes(k, owned(k))) + '</span></span>' +
+    '<span class="text-right"><b class="block text-sm text-emerald-400">' + esc(fmtRes(k, Math.max(0, owned(k) - inUse(k)))) + '</b><span class="block text-[10px] text-slate-500">sisa</span></span></div>' +
     '<div class="bar mt-2"><span style="width:' + pct + '%;background:' + pr.bar + '"></span></div></div>';
   }).join('');
  }
@@ -1723,7 +1730,7 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navi
    const byCapS = Math.max(0, Math.floor((capS - haveS) / p.amount));
    return { max: Math.max(0, Math.min(stockS, byCapS, 500)), capHit: byCapS < 1, soldOut: stockS < 1, cap: capS, have: haveS, left: byCapS };
   }
-  const cap = STORE.limits ? Number(STORE.limits[p.type]) || 0 : 0, have = Number(STORE.bought[p.type]) || 0;
+  const cap = STORE.limits ? Number(STORE.limits[p.type]) || 0 : 0, have = owned(p.type);
   const byStock = (p.stock === null || p.stock === undefined) ? Infinity : p.stock;
   const byCap = cap > 0 ? Math.floor((cap - have) / p.amount) : Infinity;
   return { max: Math.max(0, Math.min(byStock, byCap, 500)), capHit: byCap < 1, soldOut: byStock < 1, cap, have, left: byCap === Infinity ? null : Math.max(0, byCap) };
@@ -1764,7 +1771,7 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navi
   const defs = [['ram', 'Memory (RAM)'], ['cpu', 'CPU Power'], ['disk', 'NVMe Disk']];
   if ((STORE.bought.port || 0) > 0 || (STORE.packages || []).some((p) => p.type === 'port')) defs.push(['port', 'Allocations']);
   const rows = defs.map(([k, name]) => {
-   const tot = Number(STORE.bought[k]) || 0, used = Math.min(Number(STORE.assigned[k]) || 0, tot || Infinity), pct = tot > 0 ? used / tot * 100 : 0;
+   const tot = owned(k), used = Math.min(inUse(k), tot), pct = tot > 0 ? used / tot * 100 : 0;
    const txt = k === 'port' ? used + ' of ' + tot + ' ports' : k === 'cpu' ? poolNum(k, used) + ' cores of ' + poolNum(k, tot) + ' cores' : poolNum(k, used) + ' GiB of ' + poolNum(k, tot) + ' GiB';
    return '<div class="st-card flex items-center gap-4">' + ring(pct, ringColor(pct)) + '<div class="min-w-0"><p class="text-[15px] font-bold text-white">' + name + '</p><p class="text-[13px] text-slate-400 mt-0.5">' + txt + '</p><button type="button" class="text-[14px] font-semibold text-sky-400 mt-1.5" onclick="setStTab(\'upgrades\')">Add more</button></div></div>';
   });
@@ -1946,6 +1953,7 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navi
 })();
 </script>
 <script src="/version.js"></script>
-<script src="/lease.js?v=9"></script>
+<script src="/lease.js?v=10"></script>
+<script src="/srv-ux.js?v=3"></script>
 </body>
 </html>

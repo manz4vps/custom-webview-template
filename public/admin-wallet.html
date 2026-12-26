@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <style>html,body{background-color:#0f172a !important;}</style>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=0.8, minimum-scale=0.8">
   <meta name="theme-color" content="#0f172a">
   <meta name="color-scheme" content="dark">
   <title>Kelola Wallet — Manz4VPS Admin</title>
@@ -139,6 +139,8 @@ addEventListener('load',function(){setTimeout(sv,1500)});addEventListener('pageh
 <link rel="stylesheet" href="/smooth.css">
 <link rel="stylesheet" href="/admin-ui.css">
 <script src="/notify.js"></script>
+<link rel="stylesheet" href="/adm-pro.css?v=1">
+<style>html{touch-action:manipulation}</style>
 </head>
 <body>
 
@@ -367,7 +369,7 @@ loadUsers(); loadAfk();
         var r = await fetch('/api/admin/coupons', { cache: 'no-store' }), list = await r.json();
         if (!r.ok) { box.innerHTML = '<p class="text-xs text-red-400">' + esc(list.error || 'Gagal memuat kupon.') + '</p>'; return; }
         $('cp-count').textContent = list.length ? '(' + list.length + ')' : '';
-        if (!list.length) { box.innerHTML = '<p class="text-xs text-slate-600">Belum ada kupon. Buat satu di atas.</p>'; return; }
+        if (!list.length) { box.innerHTML = '<p class="text-xs text-slate-600">Belum ada kupon.</p>'; return; }
         box.innerHTML = list.map(function (c) {
           var st = STATUS[c.status] || STATUS.inactive, who = c.redeemedBy || [];
           var uses = (c.maxUses > 0 ? c.uses + '/' + c.maxUses : c.uses + ' (tanpa batas)');
@@ -416,7 +418,9 @@ loadUsers(); loadAfk();
 <script>
   if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }
 </script>
+<script src="/adm-tabs.js?v=2"></script>
 <script src="/version.js"></script>
 <script src="/admin-nav.js?v=2"></script>
+<script src="/adm-pro.js?v=1"></script>
 </body>
 </html>

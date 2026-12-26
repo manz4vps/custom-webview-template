@@ -967,7 +967,7 @@ function renderFileListHTML(files, dir, listElement) {
   const fileDateStr = formatFileDate(file.date);
   const sizeHtml = file.size ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-700/70 text-slate-300 font-mono border border-slate-600/40 whitespace-nowrap">${file.size}</span>` : '';
   htmlBuffer += `
-  <li onclick="if(fmRowClick(event,this))return; ${action}" class="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-slate-700/40 border-b border-slate-700/40 last:border-0 transition-all duration-150 group relative" style="border-left:3px solid transparent" onmouseenter="this.style.borderLeftColor='#3b82f6'" onmouseleave="this.style.borderLeftColor=selectedFiles.has('${file.path}')?'#3b82f6':'transparent'">
+  <li onclick="if(fmRowClick(event,this))return; ${action}" class="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-slate-700/40 border-b border-slate-700/40 last:border-0 group relative" style="border-left:3px solid transparent" onmouseenter="this.style.borderLeftColor='#3b82f6'" onmouseleave="this.style.borderLeftColor=selectedFiles.has('${file.path}')?'#3b82f6':'transparent'">
    <input type="checkbox" value="${file.path}" class="file-checkbox hidden" onclick="event.stopPropagation(); toggleSelect(this.value)">
    <span class="fm-ico shrink-0 cursor-pointer" onclick="event.stopPropagation(); toggleSelect(this.previousElementSibling.value)">${iconSvg}</span>
    <span class="flex-grow text-slate-100 text-sm truncate min-w-0 font-medium">${file.name}</span>
@@ -976,7 +976,7 @@ function renderFileListHTML(files, dir, listElement) {
     <span class="text-[10px] text-slate-500 whitespace-nowrap">${fileDateStr || ''}</span>
    </div>
    <div class="relative shrink-0">
-    <button onclick="toggleMenu(event, '${menuId}')" class="w-8 h-8 flex items-center justify-center text-slate-500 hover:text-slate-200 hover:bg-blue-500/20 rounded-lg transition opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
+    <button onclick="toggleMenu(event, '${menuId}')" class="w-8 h-8 flex items-center justify-center text-slate-500 hover:text-slate-200 hover:bg-blue-500/20 rounded-lg transition">
      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z"/></svg>
     </button>
     <div id="${menuId}" class="dropdown-menu hidden w-48 bg-[#1e293b] border border-slate-600/80 rounded-lg shadow-2xl py-1 origin-top-right">
