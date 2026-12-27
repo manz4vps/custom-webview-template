@@ -1425,7 +1425,7 @@ function updateCommandPreview() {
  }
  previewEl.textContent = cmd;
 }
-const softwareData = { 'mc-java': [ {id: 'paper', name: 'PaperMC (Ringan)'}, {id: 'purpur', name: 'Purpur'}, {id: 'fabric', name: 'Fabric (Mod Loader)'}, {id: 'vanilla', name: 'Vanilla (Official Mojang)'} ], 'proxy': [ {id: 'velocity', name: 'Velocity'}, {id: 'waterfall', name: 'Waterfall'} ], 'bot': [ {id: 'node', name: 'Node.js'}, {id: 'python', name: 'Python 3'} ] };
+const softwareData = { 'mc-java': [ {id: 'paper', name: 'PaperMC (Ringan)'}, {id: 'purpur', name: 'Purpur'}, {id: 'fabric', name: 'Fabric (Mod Loader)'}, {id: 'vanilla', name: 'Vanilla (Official Mojang)'} ], 'proxy': [ {id: 'velocity', name: 'Velocity'}, {id: 'waterfall', name: 'Waterfall'} ], 'bot': [ {id: 'node', name: 'NodeJS'}, {id: 'python', name: 'Python 3'} ] };
 function updateRuntimeVersionType() {
  const cat = document.getElementById('vm-category')?.value;
  const software = document.getElementById('vm-software')?.value;
