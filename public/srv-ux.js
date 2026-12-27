@@ -16,7 +16,7 @@ window.srvDelete=function(name){ selectedServersForDelete.clear(); selectedServe
 
 var dragged=false, timer, card, drag=false, moved=false, block=false, x0, y0, touchAt=0;
 function start(e,x,y){
- var c=e.target.closest('[id^="card-"]'); if(!c||c.id==='server-card-template'||e.target.closest('button,a,input,.srv-more')) return;
+ var c=e.target.closest('[id^="card-"]'); if(!c||c.id==='server-card-template'||e.target.closest('button,a,input,.srv-more,.install-term')) return;
  card=c; x0=x; y0=y; block=false; moved=false; dragged=false;
  timer=setTimeout(function(){
   block=true; if(navigator.vibrate) navigator.vibrate(30);
@@ -81,6 +81,8 @@ s.textContent=
  c+'>.px-4{margin:0!important;padding:8px 12px 11px 14px!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px;row-gap:4px}'+
  c+'>.px-4>div:nth-child(-n+2){grid-column:1/-1}'+
  c+'>.px-4>.grid{display:contents!important}'+
+ c+'>.px-4>:not(.grid):not(.srv-tile){grid-column:1/-1;min-width:0}'+
+ c+' .install-term{margin-top:6px}'+
  c+' #server-name{font-size:15px!important;margin-right:92px}'+
  c+' .srv-more{width:32px;height:30px;margin-right:-4px}'+
  c+' .srv-kind{font-size:9px;padding:2px 6px}'+
