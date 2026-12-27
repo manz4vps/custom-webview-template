@@ -2857,11 +2857,20 @@ function fmOpenMenu(title, items, ev) {
     m.appendChild(b);
   });
   document.body.appendChild(m);
-  const r = m.getBoundingClientRect();
+  // Popup diberi jarak dari jari dan selalu utuh di dalam layar.
+  const w = m.offsetWidth, h = m.offsetHeight, gap = 40, pad = 10;
   const vw = window.innerWidth, vh = window.innerHeight;
-  const x = (ev && ev.clientX) || vw / 2, y = (ev && ev.clientY) || vh / 2;
-  m.style.left = Math.max(8, Math.min(x, vw - r.width - 8)) + 'px';
-  m.style.top = Math.max(8, (y + r.height + 8 > vh) ? y - r.height : y) + 'px';
+  const x = (ev && ev.clientX != null) ? ev.clientX : vw / 2, y = (ev && ev.clientY != null) ? ev.clientY : vh / 2;
+  const fit = (v, max) => Math.max(pad, Math.min(v, max - pad));
+  let left = fit(x - w / 2, vw - w), top;
+  if (y + gap + h <= vh - pad) top = y + gap;          // muat di bawah jari
+  else if (y - gap - h >= pad) top = y - gap - h;      // muat di atas jari
+  else {                                               // layar pendek: taruh di samping jari
+    top = fit(y - h / 2, vh - h);
+    left = fit(x < vw / 2 ? x + gap : x - gap - w, vw - w);
+  }
+  m.style.left = left + 'px';
+  m.style.top = top + 'px';
 }
 
 // Menu aksi (tekan lama): Download, Salin, Potong, Archive, Ubah nama, Hapus
