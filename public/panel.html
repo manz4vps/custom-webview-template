@@ -400,6 +400,9 @@
     <span class="block w-8 h-1 rounded-full bg-slate-600"></span>
    </div>
    <div class="flex items-center gap-1">
+    <button onclick="if(editor)editor.undo()" class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white rounded-lg transition active:scale-95" title="Undo (batalkan)" aria-label="Undo (batalkan)"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg></button>
+    <button onclick="if(editor)editor.redo()" class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white rounded-lg transition active:scale-95" title="Redo (ulangi)" aria-label="Redo (ulangi)"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg></button>
+    <div class="w-px h-6 bg-slate-700"></div>
     <button onclick="editorAction('selectAll')" class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-blue-500/20 rounded-lg transition active:scale-95" title="Pilih semua teks">
      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h6M4 4v6M20 4h-6m6 0v6M4 20h6m-6 0v-6m16 6h-6m6 0v-6M8 8h8v8H8z"/></svg>
     </button>
@@ -407,6 +410,8 @@
     <button onclick="editorAction('copy')" class="w-10 h-10 flex items-center justify-center text-slate-300 hover:text-green-300 hover:bg-green-500/20 rounded-lg transition active:scale-95" title="Salin teks terpilih">
      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 8V5a2 2 0 00-2-2H5a2 2 0 00-2 2v9a2 2 0 002 2h3"/></svg>
     </button>
+    <div class="w-px h-6 bg-slate-700"></div>
+    <button onclick="editorAction('clear')" class="w-10 h-10 flex items-center justify-center text-red-400 hover:bg-red-500/20 rounded-lg transition active:scale-95" title="Kosongkan file" aria-label="Kosongkan file"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7l-.9 12a2 2 0 01-2 2H7.9a2 2 0 01-2-2L5 7m5 4v6m4-6v6M4 7h16M9 7V4h6v3"/></svg></button>
    </div>
   </div>
  </div>
@@ -1570,6 +1575,6 @@
  <input type="file" id="uploadResumeFileInput" class="hidden" onchange="onResumeFileSelected(event)">
 <script src="/version.js"></script>
 <script src="/lease.js?v=9"></script>
-<script src="/fm-ux.js?v=1"></script>
+<script src="/fm-ux.js?v=2"></script>
 </body>
 </html>

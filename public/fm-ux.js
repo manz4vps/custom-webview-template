@@ -12,3 +12,13 @@ document.head.appendChild(css);
  end();
 });
 })();
+
+/* Garis geser popup editor menyala putih saat ditekan. */
+(function(){
+var h=document.querySelector('#editorFloatingBar [data-drag-handle]'); if(!h) return;
+var s=document.createElement('style');
+s.textContent='#editorFloatingBar [data-drag-handle]{height:14px}#editorFloatingBar [data-drag-handle] span{transition:background .15s,box-shadow .15s}#editorFloatingBar [data-drag-handle].tekan span{background:#fff!important;box-shadow:0 0 8px rgba(255,255,255,.8)}';
+document.head.appendChild(s);
+h.addEventListener('pointerdown',function(){h.classList.add('tekan')});
+['pointerup','pointercancel'].forEach(function(e){addEventListener(e,function(){h.classList.remove('tekan')},true)});
+})();
