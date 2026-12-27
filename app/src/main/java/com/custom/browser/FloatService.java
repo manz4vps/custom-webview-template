@@ -265,7 +265,9 @@ public class FloatService extends Service {
     }
 
     private void hapusGaris() {
-        if (bayang != null && bayang.isAttachedToWindow()) wm.removeView(bayang);
+        if (bayang != null) {
+            try { wm.removeViewImmediate(bayang); } catch (IllegalArgumentException ignore) { }
+        }
         bayang = null;
     }
 
