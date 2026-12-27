@@ -93,3 +93,47 @@ s.textContent=
  c+' .srv-bar{height:3px!important;margin-top:4px!important}';
 document.head.appendChild(s);
 })();
+
+/* Halaman Buat Server: tampilan ramah pemula. Logika pembuatan server tidak diubah. */
+(function(){
+var $=function(i){return document.getElementById(i)}, view=$('view-create'); if(!view||!$('new-engine')) return;
+var el=function(tag,cls,text){var e=document.createElement(tag); if(cls) e.className=cls; if(text) e.textContent=text; return e;};
+var css=el('style');
+css.textContent='#view-create>div{max-width:460px}#step-tab-1,#step-tab-2{border-bottom-width:3px!important;font-size:13px;display:flex;align-items:center;gap:8px;padding-bottom:10px}#step-tab-1>span,#step-tab-2>span{width:24px;height:24px;border-radius:50%;background:#24324d;display:grid;place-items:center;font-size:12px}#step-tab-1[style*="255, 255, 255"]>span,#step-tab-2[style*="255, 255, 255"]>span{background:#2563eb}#view-create .cx-h{font-size:19px;font-weight:800;color:#fff}#view-create .cx-p{font-size:13px;color:#94a3b8;margin:2px 0 16px}#view-create label{font-size:13px!important;text-transform:none!important;letter-spacing:0!important;color:#e2e8f0!important}#view-create input[type=text],#view-create select{min-height:48px;border-radius:12px}.cx-cards{display:grid;gap:8px;margin-bottom:4px}.cx-card{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid #2a3854;background:#0f172a}.cx-card i{width:18px;height:18px;border-radius:50%;border:2px solid #475569;flex:none}.cx-card b{display:block;color:#fff;font-size:14px}.cx-card small{display:block;color:#94a3b8;font-size:12px}.cx-card.on{border-color:#3b82f6;background:#14244a}.cx-card.on i{border:5px solid #3b82f6;background:#fff}#view-create details summary{cursor:pointer;font-size:13px;font-weight:700;color:#94a3b8;padding:8px 0}.cx-pre{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.cx-pre button{min-height:44px;border-radius:12px;background:#0f172a;border:1.5px solid #2a3854;color:#e2e8f0;font-weight:800;font-size:13px}.cx-warn{padding:12px 14px;border-radius:12px;background:#3b2a10;color:#fde68a;font-size:13px;margin-bottom:14px}.cx-warn button{display:block;margin-top:8px;padding:8px 14px;border-radius:8px;background:#2563eb;color:#fff;font-weight:800}';
+document.head.appendChild(css);
+var s1=$('create-step-1'), s2=$('create-step-2');
+[1,2].forEach(function(n){ var t=$('step-tab-'+n); t.textContent=n===1?'Pilih server':'Atur kekuatan'; t.prepend(el('span','',String(n))); });
+s1.prepend(el('p','cx-h','Buat server barumu'),el('p','cx-p','Isi nama, lalu pilih jenis server. Sisanya sudah diisi otomatis.'));
+s2.prepend(el('p','cx-h','Seberapa kuat servernya?'),el('p','cx-p','Pilih paket cepat atau geser sendiri.'));
+
+var name=$('newServerName'), hint=name.nextElementSibling;
+var check=function(){ var v=name.value, ok=/^[a-zA-Z0-9_-]+$/.test(v); hint.textContent=!v?'Tanpa spasi. Boleh huruf, angka, - dan _':ok?'✓ Format nama sudah benar':'Jangan pakai spasi atau simbol lain'; hint.style.color=!v?'':ok?'#4ade80':'#f87171'; };
+name.addEventListener('input',check);
+
+var info=[[/paper/i,'Paling umum dipakai, ringan, bisa pasang plugin'],[/purpur/i,'Seperti Paper dengan lebih banyak pengaturan'],[/vanilla/i,'Minecraft asli, tanpa plugin atau mod'],[/fabric|forge/i,'Pilih ini kalau mau pakai mod'],[/spigot|bukkit/i,'Mendukung plugin'],[/velocity|bungee|waterfall/i,'Penghubung beberapa server']];
+var syncs=[];
+['new-engine','new-software'].forEach(function(id){
+ var sel=$(id), box=el('div','cx-cards'); sel.style.display='none'; sel.after(box);
+ function draw(){ box.textContent=''; [].forEach.call(sel.options,function(o){
+  var b=el('button','cx-card'+(o.value===sel.value?' on':'')), t=el('span'); b.type='button'; t.append(el('b','',o.textContent));
+  var d=id==='new-software'&&info.find(function(x){return x[0].test(o.value+' '+o.textContent)}); if(d) t.append(el('small','',d[1]));
+  b.append(el('i'),t); b.onclick=function(){ if(sel.value===o.value) return; sel.value=o.value; sel.dispatchEvent(new Event('change',{bubbles:true})); draw(); }; box.append(b); }); }
+ new MutationObserver(draw).observe(sel,{childList:true,subtree:true}); syncs.push(draw);
+});
+$('new-software-wrap').querySelector('label').textContent='Jenis server';
+$('new-engine-wrap').querySelector('label').textContent='Game';
+$('new-version-wrap').querySelector('label').textContent='Versi game';
+var jw=$('new-java-wrap'), det=el('details'); det.append(el('summary','','Pengaturan lanjutan (boleh dilewati)')); jw.before(det); det.append(jw);
+new MutationObserver(function(){det.style.display=jw.classList.contains('hidden')?'none':''}).observe(jw,{attributes:true});
+
+var warn=el('div','cx-warn','Kuota resource kamu sudah habis. Beli dulu di Store atau kecilkan server lama.'), go=el('button','','Buka Store'); go.type='button'; go.onclick=function(){switchDashTab('store')}; warn.append(go);
+var pre=el('div','cx-pre');
+[['Hemat',1024,1,2048],['Seimbang',2048,1,5120],['Maksimal',1e9,1e9,1e9]].forEach(function(p){
+ var b=el('button','',p[0]); b.type='button'; b.onclick=function(){ ['ram','cpu','disk'].forEach(function(k,i){ var r=$('new-'+k); if(r.disabled) return; r.value=Math.min(p[i+1],Number(r.max)); showRes(k); }); }; pre.append(b); });
+var first=$('new-ram').closest('.grid'); first.before(warn,pre);
+[['ram','RAM: makin besar, makin kuat menampung pemain dan plugin'],['cpu','CPU: makin banyak core, makin lancar (anti lag)'],['disk','Disk: tempat menyimpan dunia dan file']].forEach(function(x){ $('new-'+x[0]).after(el('p','cx-p',x[1])); });
+var habis=function(){ warn.style.display=['ram','cpu','disk'].some(function(k){return $('new-'+k).disabled})?'':'none'; };
+['ram','cpu','disk'].forEach(function(k){ new MutationObserver(habis).observe($('new-'+k),{attributes:true}); }); habis();
+var step=window.createStep; window.createStep=function(n){ var r=step(n); syncs.forEach(function(f){f()}); check(); return r; };
+syncs.forEach(function(f){f()}); check();
+})();
