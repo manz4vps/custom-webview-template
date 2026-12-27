@@ -67,3 +67,29 @@ addEventListener('mousemove',function(e){if(card&&e.buttons) move(e,e.clientX,e.
 list.addEventListener('click',function(e){ if(block){block=false; e.stopPropagation(); e.preventDefault();} },true);
 list.addEventListener('contextmenu',function(e){e.preventDefault()});
 })();
+
+/* Daftar server ringkas ala Pterodactyl: isi & fitur sama, hanya disusun ulang. */
+(function(){
+var c='#server-list [id^="card-"]', s=document.createElement('style');
+s.textContent=
+ c+'{border-radius:12px;margin-bottom:0}'+
+ c+' .srv-cover{position:absolute!important;inset:0;height:auto!important;z-index:auto}'+
+ c+' .srv-cover>div:nth-child(2){background:linear-gradient(90deg,#0f1726 30%,rgba(15,23,38,.62))!important}'+
+ c+' .srv-cover>div:nth-child(3){top:12px!important;right:46px!important;z-index:20;pointer-events:none}'+
+ c+' #val-status,'+c+' .srv-cover span{font-size:9px!important;padding:2px 7px!important;border-radius:6px}'+
+ c+' .srv-art span{font-size:inherit!important;padding:0!important}'+
+ c+'>.px-4{margin:0!important;padding:8px 12px 11px 14px!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px;row-gap:4px}'+
+ c+'>.px-4>div:nth-child(-n+2){grid-column:1/-1}'+
+ c+'>.px-4>.grid{display:contents!important}'+
+ c+' #server-name{font-size:15px!important;margin-right:92px}'+
+ c+' .srv-more{width:32px;height:30px;margin-right:-4px}'+
+ c+' .srv-kind{font-size:9px;padding:2px 6px}'+
+ c+' .srv-addr{font-size:10.5px}'+
+ c+' .srv-tile{min-width:0;padding:0!important;background:none!important;border:0!important;margin-top:4px}'+
+ c+' .srv-lbl{font-size:9px!important}'+
+ c+' .srv-tile>div:not(.srv-bar){margin-top:1px!important}'+
+ c+' #val-ram,'+c+' #val-cpu,'+c+' #val-disk{font-size:12px!important}'+
+ c+' .lim-ram,'+c+' .lim-cpu,'+c+' .lim-disk{font-size:9.5px!important}'+
+ c+' .srv-bar{height:3px!important;margin-top:4px!important}';
+document.head.appendChild(s);
+})();
