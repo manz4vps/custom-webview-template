@@ -2,7 +2,7 @@
 (function(){
 var list=document.getElementById('server-list'); if(!list) return;
 var css=document.createElement('style');
-css.textContent='html,body{overscroll-behavior-y:contain}#normal-action-btns button[onclick="toggleDeleteMode()"],#delete-action-btns{display:none!important}#server-list [id^="card-"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#server-list .srv-drag{position:relative;z-index:50;opacity:.96;box-shadow:0 0 0 2px #3b82f6,0 24px 48px rgba(0,0,0,.6)!important}#sel-pop{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;display:none;gap:10px;padding:10px;border-radius:18px;background:#141a27;border:1px solid #2a3854;box-shadow:0 14px 40px rgba(0,0,0,.55);white-space:nowrap}#sel-pop button{height:50px;padding:0 20px;border-radius:12px;font-weight:800;font-size:15px;color:#fff;background:#293548;display:flex;align-items:center;gap:8px}#sel-pop .del{background:#dc2626}#sel-pop .del:disabled{opacity:.45}';
+css.textContent='#normal-action-btns button[onclick="toggleDeleteMode()"],#delete-action-btns{display:none!important}#server-list [id^="card-"]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#server-list .srv-drag{position:relative;z-index:50;opacity:.96;box-shadow:0 0 0 2px #3b82f6,0 24px 48px rgba(0,0,0,.6)!important}#sel-pop{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;display:none;gap:10px;padding:10px;border-radius:18px;background:#141a27;border:1px solid #2a3854;box-shadow:0 14px 40px rgba(0,0,0,.55);white-space:nowrap}#sel-pop button{height:50px;padding:0 20px;border-radius:12px;font-weight:800;font-size:15px;color:#fff;background:#293548;display:flex;align-items:center;gap:8px}#sel-pop .del{background:#dc2626}#sel-pop .del:disabled{opacity:.45}';
 document.head.appendChild(css);
 var pop=document.createElement('div'); pop.id='sel-pop';
 pop.innerHTML='<button type="button">Batal</button><button type="button" class="del" aria-label="Hapus server terpilih"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.9 12a2 2 0 01-2 2H7.9a2 2 0 01-2-2L5 7m5 4v6m4-6v6M4 7h16M9 7V4h6v3"/></svg><span></span></button>';
@@ -29,7 +29,7 @@ function cards(){ return [].filter.call(list.children,function(c){return c.id.in
 function follow(){ card.style.transform='translate('+(px-gx-baseX)+'px,'+(py-gy-top(card))+'px) scale(.92)'; }
 function lift(){
  var r=card.getBoundingClientRect(); drag=true; px=x0; py=y0; baseX=r.left; gx=x0-r.left; gy=y0-r.top;
- card.classList.add('srv-drag'); card.style.transition='transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s'; follow();
+ card.classList.add('srv-drag'); document.documentElement.style.overscrollBehaviorY='contain'; card.style.transition='transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s'; follow();
  setTimeout(function(){ if(drag) card.style.transition='none'; },190);
 }
 function move(e,x,y){
@@ -50,7 +50,7 @@ function move(e,x,y){
 }
 function end(e){
  var cancelled=!!e&&e.type==='touchcancel';
- clearTimeout(timer); if(!drag) return; drag=false;
+ clearTimeout(timer); if(!drag) return; drag=false; document.documentElement.style.overscrollBehaviorY='';
  var c=card; c.style.transition='transform .28s cubic-bezier(.2,1.25,.4,1),box-shadow .28s'; c.style.transform='translate(0,0) scale(1)';
  setTimeout(function(){ if(drag&&card===c) return; c.classList.remove('srv-drag'); c.style.transition=c.style.transform=''; },290);
  // ditahan tanpa digeser = pilih / batal pilih

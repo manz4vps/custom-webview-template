@@ -128,7 +128,8 @@ if(terminal) {
  });
  // Tombol di atas terminal tidak ikut terseleksi.
  const noSelect = document.createElement('style');
- noSelect.textContent = '#terminal{-webkit-user-select:text;user-select:text}#terminal-wrapper>:not(#terminal){-webkit-user-select:none;user-select:none}';
+ // Seleksi dikunci di terminal: teks lain di halaman tidak ikut terpilih.
+ noSelect.textContent = 'body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable="true"],.CodeMirror,.CodeMirror *,#terminal *,.act-row,.act-row *{-webkit-user-select:text;user-select:text}#terminal{-webkit-user-select:text;user-select:text}#terminal-wrapper>:not(#terminal){-webkit-user-select:none;user-select:none}';
  document.head.appendChild(noSelect);
 
  socket.on('log_history', (history) => {
