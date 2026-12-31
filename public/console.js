@@ -41,8 +41,28 @@ function toggleAutoScroll() {
  }
 }
 
+// Sedang menyeleksi teks di terminal? Selama itu log ditahan supaya seleksi tidak lompat.
+function isSelectingLog() {
+  const s = window.getSelection();
+  return !!(terminal && s && !s.isCollapsed && (terminal.contains(s.anchorNode) || terminal.contains(s.focusNode)));
+}
+
+// Tahan posisi kolom ketik di layar setelah Enter, supaya halaman tidak turun sendiri.
+function holdPosition(el) {
+  const top = el.getBoundingClientRect().top, until = Date.now() + 2000;
+  let box = el.parentElement, touched = false;
+  while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+  window.addEventListener('touchstart', () => { touched = true; }, { once: true, passive: true });
+  (function keep() {
+    if (touched || Date.now() > until) return;
+    const d = el.getBoundingClientRect().top - top;
+    if (Math.abs(d) > 1) (box || window).scrollBy({ top: d, behavior: 'instant' });
+    requestAnimationFrame(keep);
+  })();
+}
+
 function smoothScrollToBottom(force = false) { 
- if (!terminal || (!isAutoScroll && !force)) return;
+ if (!terminal || (!isAutoScroll && !force) || isSelectingLog()) return;
  terminal.scrollTop = terminal.scrollHeight;
 }
 
@@ -77,6 +97,7 @@ if(terminal) {
  function _flushLogs() {
   _rafPending = false;
   if (!_logBuffer.length) return;
+  if (isSelectingLog()) { if (_logBuffer.length > 1000) _logBuffer = _logBuffer.slice(-1000); return; }
   const fragment = document.createDocumentFragment();
   _logBuffer.forEach(msg => {
    const el = document.createElement('span');
@@ -100,6 +121,15 @@ if(terminal) {
    requestAnimationFrame(_flushLogs);
   }
  }
+
+ // Seleksi selesai: tampilkan log yang tadi ditahan.
+ document.addEventListener('selectionchange', () => {
+  if (_logBuffer.length && !_rafPending && !isSelectingLog()) { _rafPending = true; requestAnimationFrame(_flushLogs); }
+ });
+ // Tombol di atas terminal tidak ikut terseleksi.
+ const noSelect = document.createElement('style');
+ noSelect.textContent = '#terminal{-webkit-user-select:text;user-select:text}#terminal-wrapper>:not(#terminal){-webkit-user-select:none;user-select:none}';
+ document.head.appendChild(noSelect);
 
  socket.on('log_history', (history) => {
   _logBuffer = [];
@@ -201,6 +231,7 @@ function sendCommand() {
  }
  cmdHistoryIndex = -1;
  cmdDraftValue = '';
+ holdPosition(cmdInput);
  socket.emit('command', rawCmd); 
  cmdInput.value = ""; 
  
