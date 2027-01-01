@@ -139,3 +139,44 @@ var habis=function(){ warn.style.display=['ram','cpu','disk'].some(function(k){r
 var step=window.createStep; window.createStep=function(n){ var r=step(n); syncs.forEach(function(f){f()}); check(); return r; };
 syncs.forEach(function(f){f()}); check();
 })();
+
+/* Buat Server: sisa kuota (Free RAM / CPU / Disk) seperti di Settings. */
+(function(){
+var s2=document.getElementById('create-step-2'), ram=document.getElementById('new-ram'); if(!s2||!ram) return;
+var box=document.createElement('div'); box.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px';
+var anchor=ram.closest('.grid'); anchor.parentNode.insertBefore(box,anchor);
+var free=null;
+function gambar(){
+ if(!free) return; box.textContent='';
+ [['ram','FREE RAM'],['cpu','FREE CPU'],['disk','FREE DISK']].forEach(function(x){
+  var k=x[0], r=document.getElementById('new-'+k), have=Number(free[k])||0; if(k==='cpu') have=have/100;
+  var sisa=Math.max(0,r.disabled?have:have-Number(r.value)), c=document.createElement('span');
+  c.textContent=x[1]+': '+(k==='cpu'?+sisa.toFixed(2)+' core':sisa+' MB');
+  c.style.cssText='padding:6px 12px;border-radius:8px;font-size:11px;font-weight:800;border:1px solid '+(sisa>0?'#14532d;background:#052e1c;color:#6ee7b7':'#334155;background:#1e293b;color:#cbd5e1');
+  box.append(c);
+ });
+}
+function muat(){ fetch('/api/store',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){free=d.free||null; gambar()}).catch(function(){}); }
+['ram','cpu','disk'].forEach(function(k){ var r=document.getElementById('new-'+k); r.addEventListener('input',gambar); r.addEventListener('change',gambar); });
+s2.addEventListener('click',function(){setTimeout(gambar,30)});
+var step=window.createStep; window.createStep=function(n){ var r=step(n); if(n===2){ muat(); setTimeout(gambar,800); } return r; };
+})();
+
+/* Buat Server: angka di atas slider bisa diketik manual. */
+(function(){
+var STEP={ram:256,cpu:1,disk:512}; if(!document.getElementById('new-ram')||!window.showRes) return;
+var kotak={};
+['ram','cpu','disk'].forEach(function(k){
+ var r=document.getElementById('new-'+k), out=document.getElementById('new-'+k+'-val');
+ var wrap=document.createElement('span'); wrap.style.cssText='display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#94a3b8';
+ var n=document.createElement('input'); n.type='number'; n.inputMode='numeric'; n.setAttribute('aria-label',k);
+ n.style.cssText='width:92px;min-height:38px;text-align:right;padding:4px 10px;border-radius:10px;border:1px solid #2a3854;background:#0b1120;color:#fff;font-size:15px;font-weight:800';
+ wrap.append(n,document.createTextNode(k==='cpu'?'core':'MB')); out.style.display='none'; out.after(wrap); kotak[k]=n;
+ r.step=1;
+ r.addEventListener('input',function(){ var v=Number(r.value); if(v<Number(r.max)) r.value=Math.max(Number(r.min),Math.round(v/STEP[k])*STEP[k]); window.showRes(k); });
+ var pakai=function(rapikan){ var v=Math.floor(Number(n.value)); if(!rapikan&&(v<Number(r.min)||v>Number(r.max))) return; r.value=Math.max(Number(r.min),Math.min(Number(r.max),v||Number(r.min))); r.dispatchEvent(new Event('change')); if(rapikan) n.value=r.value; };
+ n.addEventListener('input',function(){pakai(false)}); n.addEventListener('change',function(){pakai(true)});
+});
+var lama=window.showRes; window.showRes=function(k){ lama(k); var r=document.getElementById('new-'+k), n=kotak[k]; if(!n) return; n.disabled=r.disabled; if(document.activeElement!==n) n.value=r.value; };
+['ram','cpu','disk'].forEach(function(k){window.showRes(k)});
+})();
