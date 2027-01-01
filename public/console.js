@@ -47,18 +47,23 @@ function isSelectingLog() {
   return !!(terminal && s && !s.isCollapsed && (terminal.contains(s.anchorNode) || terminal.contains(s.focusNode)));
 }
 
-// Tahan posisi kolom ketik di layar setelah Enter, supaya halaman tidak turun sendiri.
-function holdPosition(el) {
-  const top = el.getBoundingClientRect().top, until = Date.now() + 2000;
-  let box = el.parentElement, touched = false;
-  while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
-  window.addEventListener('touchstart', () => { touched = true; }, { once: true, passive: true });
-  (function keep() {
-    if (touched || Date.now() > until) return;
-    const d = el.getBoundingClientRect().top - top;
-    if (Math.abs(d) > 1) (box || window).scrollBy({ top: d, behavior: 'instant' });
-    requestAnimationFrame(keep);
-  })();
+// Kunci halaman sebentar setelah Enter: halaman tidak bisa bergeser, jadi tidak ada pantulan.
+let _kunci = null;
+function holdPosition() {
+  const body = document.body;
+  if (window.innerWidth >= 1024) return;
+  if (_kunci) { clearTimeout(_kunci.t); _kunci.t = setTimeout(_kunci.lepas, 1200); return; }
+  const y = window.scrollY;
+  Object.assign(body.style, { position: 'fixed', top: -y + 'px', left: '0', right: '0', width: '100%' });
+  const lepas = () => {
+    if (!_kunci) return;
+    clearTimeout(_kunci.t); _kunci = null;
+    window.removeEventListener('touchstart', lepas, true);
+    Object.assign(body.style, { position: '', top: '', left: '', right: '', width: '' });
+    window.scrollTo({ top: y, behavior: 'instant' });
+  };
+  _kunci = { lepas, t: setTimeout(lepas, 1200) };
+  window.addEventListener('touchstart', lepas, { capture: true, passive: true });
 }
 
 function smoothScrollToBottom(force = false) { 
@@ -129,7 +134,7 @@ if(terminal) {
  // Tombol di atas terminal tidak ikut terseleksi.
  const noSelect = document.createElement('style');
  // Seleksi dikunci di terminal: teks lain di halaman tidak ikut terpilih.
- noSelect.textContent = 'body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable="true"],.CodeMirror,.CodeMirror *,#terminal *,.act-row,.act-row *{-webkit-user-select:text;user-select:text}#terminal{-webkit-user-select:text;user-select:text}#terminal-wrapper>:not(#terminal){-webkit-user-select:none;user-select:none}';
+ noSelect.textContent = 'html,body,main{overflow-anchor:none}body{-webkit-user-select:none;user-select:none}input,textarea,[contenteditable="true"],.CodeMirror,.CodeMirror *,#terminal *,.act-row,.act-row *{-webkit-user-select:text;user-select:text}#terminal{-webkit-user-select:text;user-select:text}#terminal-wrapper>:not(#terminal){-webkit-user-select:none;user-select:none}';
  document.head.appendChild(noSelect);
 
  socket.on('log_history', (history) => {
@@ -232,7 +237,7 @@ function sendCommand() {
  }
  cmdHistoryIndex = -1;
  cmdDraftValue = '';
- holdPosition(cmdInput);
+ holdPosition();
  socket.emit('command', rawCmd); 
  cmdInput.value = ""; 
  
