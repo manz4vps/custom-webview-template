@@ -1,7 +1,7 @@
 /* Path folder ikut bergeser ke ujung kanan + popup aksi diperbesar. */
 (function(){
 var css=document.createElement('style');
-css.textContent='#currentDirPath,#editorBreadcrumb{min-width:0;max-width:100%;overflow-x:auto}#editorFloatingBar>*{zoom:1.18}';
+css.textContent='#currentDirPath,#editorBreadcrumb{min-width:0;max-width:100%;overflow-x:auto}';
 document.head.appendChild(css);
 ['currentDirPath','editorBreadcrumb'].forEach(function(id){
  var el=document.getElementById(id); if(!el) return;
@@ -106,10 +106,20 @@ css.textContent=
  B+' button[onclick^="deleteSelectedMulti"]::after{content:"Hapus"}';
 document.head.appendChild(css);
 var n=document.createElement('div'); n.className='ux-n'; bar.firstElementChild.prepend(n);
+// Tombol Ekstrak: hanya kalau semua yang dipilih file arsip (zip dkk).
+var ex=document.createElement('button'); ex.type='button'; ex.className='ux-ex hidden';
+ex.innerHTML='<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8v11h14V8M3 4h18v4H3zM12 18v-6m-3 3l3-3 3 3"/></svg><span>Ekstrak</span>';
+ex.onclick=function(){ getSelectedFileEntries().forEach(function(e){ executeExtract(e.path); }); };
+var hapus=bar.querySelector('button[onclick^="deleteSelectedMulti"]'); if(hapus) hapus.before(ex);
 function sync(){
  var tampil=!bar.classList.contains('hidden')&&!bar.classList.contains('opacity-0');
  var dock=document.getElementById('mobileDock'); if(dock) dock.style.visibility=tampil?'hidden':'';
- if(tampil&&typeof selectedFiles!=='undefined') n.textContent=selectedFiles.size+' dipilih';
+ if(tampil&&typeof selectedFiles!=='undefined'){
+  n.textContent=selectedFiles.size+' dipilih';
+  var isi=typeof getSelectedFileEntries==='function'?getSelectedFileEntries():[];
+  var arsip=isi.length>0&&isi.every(function(e){return !e.isDirectory&&isArchivePath(e.path)});
+  ex.classList.toggle('hidden',!arsip);
+ }
 }
 new MutationObserver(sync).observe(bar,{attributes:true,attributeFilter:['class']});
 // jumlah pilihan bisa berubah tanpa mengubah class popup
@@ -162,4 +172,25 @@ inp.addEventListener('focus',function(){gambar(false)});
 inp.addEventListener('click',function(){gambar(false)});
 inp.addEventListener('input',function(e){ if(e.isTrusted) gambar(true); });
 document.addEventListener('click',function(e){ if(e.target!==inp&&!box.contains(e.target)) box.style.display='none'; });
+})();
+
+/* Editor teks: popup bernama & agak ke bawah, kursor lebih tebal dan diam saat mengetik. */
+(function(){
+var B='#editorFloatingBar', css=document.createElement('style');
+var nama={'editor.undo':'Urungkan','editor.redo':'Ulangi',"'selectAll'":'Pilih semua',"'copy'":'Salin',"'clear'":'Hapus'};
+var aturan=B+'{top:132px}'+B+' button{width:58px!important;height:54px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700;white-space:nowrap}'+B+' .w-px{display:none}';
+Object.keys(nama).forEach(function(k){ aturan+=B+' button[onclick*="'+k.replace(/"/g,'\\"')+'"]::after{content:"'+nama[k]+'"}'; });
+css.textContent=aturan+'.CodeMirror-cursor{border-left:3px solid #60a5fa!important;margin-left:-1px}';
+document.head.appendChild(css);
+var t, dipasang=null;
+function pasang(){
+ if(typeof editor==='undefined'||!editor||dipasang===editor) return;
+ dipasang=editor;
+ var cm=editor;
+ cm.on('cursorActivity',function(){
+  if(cm.getOption('cursorBlinkRate')!==0) cm.setOption('cursorBlinkRate',0); // diam saat dipakai
+  clearTimeout(t); t=setTimeout(function(){cm.setOption('cursorBlinkRate',530)},900); // berhenti: kedip lagi
+ });
+}
+pasang(); setInterval(pasang,700);
 })();
